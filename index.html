@@ -228,7 +228,7 @@ var S={vis:{},start:today,sites:[],shifts:[],users:[],sched:{},att:{},leaves:[],
 var PAY={},MON={},SL={},CL={m:prevMonth(),busy:false,view:null},SLV=null,FXS={};
 var AUD=[];
 var CFG=null,fb={},unsubs=[],dunsubs=[],authUser=null,authMode='in',pendingName='';
-var real=null,me=null,adm=false,role=null,usersLoaded=false,usersSub=false,creating=false,triedProfile=false;
+var real=null,me=null,adm=false,isArea=false,role=null,usersLoaded=false,usersSub=false,creating=false,triedProfile=false;
 var raw={cfg:null,users:{},me:null},have={},shadow={},pending=false;
 var tab='today',wk=0,sim=false,MAXACC=150;
 
@@ -341,7 +341,7 @@ function listen(ref,ok){unsubs.push(fb.F.onSnapshot(ref,ok,function(e){toast('خ
 function listenD(ref,ok){dunsubs.push(fb.F.onSnapshot(ref,ok,function(e){toast('خطأ في قراءة البيانات: '+(e.code||''))}))}
 function teardown(){unsubs.concat(dunsubs).forEach(function(f){try{f()}catch(e){}});unsubs=[];dunsubs=[];
  S={vis:{},start:today,sites:[],shifts:[],users:[],sched:{},att:{},leaves:[],rules:{},company:'',closed:{}};raw={cfg:null,users:{},me:null};have={};shadow={};PAY={};MON={};SL={};
- role=null;adm=false;usersLoaded=false;usersSub=false;creating=false;triedProfile=false;tab='today';sim=false;CL={m:prevMonth(),busy:false,view:null};SLV=null;resetX()}
+ role=null;adm=false;isArea=false;usersLoaded=false;usersSub=false;creating=false;triedProfile=false;tab='today';sim=false;CL={m:prevMonth(),busy:false,view:null};SLV=null;resetX()}
 function mark(p){have[p]=1}
 function ms(v){return v&&v.toMillis?v.toMillis():(typeof v=='number'?v:null)}
 function hhms(v){var d=new Date(v);return pad(d.getHours())+':'+pad(d.getMinutes())}
@@ -397,15 +397,16 @@ function rebuild(){
  if(raw.me.ok===false){showWait();return}
 
  var ru=raw.users[real];if(!usersLoaded||!ru)return;
- adm=ru.role=='mgr';
+ adm=ru.role=='mgr';isArea=ru.role=='area';
  if(role!==ru.role){role=ru.role;setupData()}
- S.users=Object.keys(raw.users).map(function(id){var r=raw.users[id];return{id:id,name:r.name||'موظف',role:r.role||'emp',site:r.site,shift:r.shift,ok:r.ok!==false,lvq:r.lvq,lvbal:r.lvbal,email:r.email||'',pwv:r.pwv}});
+ S.users=Object.keys(raw.users).map(function(id){var r=raw.users[id];return{id:id,name:r.name||'موظف',role:r.role||'emp',site:r.site,shift:r.shift,ok:r.ok!==false,lvq:r.lvq,lvbal:r.lvbal,email:r.email||'',pwv:r.pwv,base0:r.base0,msites:r.msites||[]}});
  if(!U(me))me=real;
  sync();if(adm)save();refresh();
 }
 function build(){var w={};
  if(adm){w['cfg/main']={sites:S.sites,shifts:S.shifts,start:S.start,rules:S.rules||{},co:S.company||'',reg:S.reg||{pol:[],pen:[],rew:[]},vis:S.vis||{}};
   S.users.forEach(function(u){var o={name:u.name,role:u.role,site:u.site,shift:u.shift,ok:u.ok!==false};if(u.lvq!=null)o.lvq=u.lvq;if(u.lvbal!=null)o.lvbal=u.lvbal;w['users/'+u.id]=o})}
+ else if(isArea){w['cfg/main']={sites:S.sites}}
  for(var a in S.sched)for(var d in S.sched[a])w['sched/'+a+'_'+d]={uid:a,date:d,mon:d.slice(0,7),shift:S.sched[a][d]};
  S.leaves.forEach(function(l){w['leaves/'+l.id]={id:l.id,uid:l.uid,type:l.type,from:l.from,to:l.to,status:l.status}});return w}
 function sync(){var w=build();for(var p in w)if(have[p])shadow[p]=JSON.stringify(w[p])}
@@ -424,7 +425,7 @@ function showLogin(){
  '<input id="ap" type="password" dir="ltr" placeholder="كلمة السر" autocomplete="'+(up?'new-password':'current-password')+'">'+
  '<button class="big pri" onclick="doAuth()">'+(up?'إنشاء حساب':'دخول')+'</button>'+
  '<div class="row"><button class="lnk" onclick="authMode=\''+(up?'in':'up')+'\';showLogin()">'+(up?'عندي حساب بالفعل':'حساب جديد')+'</button>'+(up?'':'<button class="lnk" onclick="resetPw()">نسيت كلمة السر</button>')+'</div></div>'}
-function showWait(){document.getElementById('app').innerHTML='<div class="card auth"><img class="alogo" alt="Bakery House" src="'+LOGO+'"><h1>نظام الحضور والانصراف</h1><p>تم إنشاء حسابك، وبانتظار موافقة المدير عليه.</p><p class="mut">هيفتح التطبيق تلقائياً أول ما المدير يوافق.</p><button onclick="logout()">خروج</button></div>'}
+function showWait(){document.getElementById('app').innerHTML='<div class="card auth"><img class="alogo" alt="Bakery House" src="'+LOGO+'"><h1>نظام الحضور والانصراف</h1><p>حسابك مش مفعّل دلوقتي.</p><p class="mut">كلّم المدير — التطبيق هيفتح تلقائياً أول ما الحساب يترجع مفعّل.</p><button onclick="logout()">خروج</button></div>'}
 function aerr(e){var c=e&&e.code||'';return({'auth/invalid-credential':'البريد أو كلمة السر غير صحيحة','auth/wrong-password':'البريد أو كلمة السر غير صحيحة','auth/user-not-found':'البريد أو كلمة السر غير صحيحة','auth/email-already-in-use':'البريد ده مسجّل قبل كده','auth/weak-password':'كلمة السر ضعيفة (6 أحرف على الأقل)','auth/invalid-email':'البريد الإلكتروني غير صحيح','auth/too-many-requests':'محاولات كتير، جرّب بعد شوية','auth/network-request-failed':'مفيش اتصال بالإنترنت','auth/operation-not-allowed':'تسجيل الدخول بالبريد وكلمة السر مش مفعّل في Firebase — فعّله من Authentication ← Sign-in method','auth/configuration-not-found':'الإعداد ده مش مفعّل في Firebase (Authentication)','auth/unauthorized-domain':'الدومين ده مش مضاف في Authorized domains في Firebase'})[c]||('حدث خطأ ('+c+')')}
 async function doAuth(){
  var e=document.getElementById('ae').value.trim(),p=document.getElementById('ap').value,up=authMode=='up';
@@ -467,7 +468,7 @@ function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style
 function tmin(s){return(+s.slice(0,2))*60+(+s.slice(3,5))}
 function shRange(sh){var a=tmin(sh.s),b=tmin(sh.e);if(b<=a)b+=1440;return[a,b]}
 function crosses(id){var s=SH(id);return!!s&&(tmin(s.e)<=tmin(s.s)||tmin(s.e)>=1440)}
-function R(){var r=S.rules||{};return{monthDays:r.monthDays||30,grace:r.grace==null?15:r.grace,absFactor:r.absFactor==null?1:r.absFactor,lateMult:r.lateMult==null?1:r.lateMult,otMult:r.otMult==null?1.5:r.otMult,otMin:r.otMin==null?30:r.otMin,dedBase:r.dedBase||'gross'}}
+function R(){var r=S.rules||{};return{monthDays:r.monthDays||30,grace:r.grace==null?15:r.grace,absFactor:r.absFactor==null?1:r.absFactor,lateMult:r.lateMult==null?1:r.lateMult,otMult:r.otMult==null?1.5:r.otMult,restMult:r.restMult==null?1:r.restMult,otMin:r.otMin==null?30:r.otMin,dedBase:r.dedBase||'gross'}}
 function A(uid,d){return(S.att[uid]||{})[d]||{}}
 function wmin(a){if(a.in&&a.out){var t=tmin(a.in),o=tmin(a.out);if(o<t)o+=1440;return o-t}return 0}
 function fmtH(m){return Math.floor(m/60)+':'+pad(m%60)}
@@ -522,13 +523,17 @@ function punchX(type){punch(type,1)}
 function brN(id){var s=S.sites.find(function(x){return x.id==id});return s?s.name:''}
 function tg(s){return'<span class="tag '+s[1]+'">'+s[0]+'</span>'}
 function shl(id){if(id=='off')return'راحة';var s=SH(id);return s?esc(s.name)+' ('+esc(s.s)+'–'+esc(s.e)+')':'—'}
-function team(){var u=U(me);return S.users.filter(function(x){return x.ok&&(u.role=='mgr'?true:(x.site==u.site&&x.role=='emp'))})}
+function mySites(){var u=U(real)||{},m=u.msites;if(m&&m.length)return m;return S.sites.map(function(x){return x.id})}
+function areaAll(){var u=U(real)||{};return !(u.msites&&u.msites.length)}
+function inMySites(sid){return mySites().indexOf(sid)>-1}
+function team(){var u=U(me);return S.users.filter(function(x){return x.ok&&(u.role=='mgr'?true:(u.role=='area'?(x.role=='emp'&&inMySites(x.site)):(x.site==u.site&&x.role=='emp')))})}
 function pend(){return S.users.filter(function(u){return!u.ok}).length}
 function pendLeaves(){var rr=U(real);if(!rr||rr.role=='emp')return[];var ids=team().map(function(u){return u.id});
  return S.leaves.filter(function(l){return l.status=='pending'&&l.uid!=real&&ids.indexOf(l.uid)>-1&&U(l.uid)&&(rr.role=='mgr'||U(l.uid).role=='emp')})}
 function tabs(){var r=U(me).role,t=[['today','اليوم','🕘'],['tk','المهام','✅'],['hist','سجلي','📋'],['lv','إجازاتي','🏖️'],['sl','كشف المرتب','💵'],['ln','السلف','💳'],['dc','مستنداتي','📁'],['rg','لائحة الشركة','📜']];
  if(r!='emp')t.push(['tm','الفريق اليوم','👥'],['sc','الجدول والشيفتات','🗓️'],['rq','الطلبات','📥'],['ev','التقييم','⭐']);
- if(r=='mgr')t.push(['im','استيراد البصمة','📤'],['hr','ملفات الموظفين','🪪'],['rp','التقارير','📊'],['pr','إعداد الرواتب','⚙️'],['cl','التقفيل الشهري','🔒'],['fx','تعديل بصمة','✏️'],['au','سجل التدقيق','🧾'],['ad','الإعدادات'+(pend()?' ('+pend()+')':''),'🛠️']);return t}
+ if(r=='mgr')t.push(['im','استيراد البصمة','📤'],['hr','ملفات الموظفين','🪪'],['rp','التقارير','📊'],['pr','إعداد الرواتب','⚙️'],['cl','التقفيل الشهري','🔒'],['fx','تعديل بصمة','✏️'],['au','سجل التدقيق','🧾'],['ad','الإعدادات'+(pend()?' ('+pend()+')':''),'🛠️']);
+ if(r=='area')t.push(['ad','مواقع العمل والموظفين','🛠️']);return t}
 var NAVI={today:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',tk:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>',hist:'<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/>',lv:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',tm:'<circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1 6 4"/>',rq:'<path d="M4 13l3-8h10l3 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',more:'<circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/>'};
 function ico(id){return'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(NAVI[id]||'')+'</svg>'}
 function mainNav(){var r=U(me).role;return r=='emp'?['today','hist','tk','lv','more']:['today','tm','tk','rq','more']}
@@ -544,7 +549,7 @@ function alertsFor(uid){var out=[],y=addD(today,-1),b=A(uid,y);
 /* ---------- حساب المرتبات ---------- */
 function daysOfMonth(m){var y=+m.slice(0,4),mo=+m.slice(5,7),n=new Date(y,mo,0).getDate(),a=[];for(var i=1;i<=n;i++)a.push(m+'-'+pad(i));return a}
 function calcPay(uid,m,D,items){
- var u=U(uid)||{},p=PAY[uid]||{},base=+p.base||0,allow=+p.allow||0,fix=+p.fix||0,ins=+p.ins||0,tax=+p.tax||0,phone=+p.phone||0,rl=R();
+ var u=U(uid)||{},p=PAY[uid]||{},base=(p.base!=null?+p.base:(+u.base0||0)),allow=+p.allow||0,fix=+p.fix||0,ins=+p.ins||0,tax=+p.tax||0,phone=+p.phone||0,rl=R();
  var basis=rl.dedBase=='base'?base:base+allow,dayRate=basis/rl.monthDays;
  var c={pres:0,late:0,abs:0,unp:0,lvPaid:0,lvUsed:0,off:0,noOut:0,lateM:0,earlyM:0,otM:0,wkM:0,rest:0,restOk:0,restRej:0},lateAmt=0,earlyAmt=0,otAmt=0,rows=[];
  var xM=0,xAmt=0,rM=0,rAmt=0,xs=SH(u.shift),xr=xs?shRange(xs):[480,960],xmr=dayRate/(xr[1]-xr[0]);
@@ -556,7 +561,7 @@ function calcPay(uid,m,D,items){
   if(sid=='off'){c.off++;
    if(a&&a.in){
     var rq=(a.rap||'pending');row.in=a.in;row.out=a.out||'';
-    if(rq=='approved'){c.restOk++;row.st='عمل في يوم راحة (معتمد)';var rw=wmin(a);if(rw){rM+=rw;rAmt+=rw*xmr*rl.otMult;row.ot=rw}}
+    if(rq=='approved'){c.restOk++;row.st='عمل في يوم راحة (معتمد)';var rw=wmin(a);if(rw){rM+=rw;rAmt+=rw*xmr*rl.restMult;row.ot=rw}}
     else if(rq=='rejected'){c.restRej++;row.st='عمل في يوم راحة (مرفوض)'}
     else{c.rest++;row.st='عمل في يوم راحة (بانتظار الموافقة)'}
    }else row.st='راحة';
@@ -662,7 +667,7 @@ rpAtt:function(){var h=payUsers().map(function(u){var c={'حاضر':0,'متأخ�
  return'<div class="card sc"><h3>ملخص آخر 30 يوم</h3><table><tr><th>الموظف</th><th>حضور</th><th>تأخير</th><th>غياب</th><th>إجازات</th></tr>'+h+'</table><div class="mut">التأخير بعد فترة السماح من بداية الشيفت، والغياب لأي يوم عمل بدون بصمة أو إجازة. التقرير الشهري الكامل في «التقفيل الشهري».</div></div>'},
 pr:function(){var h=payUsers().map(function(u){var p=PAY[u.id]||{};
   var inp=function(k,v){return'<td><input class="num" type="number" step="any" value="'+(v==null?'':v)+'" onchange="payEd(\''+u.id+'\',\''+k+'\',this.value)"></td>'};
-  return'<tr><td>'+esc(u.name)+'</td>'+inp('base',p.base)+inp('allow',p.allow)+inp('ins',p.ins)+inp('tax',p.tax)+inp('phone',p.phone)+inp('fix',p.fix)+'<td><input class="num" type="number" step="any" value="'+(u.lvq==null?21:u.lvq)+'" onchange="ed(\'users\',\''+u.id+'\',\'lvq\',+this.value)"></td><td><input class="num" type="number" step="any" value="'+(+u.lvbal||0)+'" onchange="ed(\'users\',\''+u.id+'\',\'lvbal\',+this.value)"></td></tr>'}).join('');
+  return'<tr><td>'+esc(u.name)+(p.base==null&&u.base0!=null?' <span class="tag t-warn">مرتب البداية</span>':'')+'</td>'+inp('base',p.base==null?u.base0:p.base)+inp('allow',p.allow)+inp('ins',p.ins)+inp('tax',p.tax)+inp('phone',p.phone)+inp('fix',p.fix)+'<td><input class="num" type="number" step="any" value="'+(u.lvq==null?21:u.lvq)+'" onchange="ed(\'users\',\''+u.id+'\',\'lvq\',+this.value)"></td><td><input class="num" type="number" step="any" value="'+(+u.lvbal||0)+'" onchange="ed(\'users\',\''+u.id+'\',\'lvbal\',+this.value)"></td></tr>'}).join('');
  return'<div class="card sc"><h3>إعداد الرواتب</h3><table><tr><th>الموظف</th><th>الراتب الأساسي</th><th>البدلات</th><th>تأمينات (شهري)</th><th>ضرائب (شهري)</th><th>تليفون (شهري)</th><th>استقطاعات ثابتة أخرى</th><th>إجازات سنوية</th><th>رصيد إجازات حالي</th></tr>'+h+'</table><div class="mut">الرواتب ظاهرة للمدير فقط. «رصيد الإجازات الحالي» هو رصيد بداية التقفيل الأول، وبعدها بيتحدّث تلقائياً مع كل تقفيل (يُضاف 1/12 من الإجازات السنوية كل شهر ويُخصم المستخدم من اعتيادية وعارضة).</div></div>'},
 cl:function(){
  var m=CL.m,D=MON[m],closed=S.closed[m];
@@ -681,19 +686,25 @@ cl:function(){
  return head+body+view+adj},
 fx:function(){var us=payUsers();
  return'<div class="card"><h3>تعديل بصمة يدوياً</h3><div class="row"><select id="fx_u">'+us.map(function(u){return'<option value="'+u.id+'"'+(FXS.u==u.id?' selected':'')+'>'+esc(u.name)+'</option>'}).join('')+'</select><input type="date" id="fx_d" value="'+(FXS.d||today)+'"></div><div class="row"><label>حضور <input type="time" id="fx_i"></label><label>انصراف <input type="time" id="fx_o"></label></div><div class="row"><button class="pri" onclick="fxSave()">حفظ</button><button onclick="fxLoad()">تحميل بصمة اليوم</button></div><div class="mut">اترك الوقت فاضياً لمسح البصمة. التعديل ممنوع في الأشهر المقفولة. التعديل اليدوي بيتسجل بدون موقع.</div></div>'},
-ad:function(){var rl=R();
+ad:function(){if(isArea)return adArea();var rl=R();
  var pd=S.users.filter(function(u){return!u.ok}).map(function(u){return'<div class="row"><b>'+esc(u.name)+'</b><button class="sm pri" onclick="ed(\'users\',\''+u.id+'\',\'ok\',true)">موافقة</button></div>'}).join('');
  var sites=S.sites.map(function(s){return'<div class="row"><input value="'+esc(s.name)+'" onchange="ed(\'sites\',\''+s.id+'\',\'name\',this.value)"><input type="number" step="any" value="'+s.lat+'" onchange="ed(\'sites\',\''+s.id+'\',\'lat\',+this.value)"><input type="number" step="any" value="'+s.lng+'" onchange="ed(\'sites\',\''+s.id+'\',\'lng\',+this.value)"><input type="number" value="'+s.r+'" style="width:80px" onchange="ed(\'sites\',\''+s.id+'\',\'r\',+this.value)"><button class="sm pri" onclick="mpPick(\''+s.id+'\')">الخريطة</button><button class="sm" onclick="here(\''+s.id+'\')">موقعي الحالي</button></div>'}).join('');
  var shs=S.shifts.map(function(s){return'<div class="row"><input value="'+esc(s.name)+'" onchange="ed(\'shifts\',\''+s.id+'\',\'name\',this.value)" style="flex:1"><label class="mut">من</label><select onchange="shSet(\''+s.id+'\',\'s\',this.value)">'+tOpts(s.s)+'</select><label class="mut">إلى</label><select onchange="shSet(\''+s.id+'\',\'e\',this.value)">'+tOpts(s.e,1)+'</select></div>'}).join('');
- var us=S.users.map(function(u){var ro=function(v){return['emp','sup','mgr'].map(function(k){return'<option value="'+k+'"'+(v==k?' selected':'')+'>'+{emp:'موظف',sup:'مشرف',mgr:'مدير'}[k]+'</option>'}).join('')},so=function(v){return S.shifts.map(function(s){return'<option value="'+esc(s.id)+'"'+(v==s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')},io=function(v){return S.sites.map(function(s){return'<option value="'+esc(s.id)+'"'+(v==s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')};return'<tr><td>'+esc(u.name)+'</td><td><select onchange="ed(\'users\',\''+u.id+'\',\'role\',this.value)">'+ro(u.role)+'</select></td><td><select onchange="ed(\'users\',\''+u.id+'\',\'shift\',this.value)">'+so(u.shift)+'</select></td><td><select onchange="ed(\'users\',\''+u.id+'\',\'site\',this.value)">'+io(u.site)+'</select></td><td><select onchange="ed(\'users\',\''+u.id+'\',\'ok\',this.value==\'1\')"><option value="1"'+(u.ok?' selected':'')+'>مفعّل</option><option value="0"'+(u.ok?'':' selected')+'>موقوف</option></select></td><td>'+(u.id==real?'':'<button class="sm" onclick="pwSend(\''+u.id+'\')">إرسال رابط استرداد</button>')+'</td></tr>'}).join('');
+ var us=S.users.map(function(u){var ro=function(v){return['emp','sup','area','mgr'].map(function(k){return'<option value="'+k+'"'+(v==k?' selected':'')+'>'+{emp:'موظف',sup:'مشرف',area:'مدير منطقة',mgr:'مدير'}[k]+'</option>'}).join('')},so=function(v){return S.shifts.map(function(s){return'<option value="'+esc(s.id)+'"'+(v==s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')},io=function(v){return S.sites.map(function(s){return'<option value="'+esc(s.id)+'"'+(v==s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')};return'<tr><td>'+esc(u.name)+'</td><td><select onchange="ed(\'users\',\''+u.id+'\',\'role\',this.value)">'+ro(u.role)+'</select>'+(u.role=='area'?'<div class="mut" style="margin-top:4px;line-height:1.9">'+'الفروع: '+(S.sites.length?S.sites.map(function(s){return'<label style="display:inline-block;margin-inline-end:8px;white-space:nowrap"><input type="checkbox" '+((u.msites||[]).indexOf(s.id)>-1?'checked':'')+' onchange="setMsites(\''+u.id+'\',\''+s.id+'\',this.checked)"> '+esc(s.name)+'</label>'}).join(''):'<span>لا توجد فروع</span>')+(u.msites&&u.msites.length?'':' <span class="tag t-warn">كل الفروع</span>')+'</div>':'')+'</td><td><select onchange="ed(\'users\',\''+u.id+'\',\'shift\',this.value)">'+so(u.shift)+'</select></td><td><select onchange="ed(\'users\',\''+u.id+'\',\'site\',this.value)">'+io(u.site)+'</select></td><td>'+(u.id==real?'':(u.ok?'<button class="sm no" onclick="suspendUser(\''+u.id+'\',false)">إيقاف</button>':'<span class="tag t-bad">موقوف</span> <button class="sm pri" onclick="suspendUser(\''+u.id+'\',true)">تفعيل</button>'))+'</td><td>'+(u.id==real?'':'<button class="sm" onclick="pwSend(\''+u.id+'\')">إرسال رابط استرداد</button>')+'</td></tr>'}).join('');
  var ri=function(k,l,v){return'<div class="row"><label style="min-width:210px">'+l+'</label><input class="num" type="number" step="any" value="'+v+'" onchange="setRule(\''+k+'\',+this.value)"></div>'};
+ var rf=function(k,l,h,v){return'<div class="row" style="justify-content:space-between;align-items:center;gap:8px"><div style="flex:1"><div>'+l+'</div><div class="mut" style="font-size:12px">'+h+'</div></div><input class="num" type="number" step="0.05" min="0" value="'+v+'" onchange="setRule(\''+k+'\',+this.value)"><button class="sm" onclick="setRule(\''+k+'\',1)">١:١</button></div>'};
  return(pd?'<div class="card warnc"><h3>حسابات بانتظار الموافقة</h3>'+pd+'</div>':'')+
  '<div class="card"><h3>مواقع العمل</h3><div class="mut">الاسم / خط العرض / خط الطول / النطاق بالمتر</div>'+sites+'<div class="row"><button class="sm pri" onclick="addSite()">+ موقع جديد</button></div><div class="mut">وإنت واقف في مكان العمل اضغط «موقعي الحالي» عشان تضبط الإحداثيات، أو اضغط «الخريطة» وحدد مكان الفرع بالدس عليه. ممكن تضيف أكتر من فرع وتحدد لكل موظف فرعه.</div></div>'+
  '<div class="card"><h3>أنواع الشيفتات</h3>'+shs+'<div class="row"><button class="sm pri" onclick="addShift()">+ شيفت جديد</button></div><div class="mut">الشيفت اللي بينتهي منتصف الليل اختار له <b>24:00 (نهاية اليوم)</b> من قائمة «إلى». متختارش 23:59 — الفرق دقيقة، بس بيلخبط حساب الانصراف بعد منتصف الليل والوردية الليلية.</div></div>'+
  '<div class="card"><h3>قواعد المرتبات</h3><div class="row"><label style="min-width:210px">اسم الشركة (يظهر في الكشف)</label><input value="'+esc(S.company)+'" onchange="S.company=this.value;save();toast(\'تم الحفظ\')"></div>'+
- ri('monthDays','عدد أيام الشهر لحساب اليوم',rl.monthDays)+ri('grace','سماح التأخير (دقيقة)',rl.grace)+ri('absFactor','معامل خصم الغياب (1 = يوم)',rl.absFactor)+ri('lateMult','معامل خصم التأخير والانصراف المبكر',rl.lateMult)+ri('otMult','معامل الإضافي (1.5 = ساعة ونص)',rl.otMult)+ri('otMin','أقل دقايق بعد الشيفت تتحسب إضافي',rl.otMin)+ri('advMaxPct','أقصى نسبة للسلفة من المستحق حتى اليوم (%)',RL2().adv)+ri('instMaxPct','أقصى نسبة لأقساط السلف من إجمالي المرتب (%)',RL2().inst)+
+ ri('monthDays','عدد أيام الشهر لحساب اليوم',rl.monthDays)+ri('grace','سماح التأخير (دقيقة)',rl.grace)+ri('absFactor','معامل خصم الغياب (1 = يوم)',rl.absFactor)+ri('otMin','أقل دقايق بعد الشيفت تتحسب إضافي',rl.otMin)+ri('advMaxPct','أقصى نسبة للسلفة من المستحق حتى اليوم (%)',RL2().adv)+ri('instMaxPct','أقصى نسبة لأقساط السلف من إجمالي المرتب (%)',RL2().inst)+
  '<div class="row"><label style="min-width:210px">الخصم يتحسب على</label><select onchange="setRule(\'dedBase\',this.value)"><option value="gross"'+(rl.dedBase=='gross'?' selected':'')+'>الأساسي + البدلات</option><option value="base"'+(rl.dedBase=='base'?' selected':'')+'>الأساسي فقط</option></select></div>'+
  '<div class="mut">قيمة اليوم = المرتب ÷ عدد أيام الشهر. قيمة الدقيقة = قيمة اليوم ÷ دقايق الشيفت. التغيير بيسري على الحساب من وقته (الأشهر المقفولة لا تتأثر).</div></div>'+
+ '<div class="card"><h3>معاملات الساعات</h3>'+
+ rf('otMult','الإضافي','كل ساعة إضافي بتتحسب كام ساعة في المرتب. 1 = الساعة بساعة.',rl.otMult)+
+ rf('restMult','العمل في يوم راحة','يوم الراحة المعتمد بيتحسب كام يوم عمل. 1 = اليوم بيوم.',rl.restMult)+
+ rf('lateMult','خصم التأخير والانصراف المبكر','كل ساعة تأخير بتتخصم كام ساعة. 1 = ساعة بساعة.',rl.lateMult)+
+ '<div class="mut">الأرقام دي بتتحكم في كل الحسابات الجاية: كشف المرتب، تقرير الشهر، والتصدير. الأشهر المقفولة بتفضل بأرقامها. وكل تغيير بيتسجل في سجل التدقيق.</div></div>'+
  coCard()+'<div class="card sc"><h3>الموظفون</h3><table><tr><th>الاسم</th><th>الصلاحية</th><th>الشيفت الافتراضي</th><th>موقع العمل</th><th>الحساب</th><th>كلمة السر</th></tr>'+us+'</table><div class="mut">كل موظف يعمل «حساب جديد» بيظهر هنا بانتظار موافقتك، وبعدها تضبط صلاحيته وشيفته وفرعه.</div></div>'}
 };
 function stt(s){return s=='approved'?'<span class="tag t-ok">موافق عليها</span>':s=='rejected'?'<span class="tag t-bad">مرفوضة</span>':'<span class="tag t-warn">قيد المراجعة</span>'}
@@ -705,14 +716,23 @@ function dec(id,st){var l=S.leaves.find(function(x){return x.id==id});if(!l)retu
  l.status=st;save();aud('قرار إجازة',l.uid,nm(l.uid),(st=='approved'?'موافقة على ':'رفض ')+l.type+' '+l.from+' → '+l.to+' ('+lvDays(l.uid,l.from,l.to)+' يوم)');render()}
 function setS(u,d,v){if(S.closed[d.slice(0,7)]){toast('هذا الشهر مقفل');render();return}S.sched[u]=S.sched[u]||{};S.sched[u][d]=v;save();toast('تم تحديث الشيفت')}
 function ed(k,id,f,v){if(k=='users'&&id==real&&((f=='role'&&v!='mgr')||(f=='ok'&&v!==true))){toast('لا يمكنك تغيير صلاحيتك أنت');render();return}
- var o=S[k].find(function(x){return x.id==id});if(!o)return;var was=o[f];o[f]=v;save();toast('تم الحفظ');
+ if(isArea&&k=='users'&&f!='site'){toast('مدير المنطقة بيغيّر الفرع بس');render();return}
+ var o=S[k].find(function(x){return x.id==id});if(!o)return;var was=o[f];o[f]=v;
+ if(isArea&&k=='users'){W('users/'+id,{site:v},true).then(function(){toast('تم تغيير الفرع');var sn=(S.sites.find(function(z){return z.id==v})||{}).name||v;aud('فرع الموظف',id,o.name,'الفرع: '+sn)}).catch(function(){o.site=was;toast('تعذّر حفظ الفرع — راجع الصلاحيات');render()});return}
+ save();toast('تم الحفظ');
+ if(k=='sites'&&isArea)aud('موقع فرع',id,o.name||'',({name:'الاسم',lat:'خط العرض',lng:'خط الطول',r:'النطاق (م)'}[f]||f)+': '+v);
  if(k=='users'&&(f=='lvbal'||f=='lvq'))aud('رصيد إجازات',id,o.name,(f=='lvbal'?'الرصيد':'الإجازة السنوية')+': '+f2(v||0)+' (كان '+f2(was||0)+')');
  if(f=='ok')render()}
-function setRule(k,v){S.rules=S.rules||{};S.rules[k]=v;save();toast('تم الحفظ')}
+function setRule(k,v){
+ if(k!='dedBase'&&(typeof v!=='number'||!isFinite(v)||v<0)){toast('اكتب رقم صحيح (صفر أو أكبر)');refresh();return}
+ var was=R()[k];S.rules=S.rules||{};S.rules[k]=v;save();toast('تم الحفظ');
+ var L={otMult:'معامل الإضافي',restMult:'معامل يوم الراحة',lateMult:'معامل خصم التأخير',otMin:'أقل دقايق إضافي',grace:'سماح التأخير',monthDays:'عدد أيام الشهر',absFactor:'معامل خصم الغياب',dedBase:'أساس الخصم',advMaxPct:'أقصى نسبة سلفة',instMaxPct:'أقصى نسبة أقساط'};
+ var fx=function(x){return typeof x==='number'?f2(x):String(x==null?'':x)};
+ aud('تعديل إعداد رواتب',k,L[k]||k,'من '+fx(was)+' إلى '+fx(v));refresh()}
 function here(id){var s=S.sites.find(function(x){return x.id==id});sim=false;getPos(function(p){ed('sites',id,'lat',p.lat);ed('sites',id,'lng',p.lng);render()},s)}
 function addSite(){S.sites.push({id:'s'+Date.now(),name:'موقع جديد',lat:30.0444,lng:31.2357,r:150});save();render()}
 function addShift(){S.shifts.push({id:'x'+Date.now(),name:'شيفت جديد',s:'09:00',e:'17:00'});save();render()}
-function payEd(uid,k,v){var p=PAY[uid]||{base:0,allow:0,fix:0},was=+p[k]||0;p[k]=+v||0;PAY[uid]=p;
+function payEd(uid,k,v){var pu=U(uid)||{},p=PAY[uid]||{base:(+pu.base0||0),allow:0,fix:0},was=+p[k]||0;p[k]=+v||0;PAY[uid]=p;
  W('pay/'+uid,{base:+p.base||0,allow:+p.allow||0,fix:+p.fix||0,ins:+p.ins||0,tax:+p.tax||0,phone:+p.phone||0},true).then(function(){aud('إعداد راتب',uid,nm(uid),(PAYL[k]||k)+': '+f2(p[k])+' (كان '+f2(was)+')');toast('تم الحفظ')}).catch(function(){toast('لا تملك صلاحية هذا التعديل')})}
 async function loadSlips(uid){
  try{var F=fb.F,s=await F.getDocs(F.query(F.collection(fb.db,'slips'),F.where('uid','==',uid)));SL[uid]={};s.docs.forEach(function(d){var x=d.data();SL[uid][x.month]=x})}catch(e){SL[uid]={};toast('تعذّر تحميل الكشوف')}
@@ -1082,7 +1102,7 @@ V.today=function(){
 setInterval(function(){var e=document.getElementById('clk');if(e){var n=new Date();e.textContent=pad(n.getHours())+':'+pad(n.getMinutes())}},15000);
 /* ---------- المزيد وحسابي ---------- */
 V.more=function(){var t=tabs().filter(function(x){return mainNav().indexOf(x[0])<0}),r=U(real).role;
- var bd=function(id){var n=0;if(id=='ad')n=pend();if(id=='ln'&&adm)n=S.loans.filter(function(l){return l.status=='pending'}).length;return n?'<i class="bdg">'+n+'</i>':''};
+ var bd=function(id){var n=0;if(id=='ad'&&adm)n=pend();if(id=='ln'&&adm)n=S.loans.filter(function(l){return l.status=='pending'}).length;return n?'<i class="bdg">'+n+'</i>':''};
  var pv=(adm?'<div class="card"><h3>معاينة كموظف</h3><select onchange="me=this.value;tab=\'today\';SLV=null;render()" style="width:100%">'+S.users.filter(function(x){return x.ok}).map(function(x){return'<option value="'+x.id+'"'+(x.id==me?' selected':'')+'>'+(x.id==real?'أنا — ':'معاينة: ')+esc(x.name)+'</option>'}).join('')+'</select></div>':'');
  return'<div class="grid">'+t.map(function(x){return'<button class="tile" onclick="tab=\''+x[0]+'\';render()"><b>'+x[2]+'</b>'+esc(x[1].replace(/ \(\d+\)/,''))+bd(x[0])+'</button>'}).join('')+'<button class="tile" onclick="tab=\'acct\';render()"><b>👤</b>حسابي</button><button class="tile" onclick="asOpen()"><b>💬</b>المساعد</button><button class="tile" onclick="logout()"><b>🚪</b>خروج</button></div>'+pv};
 V.au=function(){var L=AUD.slice(0,300);
@@ -1429,7 +1449,7 @@ function refresh(){var e=document.activeElement;
 function punch(type,extra){snap().then(function(img){punchCore(type,extra,img)})}
 
 /* ---------- 6) صلاحيات العرض لكل دور ---------- */
-var VDEF={emp:{sal:1,hist:1,leave:1,loans:1,docs:1,tasks:1,reg:1},sup:{team:1,sched:1,req:1,eval:1,tasks:1,punch:1}};
+var VDEF={emp:{sal:1,hist:1,leave:1,loans:1,docs:1,tasks:1,reg:1},sup:{team:1,sched:1,req:1,eval:1,tasks:1,punch:1},area:{team:1,sched:1,req:1,eval:1,tasks:1}};
 var VTAB={sl:'sal',hist:'hist',lv:'leave',ln:'loans',dc:'docs',tk:'tasks',rg:'reg',tm:'team',sc:'sched',rq:'req',ev:'eval',fx:'punch'};
 function visOf(r){var d=VDEF[r]||{},v=(S.vis||{})[r]||{},o={};
  if(r=='mgr'){Object.keys(VDEF.emp).concat(Object.keys(VDEF.sup)).forEach(function(k){o[k]=1});return o}
@@ -1506,7 +1526,7 @@ V.today=(function(f){return function(){
 /* ---------- 9) صور البصمة للمدير/المشرف ---------- */
 V.tm=(function(f){return function(){var d=today,L=team().filter(function(u){var a=A(u.id,d);return a.in||a.out});
  var h=L.length?'<div class="card"><h3>صور البصمة اليوم</h3>'+L.map(function(u){var a=A(u.id,d);return'<div class="row" style="justify-content:space-between;margin:0"><span>'+esc(u.name)+'</span><span class="mut">'+(a.in||'—')+' / '+(a.out||'—')+(a.pend?' · قيد الإرسال':'')+'</span><button class="sm" onclick="phOpen(\''+u.id+'\',\''+d+'\')">📷 عرض</button></div>'}).join('')+'</div>':'';
- return f()+h}})(V.tm);
+ return f()+h+acctCard()}})(V.tm);
 
 /* ---------- 10) سجل التدقيق: آخر 30 يوم/200 عملية + الأقدم عند الطلب ---------- */
 var AUDEND=false;
@@ -1521,8 +1541,8 @@ V.au=(function(f){return function(){return f()+'<div class="card">'+(AUDEND?'<di
 /* ---------- 11) الإعدادات: صلاحيات العرض + إنشاء الحسابات بالجملة ---------- */
 var VLAB={sal:'كشف المرتب',hist:'سجلي (الحضور)',leave:'الإجازات',loans:'السلف',docs:'المستندات',tasks:'المهام',reg:'لائحة الشركة',team:'الفريق اليوم',sched:'الجدول والشيفتات',req:'الطلبات',eval:'التقييم',punch:'تعديل بصمة'};
 function setVis(r,k,v){S.vis=S.vis||{};if(r=='all'){S.vis[k]=v}else{S.vis[r]=S.vis[r]||{};S.vis[r][k]=v}save();toast('تم الحفظ');render()}
-function visCard(){var h='';
- [['emp','الموظف'],['sup','المشرف']].forEach(function(x){var v=visOf(x[0]);
+function visCard(){if(!adm)return'';var h='';
+ [['emp','الموظف'],['sup','المشرف'],['area','مدير منطقة']].forEach(function(x){var v=visOf(x[0]);
   h+='<div class="card"><h3>اللي يشوفه '+x[1]+'</h3>'+Object.keys(VDEF[x[0]]).map(function(k){return'<label class="row" style="justify-content:space-between"><span>'+esc(VLAB[k]||k)+'</span><input type="checkbox" '+(v[k]?'checked':'')+' onchange="setVis(\''+x[0]+'\',\''+k+'\',this.checked)"></label>'}).join('')+'<div class="mut">القواعد في السيرفر بتمنع أي موظف من قراءة بيانات زمايله، والاختيارات دي بتشيل الشاشات من قدام الدور.</div></div>'});
  h+='<div class="card"><h3>صور البصمة</h3><label class="row" style="justify-content:space-between"><span>صورة سيلفي وقت البصمة</span><input type="checkbox" '+(camOn()?'checked':'')+' onchange="setVis(\'all\',\'photo\',this.checked)"></label><div class="mut">الصورة بتتصغر لـ220 بكسل وبتتخزن في مستند منفصل عن سجل البصمة، والمدير يشوفها من «الفريق اليوم ← صور البصمة». لو الموظف رفض الكاميرا، البصمة بتتسجل من غير صورة وبتظهر «بدون صورة».</div></div>';
  return h}
@@ -1532,7 +1552,7 @@ function bkRows(){var el=document.getElementById('bk_t'),t=el?el.value:'';
   var p=l.split(/[,;\t]+/).map(function(s){return s.trim()});
   var em=(p.length>1?p[1]:p[0]).toLowerCase(),nm2=p.length>1?p[0]:em.split('@')[0];
   return{name:nm2||em,email:em}})}
-function bkCard(){var o=BK.out;
+function bkCard(){if(!adm)return'';var o=BK.out;
  return'<div class="card"><h3>إنشاء حسابات الموظفين بالجملة</h3><div class="mut">سطر لكل موظف: <b dir="ltr">الاسم, البريد</b> — الحساب بيتعمل بكلمة سر مؤقتة، والموظف بيغيّرها أول ما يدخل. استخدم بريد حقيقي لكل موظف عشان استرداد كلمة السر يشتغل.</div>'+
  '<textarea id="bk_t" rows="6" placeholder="أحمد محمد, ahmed@bakery.com" style="width:100%;direction:ltr"></textarea>'+
  '<div class="row"><button class="pri" '+(BK.busy?'disabled':'')+' onclick="bkCreate()">'+(BK.busy?'جاري الإنشاء '+BK.n+'…':'إنشاء الحسابات')+'</button>'+(o.length?'<button class="sm" onclick="bkCsv()">تنزيل CSV</button>':'')+'</div>'+
@@ -1557,6 +1577,70 @@ async function bkCreate(){
  toast('تم: '+BK.out.filter(function(x){return x.pw}).length+' حساب جديد');
 }
 function bkCsv(){dlBlob('accounts.csv',new Blob([toCSV([['الاسم','البريد','كلمة السر']].concat(BK.out.map(function(x){return[x.name,x.email,x.pw||'']})))],{type:'text/csv;charset=utf-8'}))}
+function setMsites(id,sid,on){
+ var o=U(id);if(!o)return;
+ var a=(o.msites||[]).slice(),i=a.indexOf(sid);
+ if(on&&i<0)a.push(sid);if(!on&&i>-1)a.splice(i,1);
+ o.msites=a;
+ W('users/'+id,{msites:a},true).then(function(){
+  toast(a.length?'تم حفظ فروع مدير المنطقة':'مدير المنطقة بقى على كل الفروع');
+  aud('فروع مدير المنطقة',id,o.name,a.length?a.map(function(x){var s=S.sites.filter(function(z){return z.id==x})[0];return(s&&s.name)||x}).join('، '):'كل الفروع');
+ }).catch(function(){o.msites=on?(o.msites||[]).filter(function(x){return x!=sid}):(o.msites||[]).concat([sid]);toast('تعذّر الحفظ');render()});
+}
+/* ================= v9b: إيقاف/تفعيل حساب موظف ================= */
+function acctCard(){
+ if(adm||!isStaffU())return'';
+ var rows=S.users.filter(function(u){return u.role=='emp'}).map(function(u){
+  return'<div class="row" style="justify-content:space-between;margin:0 0 6px"><span>'+esc(u.name)+(u.site?' <span class="mut">· '+esc((S.sites.filter(function(z){return z.id==u.site})[0]||{}).name||'')+'</span>':'')+'</span>'+(u.ok?'<button class="sm no" onclick="suspendUser(\''+u.id+'\',false)">إيقاف الحساب</button>':'<span class="tag t-bad">موقوف</span> <button class="sm pri" onclick="suspendUser(\''+u.id+'\',true)">تفعيل الحساب</button>')+'</div>'}).join('');
+ return'<div class="card"><h3>حسابات الفريق</h3>'+(rows||'<div class="mut">لا يوجد موظفون</div>')+'<div class="mut">إيقاف الحساب بيمنع الموظف من الدخول والبصمة على طول، وسجله وبصماته بتفضل محفوظة. وتقدر ترجّعه شغّال في أي وقت.</div></div>';
+}
+function suspendUser(id,v){
+ var o=U(id);if(!o)return;
+ if(v===false&&id==real){toast('مش هتقدر توقف حسابك');return}
+ if(o.role!='emp'){toast('ده لحسابات الموظفين بس');return}
+ if(!confirm(v===false?('إيقاف حساب '+o.name+'؟ مش هيقدر يدخل التطبيق ولا يبصم، وسجله وبصماته هتفضل محفوظة.'):('إرجاع حساب '+o.name+' شغّال تاني؟')))return;
+ var was=o.ok;o.ok=v;render();
+ if(adm){save()}
+ else{W('users/'+id,{ok:v},true).catch(function(){o.ok=was;toast('تعذّر الحفظ — راجع الصلاحيات');render()})}
+ aud(v===false?'إيقاف حساب':'تفعيل حساب',id,o.name,v===false?'الحساب اتوقف':'الحساب رجع مفعّل');
+}
+/* ================= v9: مدير المنطقة ================= */
+var AE={busy:false,pw:'',em:'',nm:''};
+function adArea(){
+ var sites=S.sites.filter(function(s){return inMySites(s.id)}).map(function(s){return'<div class="row"><input value="'+esc(s.name)+'" onchange="ed(\'sites\',\''+s.id+'\',\'name\',this.value)"><input type="number" step="any" value="'+s.lat+'" onchange="ed(\'sites\',\''+s.id+'\',\'lat\',+this.value)"><input type="number" step="any" value="'+s.lng+'" onchange="ed(\'sites\',\''+s.id+'\',\'lng\',+this.value)"><input type="number" value="'+s.r+'" style="width:80px" onchange="ed(\'sites\',\''+s.id+'\',\'r\',+this.value)"><button class="sm pri" onclick="mpPick(\''+s.id+'\')">الخريطة</button><button class="sm" onclick="here(\''+s.id+'\')">موقعي الحالي</button></div>'}).join('');
+ var so=S.sites.filter(function(s){return inMySites(s.id)}).map(function(s){return'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>'}).join('');
+ var sho=S.shifts.map(function(s){return'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>'}).join('');
+ var rows=S.users.filter(function(u){return u.role=='emp'&&inMySites(u.site)}).map(function(u){
+  var io=S.sites.map(function(s){return'<option value="'+esc(s.id)+'"'+(u.site==s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('');
+  var sn=(S.shifts.filter(function(z){return z.id==u.shift})[0]||{}).name||'—';
+  return'<tr><td>'+esc(u.name)+'</td><td><select onchange="ed(\'users\',\''+u.id+'\',\'site\',this.value)">'+io+'</select></td><td>'+esc(sn)+'</td><td>'+(u.base0!=null?f2(u.base0):'—')+'</td><td>'+(u.ok?'<button class="sm no" onclick="suspendUser(\''+u.id+'\',false)">إيقاف</button>':'<button class="sm pri" onclick="suspendUser(\''+u.id+'\',true)">تفعيل</button>')+'</td></tr>'}).join('');
+ var ae=AE.pw?'<div class="card warnc"><h3>تم إنشاء الحساب</h3><div class="mut">'+esc(AE.nm)+' — <span dir="ltr">'+esc(AE.em)+'</span></div><div class="row"><b dir="ltr" style="font-size:18px">'+esc(AE.pw)+'</b></div><div class="mut">دي كلمة السر المؤقتة — بتظهر مرة واحدة. ابعتها للموظف، وهو بيغيّرها أول ما يدخل من «حسابي».</div></div>':'';
+ var noM=areaAll()?'<div class="card warnc"><h3>فروعك لسه مش محددة</h3><div class="mut">المدير لسه ما حددش الفروع اللي بتديرها، فإنت شايف كل الفروع دلوقتي. كلّمه يحددها من «الإعدادات ← الموظفون».</div></div>':'';
+ return noM+'<div class="card"><h3>مواقع العمل</h3><div class="mut">الاسم / خط العرض / خط الطول / النطاق بالمتر</div>'+sites+'<div class="mut">اضغط «الخريطة» وحدد مكان الفرع بالدس عليه أو اسحب العلامة الزرقاء، واضبط النطاق. أو وإنت واقف في الفرع اضغط «موقعي الحالي».</div></div>'+
+ '<div class="card"><h3>إضافة موظف جديد</h3><div class="row"><input id="ae_n" placeholder="الاسم"><input id="ae_e" dir="ltr" placeholder="البريد"></div><div class="row"><select id="ae_s">'+so+'</select><select id="ae_sh">'+sho+'</select><input class="num" id="ae_b" type="number" step="any" placeholder="المرتب الأساسي"></div><div class="row"><button class="pri" '+(AE.busy?'disabled':'')+' onclick="aeAdd()">'+(AE.busy?'جاري الإنشاء…':'إنشاء الحساب')+'</button></div><div class="mut">الحساب بيتعمل بكلمة سر مؤقتة، والموظف بيغيّرها أول ما يدخل. المرتب الأساسي اللي بتحدده هنا بيبقى مرتب البداية لحد ما المدير يثبته من «إعداد الرواتب».</div></div>'+ae+
+ '<div class="card sc"><h3>الموظفون وفرع كل واحد</h3><table><tr><th>الاسم</th><th>الفرع</th><th>الشيفت</th><th>المرتب الأساسي</th><th></th></tr>'+(rows||'<tr><td colspan="5" class="mut">لا يوجد موظفون</td></tr>')+'</table><div class="mut">تغيير الفرع بيتم فورًا وبيتسجل في سجل التدقيق. تعديل المرتب الأساسي للمدير فقط.</div></div>';
+}
+async function aeAdd(){
+ if(!isArea||me!=real){toast('غير مسموح');return}
+ if(AE.busy)return;
+ var g=function(i){var e=document.getElementById(i);return e?e.value:''};
+ var n=g('ae_n').trim(),em=g('ae_e').trim().toLowerCase(),si=g('ae_s'),sh=g('ae_sh'),b=+g('ae_b');
+ if(!n||em.indexOf('@')<0||!si){toast('اكتب الاسم والبريد واختار الفرع');return}
+ if(!inMySites(si)){toast('الفرع ده مش من فروعك');return}
+ if(g('ae_b')!==''&&!(b>=0)){toast('المرتب الأساسي لازم يكون رقم');return}
+ if(!confirm('إنشاء حساب لـ '+n+' بمرتب أساسي '+f2(b||0)+'؟'))return;
+ AE.busy=true;AE.pw='';AE.em=em;AE.nm=n;render();
+ var pw='BH'+Math.random().toString(36).slice(2,8).toUpperCase(),sec,sa;
+ try{sec=fb.app0.initializeApp(CFG,'area'+Date.now())}catch(e){AE.busy=false;toast('تعذّر بدء الإنشاء');render();return}
+ try{sa=fb.A.initializeAuth(sec,{persistence:[fb.A.inMemoryPersistence]})}catch(e){sa=fb.A.getAuth(sec)}
+ try{
+  var cr=await fb.A.createUserWithEmailAndPassword(sa,em,pw);
+  await W('users/'+cr.user.uid,{name:n,role:'emp',site:si,shift:sh||((S.shifts[0]||{}).id||'m'),ok:true,email:em,pwv:0,base0:(b||0)});
+  AE.pw=pw;toast('تم إنشاء الحساب');
+ }catch(e){AE.pw='';toast('تعذّر الإنشاء: '+aerr(e))}
+ try{await fb.A.signOut(sa)}catch(e){}
+ AE.busy=false;render();
+}
 V.ad=(function(f){return function(){return f()+visCard()+bkCard()}})(V.ad);
 
 /* ================= v6: خرائط الموقع (Leaflet + OpenStreetMap) ================= */
@@ -1742,6 +1826,7 @@ function mpSaveSite(){
  var s=MPK.site,ll=MPK.mk.getLatLng();
  s.lat=Math.round(ll.lat*1e5)/1e5;s.lng=Math.round(ll.lng*1e5)/1e5;s.r=Math.max(20,Math.round(MPK.r||150));
  save();toast('تم حفظ موقع «'+s.name+'»');
+ if(isArea)aud('موقع فرع',s.id,s.name,'الإحداثيات: '+s.lat+', '+s.lng+' — النطاق '+s.r+' م');
  mpClose();render();
 }
 function mpClose(){
