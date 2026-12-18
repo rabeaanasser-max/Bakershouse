@@ -140,8 +140,8 @@ var tab='today',wk=0,sim=false,MAXACC=150;
 /* ---------- Firebase ---------- */
 var SETUP='<div class="card auth"><h1>نظام الحضور والانصراف</h1><p>التطبيق محتاج إعداد Firebase أولاً.</p><p class="mut">افتح ملف <b dir="ltr">firebase-config.js</b> وحط بيانات مشروعك.</p></div>';
 var BOOTST='start',BOOTT=null;
-var AUTHH='السبب الأكثر احتمالاً: تسجيل الدخول بالبريد وكلمة السر (Email/Password) مش مفعّل في مشروع Firebase.<br><span dir="ltr" style="display:inline-block;margin:6px 0;font-weight:600">Firebase Console › Authentication › Sign-in method › Email/Password › Enable</span><br>بعد ما تفعّله، اضغط «إعادة المحاولة».'
-function bootArm(ms2){if(BOOTT)clearTimeout(BOOTT);BOOTT=setTimeout(function(){if(BOOTST=='start')bootFail('التطبيق أخد وقت طويل في التشغيل','التطبيق استنى Firebase أكتر من 40 ثانية ومجابش. اتأكد من الاتصال بالإنترنت، ومن إن تسجيل الدخول بالبريد وكلمة السر (Email/Password) مفعّل في Firebase، وبعدها اضغط «إعادة المحاولة».',false,true)},ms2)}
+var AUTHH='المتصفح مش قادر يبدأ جلسة الدخول مع Firebase.<br>اتأكد إن النت شغال، وإن المتصفح مش في وضع «تصفح خاص»، وبعدها اضغط «إعادة المحاولة». لو رجعت الرسالة، اضغط «تنظيف الكاش وإعادة المحاولة».'
+function bootArm(ms2){if(BOOTT)clearTimeout(BOOTT);BOOTT=setTimeout(function(){if(BOOTST=='start')bootFail('التطبيق أخد وقت طويل في التشغيل','التطبيق استنى Firebase أكتر من 40 ثانية ومجابش. اتأكد من الاتصال بالإنترنت وجرّب تاني، وبعدها اضغط «إعادة المحاولة».',false,true)},ms2)}
 function bootReady(){BOOTST='ready';if(BOOTT){clearTimeout(BOOTT);BOOTT=null}}
 function bootFail(msg,detail,out,link){
  BOOTST='fail';if(BOOTT){clearTimeout(BOOTT);BOOTT=null}
@@ -175,6 +175,31 @@ function stuckWatch(ms2,msg,detail,out){
   if(A.innerHTML.trim()=='<div class="card">جاري التحميل…</div>')bootFail(msg,detail,out);
  },ms2);
 }
+function idbProbe(){return new Promise(function(res){
+ var done=false,fin=function(v){if(!done){done=true;res(v)}};
+ try{
+  var r=indexedDB.open('bh_idb_probe',1);
+  r.onupgradeneeded=function(){};
+  r.onsuccess=function(){try{r.result.close()}catch(e){}try{indexedDB.deleteDatabase('bh_idb_probe')}catch(e){}fin(true)};
+  r.onerror=function(){fin(false)};
+  r.onblocked=function(){fin(false)};
+ }catch(e){fin(false)}
+ setTimeout(function(){fin(false)},3000);
+})}
+// مهم: من غير popupRedirectResolver خالص — التطبيق بيستخدم بريد وكلمة سر بس،
+// والـresolver هو اللي بيخلي Firebase يفتح iframe على firebaseapp.com وقت التشغيل
+// (وSafari/iOS بيمنع الكوكيز الخارجية، فالـiframe مابيردّش والشاشة تفضل واقفة).
+function initAuth(app,pers){
+ try{return fb.A.initializeAuth(app,{persistence:pers})}
+ catch(e){return fb.A.getAuth(app)}
+}
+async function startFb(cfg){
+ fb.app=fb.app0.initializeApp(cfg);
+ var pers=[fb.A.indexedDBLocalPersistence,fb.A.browserLocalPersistence,fb.A.inMemoryPersistence];
+ if(!(await idbProbe()))pers=[fb.A.browserLocalPersistence,fb.A.inMemoryPersistence];
+ fb.auth=initAuth(fb.app,pers);
+ fb.db=fb.F.getFirestore(fb.app);
+}
 async function boot(){
  var A=document.getElementById('app');
  bootArm(40000);
@@ -186,18 +211,32 @@ async function boot(){
  try{m=await withT(Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]),25000,'fb')}
  catch(e){bootFail('ملفات Firebase مش بتحمّل','التطبيق استنى ملفات Firebase من الإنترنت ومجابتش. اتأكد من الاتصال (أو إن gstatic.com مش محجوب على الشبكة) وجرّب تاني.');return}
  try{
-  CFG=cfg;fb.app0=m[0];fb.A=m[1];fb.F=m[2];fb.app=m[0].initializeApp(cfg);fb.auth=fb.A.getAuth(fb.app);fb.db=fb.F.getFirestore(fb.app);
+  CFG=cfg;fb.app0=m[0];fb.A=m[1];fb.F=m[2];await startFb(cfg);
  }catch(e){bootFail('إعدادات Firebase مرفوضة','المفاتيح اللي في firebase-config.js مش مطابقة للمشروع. راجع apiKey و projectId من إعدادات المشروع في Firebase Console.');return}
- var got=false;
- try{
-  fb.A.onAuthStateChanged(fb.auth,function(u){
-   got=true;bootReady();teardown();
-   if(!u){authUser=null;real=me=null;showLogin();return}
-   authUser=u;real=me=u.uid;A.innerHTML='<div class="card">جاري التحميل…</div>';
-   stuckWatch(20000,'بيانات حسابك مش بتوصل من Firebase','التطبيق دخل بحسابك بس مش قادر يقرأ بياناته من Firestore. اتأكد إن قواعد firestore.rules اتنشرت، وإن الشبكة مش بتمنع firestore.googleapis.com.',true);
-   start();
-  });
- }catch(e){bootFail('تعذّر بدء جلسة الدخول مع Firebase',AUTHH,false,true);return}
+ var got=false,switched=false;
+ function onState(u){
+  got=true;bootReady();teardown();
+  if(!u){authUser=null;real=me=null;showLogin();return}
+  authUser=u;real=me=u.uid;A.innerHTML='<div class="card">جاري التحميل…</div>';
+  stuckWatch(20000,'بيانات حسابك مش بتوصل من Firebase','التطبيق دخل بحسابك بس مش قادر يقرأ بياناته من Firestore. اتأكد إن قواعد firestore.rules اتنشرت، وإن الشبكة مش بتمنع firestore.googleapis.com.',true);
+  start();
+ }
+ function wire(auth){
+  try{fb.A.onAuthStateChanged(auth,function(u){if(auth!==fb.auth)return;onState(u)})}
+  catch(e){bootFail('تعذّر بدء جلسة الدخول مع Firebase',AUTHH,false,true)}
+ }
+ wire(fb.auth);
+ // لو لسه مفيش رد بعد 12 ثانية: نحاول تاني بمحرك تخزين في الذاكرة (من غير IndexedDB ولا iframe)
+ setTimeout(function(){
+  if(got||BOOTST!='start'||switched)return;
+  switched=true;
+  try{
+   var app2=fb.app0.initializeApp(cfg,'bh_mem_'+Date.now());
+   var a2=fb.A.initializeAuth(app2,{persistence:[fb.A.inMemoryPersistence]});
+   fb.app=app2;fb.auth=a2;fb.db=fb.F.getFirestore(app2);
+   wire(a2);
+  }catch(e){}
+ },12000);
  setTimeout(function(){if(!got)bootFail('التطبيق مش قادر يبدأ جلسة الدخول مع Firebase',AUTHH,false,true)},25000);
 }
 
@@ -1346,7 +1385,7 @@ async function bkCreate(){
  if(!confirm('هيتم إنشاء '+rows.length+' حساب بكلمات سر مؤقتة. نكمل؟'))return;
  BK.busy=true;BK.out=[];BK.n=0;render();
  var sec;try{sec=fb.app0.initializeApp(CFG,'bulk'+Date.now())}catch(e){BK.busy=false;toast('تعذّر بدء الإنشاء');render();return}
- var sa=fb.A.getAuth(sec);
+ var sa;try{sa=fb.A.initializeAuth(sec,{persistence:[fb.A.inMemoryPersistence]})}catch(e){sa=fb.A.getAuth(sec)}
  for(var i=0;i<rows.length;i++){var r=rows[i],pw='BH'+Math.random().toString(36).slice(2,8).toUpperCase();
   try{var cr=await fb.A.createUserWithEmailAndPassword(sa,r.email,pw);
    await W('users/'+cr.user.uid,{name:r.name,role:'emp',site:(S.sites[0]||{}).id,shift:(S.shifts[0]||{}).id,ok:true,email:r.email,pwv:0});
