@@ -1,0 +1,206 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function hasProfile() { return exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function isActive() { return signedIn() && hasProfile() && me().get('ok', true) == true; }
+    function isMgr() { return isActive() && me().role == 'mgr'; }
+    function isStaff() { return isActive() && me().role in ['sup', 'mgr']; }
+    function monthOf(d) { return d.split('-')[0] + '-' + d.split('-')[1]; }
+    function isClosed(d) { return exists(/databases/$(database)/documents/closed/$(monthOf(d))); }
+
+    // أول حساب يتسجل (لما مفيش إعدادات) بيبقى المدير. أي حساب بعده بيبقى موظف بانتظار موافقة المدير.
+    match /users/{uid} {
+      // الموظف يقرا ملفه بس (+ ملفات المشرفين والمدير لعرض اسم المسؤول). الفريق كله للمشرف والمدير.
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff()
+        || resource.data.role in ['sup', 'mgr']);
+      // المدير ينشئ حسابات الموظفين بالجملة، أو الموظف ينشئ ملفه (أول حساب في المشروع يبقى مدير)
+      allow create: if isMgr()
+        || (signedIn() && request.auth.uid == uid
+            && request.resource.data.keys().hasOnly(['name', 'role', 'site', 'shift', 'ok', 'email'])
+            && ((request.resource.data.role == 'emp' && request.resource.data.ok == false)
+                || (request.resource.data.role == 'mgr' && request.resource.data.ok == true
+                    && !exists(/databases/$(database)/documents/cfg/main))));
+      allow update: if isMgr()
+        || (signedIn() && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'email', 'pwv']));
+    }
+
+    match /cfg/{id} {
+      allow read: if signedIn();
+      allow write: if isMgr();
+    }
+
+    // الرواتب: للمدير فقط
+    match /pay/{id} {
+      allow read, write: if isMgr();
+    }
+
+    // المكافآت والجزاءات والخصومات: للمدير فقط، ومقفولة بعد التقفيل
+    match /adj/{id} {
+      allow read: if isMgr();
+      allow write: if isMgr() && !isClosed(request.resource.data.month + '-01');
+      allow delete: if isMgr();
+    }
+
+    // التقفيل الشهري
+    match /closed/{id} {
+      allow read: if isActive();
+      allow create, delete: if isMgr();
+    }
+
+    // كشوف المرتب: الموظف يشوف كشفه بس، والمدير الكل، ولا تُعدَّل بعد إنشائها
+    match /slips/{id} {
+      allow read: if isActive() && (resource.data.uid == request.auth.uid || isMgr());
+      allow create, delete: if isMgr();
+    }
+
+    // البصمة: الموظف يسجل حضوره وانصرافه مرة واحدة بوقت السيرفر، والمدير يعدّل (إلا الأشهر المقفولة)
+    match /att/{id} {
+      allow read: if isActive() && (resource.data.uid == request.auth.uid || isStaff());
+      allow create: if isActive() && !isClosed(request.resource.data.date)
+        && id == request.resource.data.uid + '_' + request.resource.data.date
+        && (isMgr()
+            || (request.resource.data.uid == request.auth.uid && request.resource.data.sin == request.time));
+      allow update: if isActive() && !isClosed(resource.data.date)
+        && (isMgr()
+            || (resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid
+                && request.resource.data.tin == resource.data.tin
+                && request.resource.data.get('gin', null) == resource.data.get('gin', null)
+                && resource.data.get('tout', null) == null
+                && resource.data.get('lock', false) == false
+                && request.resource.data.get('lock', false) == false
+                && request.resource.data.sout == request.time));
+      allow delete: if isMgr() && !isClosed(resource.data.date);
+    }
+
+    // وردية العمل الإضافي: المدير/المشرف يحدد، والموظف يبصم عليها
+    match /extra/{id} {
+      allow read: if isActive() && (resource.data.uid == request.auth.uid || isStaff());
+      allow create, update: if isStaff() && !isClosed(request.resource.data.date);
+      allow delete: if isStaff() && !isClosed(resource.data.date);
+    }
+    match /xatt/{id} {
+      allow read: if isActive() && (resource.data.uid == request.auth.uid || isStaff());
+      allow create: if isActive() && !isClosed(request.resource.data.date)
+        && id == request.resource.data.uid + '_' + request.resource.data.date
+        && (isMgr()
+            || (request.resource.data.uid == request.auth.uid && request.resource.data.sin == request.time));
+      allow update: if isActive() && !isClosed(resource.data.date)
+        && (isMgr()
+            || (resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid
+                && request.resource.data.tin == resource.data.tin
+                && resource.data.get('tout', null) == null
+                && request.resource.data.sout == request.time));
+      allow delete: if isMgr() && !isClosed(resource.data.date);
+    }
+
+    // المهام اليومية: الموظف يسجل مهامه وينهيها، والمشرف/المدير يكلّف ويقيّم
+    match /tasks/{id} {
+      allow read: if isActive() && (resource.data.uid == request.auth.uid || isStaff());
+      allow create: if isActive() && request.resource.data.id == id
+        && (isStaff()
+            || (request.resource.data.uid == request.auth.uid
+                && request.resource.data.kind == 'self'
+                && request.resource.data.status == 'open'
+                && request.resource.data.keys().hasOnly(['id', 'uid', 'date', 'mon', 'title', 'desc', 'kind', 'by', 'status', 'created', 'mins', 'prio', 'due'])));
+      allow update: if isStaff()
+        || (isActive() && resource.data.uid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'note', 'doneAt', 'ackAt', 'mins']));
+      allow delete: if isStaff()
+        || (isActive() && resource.data.uid == request.auth.uid && resource.data.kind == 'self'
+            && !('rate' in resource.data));
+    }
+
+    // صور البصمة: مستند منفصل لكل بصمة عشان سجل الحضور يفضل خفيف
+    match /attimg/{id} {
+      allow read: if isActive() && (resource.data.uid == request.auth.uid || isStaff());
+      allow create: if isActive() && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.uid + '_' + request.resource.data.date + '_' + request.resource.data.t
+        && request.resource.data.keys().hasOnly(['uid', 'date', 't', 'img'])
+        && request.resource.data.img is string && request.resource.data.img.size() < 120000;
+      allow update: if isActive() && (resource.data.uid == request.auth.uid || isMgr())
+        && request.resource.data.img is string && request.resource.data.img.size() < 120000;
+      allow delete: if isMgr();
+    }
+
+    // سجلات استيراد البصمة: المدير فقط
+    match /imps/{id} {
+      allow read, write: if isMgr();
+    }
+
+    // سجل التدقيق: المدير والمشرف يسجّلوا عملياتهم، ومحدش يعدّل أو يمسح
+    match /audit/{id} {
+      allow read: if isMgr();
+      allow create: if isStaff()
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time
+        && request.resource.data.keys().hasAll(['by', 'at', 'act', 'target'])
+        && request.resource.data.keys().hasOnly(['by', 'byName', 'at', 'act', 'target', 'targetName', 'det']);
+      allow update, delete: if false;
+    }
+
+    match /sched/{id} {
+      allow read: if isActive() && (resource.data.uid == request.auth.uid || isStaff());
+      allow create, update: if isStaff() && !isClosed(request.resource.data.date);
+    }
+
+    match /leaves/{id} {
+      allow read: if isActive() && (resource.data.uid == request.auth.uid || isStaff());
+      allow create: if isActive() && request.resource.data.id == id
+        && ((request.resource.data.uid == request.auth.uid && request.resource.data.status == 'pending')
+            || isMgr());
+      allow update: if isMgr()
+        || (isStaff() && resource.data.uid != request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']));
+    }
+    // السلف: الموظف يطلب (قيد المراجعة فقط)، والمدير يوافق ويسجّل ويلغي
+    match /loans/{id} {
+      allow read: if isActive() && (resource.data.uid == request.auth.uid || isMgr());
+      allow create: if isActive() && request.resource.data.id == id
+        && (isMgr()
+            || (request.resource.data.uid == request.auth.uid
+                && request.resource.data.status == 'pending'
+                && request.resource.data.keys().hasOnly(['id', 'uid', 'kind', 'amt', 'months', 'note', 'status', 'created'])
+                && request.resource.data.kind in ['single', 'inst']
+                && request.resource.data.amt is number && request.resource.data.amt > 0
+                && request.resource.data.months is number && request.resource.data.months >= 1 && request.resource.data.months <= 36));
+      allow update, delete: if isMgr();
+    }
+
+    // المستندات: بيانات المستند (بدون الصورة). الموظف يضيف لنفسه، والمدير يدير الكل
+    match /docs/{id} {
+      allow read: if isActive() && (resource.data.uid == request.auth.uid || isMgr());
+      allow create: if isActive() && request.resource.data.id == id
+        && (isMgr()
+            || (request.resource.data.uid == request.auth.uid
+                && request.resource.data.keys().hasOnly(['id', 'uid', 'kind', 'no', 'exp', 'note', 'has', 'created'])));
+      allow update, delete: if isMgr();
+    }
+
+    // صور المستندات (مضغوطة): تُقرأ عند الطلب فقط
+    match /docimg/{id} {
+      allow read: if isActive() && (resource.data.uid == request.auth.uid || isMgr());
+      allow create: if isActive()
+        && request.resource.data.keys().hasOnly(['uid', 'img'])
+        && request.resource.data.img is string && request.resource.data.img.size() < 900000
+        && (isMgr() || request.resource.data.uid == request.auth.uid);
+      allow update, delete: if isMgr();
+    }
+
+    // بيانات الموظف الوظيفية للعقد: المدير يكتب، والموظف يقرأ بياناته
+    match /hr/{id} {
+      allow read: if isMgr() || (isActive() && id == request.auth.uid);
+      allow write: if isMgr();
+    }
+
+    // التقييمات الشهرية: المدير والمشرفون فقط
+    match /evals/{id} {
+      allow read: if isStaff();
+      allow create, update: if isStaff() && id == request.resource.data.uid + '_' + request.resource.data.month;
+      allow delete: if isMgr();
+    }
+  }
+}
