@@ -7,7 +7,8 @@ service cloud.firestore {
     function hasProfile() { return exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
     function isActive() { return signedIn() && hasProfile() && me().get('ok', true) == true; }
     function isMgr() { return isActive() && me().role == 'mgr'; }
-    function isStaff() { return isActive() && me().role in ['sup', 'mgr']; }
+    function isArea() { return isActive() && me().role == 'area'; }
+    function isStaff() { return isActive() && me().role in ['sup', 'area', 'mgr']; }
     function monthOf(d) { return d.split('-')[0] + '-' + d.split('-')[1]; }
     function isClosed(d) { return exists(/databases/$(database)/documents/closed/$(monthOf(d))); }
 
@@ -18,19 +19,36 @@ service cloud.firestore {
         || resource.data.role in ['sup', 'mgr']);
       // المدير ينشئ حسابات الموظفين بالجملة، أو الموظف ينشئ ملفه (أول حساب في المشروع يبقى مدير)
       allow create: if isMgr()
+        || (isArea() && request.resource.data.role == 'emp'
+            && request.resource.data.ok == true
+            && (me().get('msites', []).size() == 0 || request.resource.data.site in me().msites)
+            && request.resource.data.keys().hasAll(['name', 'role', 'site', 'shift', 'ok', 'email'])
+            && request.resource.data.keys().hasOnly(['name', 'role', 'site', 'shift', 'ok', 'email', 'pwv', 'base0'])
+            && (!('base0' in request.resource.data) || (request.resource.data.base0 is number && request.resource.data.base0 >= 0)))
         || (signedIn() && request.auth.uid == uid
             && request.resource.data.keys().hasOnly(['name', 'role', 'site', 'shift', 'ok', 'email'])
             && ((request.resource.data.role == 'emp' && request.resource.data.ok == false)
                 || (request.resource.data.role == 'mgr' && request.resource.data.ok == true
                     && !exists(/databases/$(database)/documents/cfg/main))));
       allow update: if isMgr()
+        || (isArea() && request.resource.data.site != resource.data.site
+            && (me().get('msites', []).size() == 0 || request.resource.data.site in me().msites)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['site']))
+        // المشرف ومدير المنطقة يوقفوا أو يفعّلوا حساب موظف (ok بس)، ومش يغيّروا أي حاجة تانية معاه
+        || (isStaff() && resource.data.role == 'emp'
+            && request.resource.data.ok != resource.data.ok
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok']))
         || (signedIn() && request.auth.uid == uid
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'email', 'pwv']));
     }
 
     match /cfg/{id} {
       allow read: if signedIn();
-      allow write: if isMgr();
+      // مدير المنطقة: مواقع الفروع (sites) بس — مش قواعد المرتبات ولا أي إعداد تاني، ومن غير إضافة أو مسح فرع
+      allow write: if isMgr() || (isArea() && id == 'main'
+        && exists(/databases/$(database)/documents/cfg/main)
+        && request.resource.data.sites.size() == resource.data.sites.size()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sites']));
     }
 
     // الرواتب: للمدير فقط
