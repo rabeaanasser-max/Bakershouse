@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>حضور بيت المخبوزات</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#245506">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="المخبوزات">
@@ -104,6 +104,87 @@ th{background:rgba(127,127,127,.08)}
 .bub.b{background:var(--grayb);margin-left:auto;margin-right:0;border-bottom-right-radius:4px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0}.chips button{white-space:nowrap;font-size:13px;padding:5px 12px;border-radius:99px}
 .star{font-size:22px;padding:0 2px;background:none;border:0;color:#cbd5e1}.star.on{color:#f59e0b}
+/* ---------- v6: خرائط الموقع ---------- */
+.pmap{height:220px;border-radius:12px;overflow:hidden;background:var(--grayb);border:1px solid var(--bd);position:relative;z-index:0}
+.pmmsg{padding:16px 14px;font-size:14px;color:var(--mut);text-align:center;line-height:1.7}
+.pmst{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:14px;font-weight:700;line-height:1.55}
+.pmst.ok{color:var(--ok)}.pmst.bad{color:var(--bad)}.pmst.unk{color:var(--mut)}
+.pmst .dot{width:9px;height:9px;border-radius:50%;background:currentColor;flex:0 0 auto}
+#mpw{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:70;overflow:auto;padding:10px}
+#mpw .mbox{background:var(--card);color:var(--tx);border-radius:14px;padding:12px;max-width:760px;margin:4vh auto 8vh;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#mpw .row{margin:8px 0}
+#mpw .mut{line-height:1.6}
+/* احتياطي لو ملف ستايل Leaflet اتأخر أو فشل تحميله */
+.leaflet-container{position:relative;overflow:hidden;font:inherit}
+.leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-zoom-box,.leaflet-image-layer,.leaflet-layer{position:absolute;left:0;top:0}
+.leaflet-container .leaflet-marker-icon,.leaflet-container .leaflet-marker-shadow{display:block}
+.leaflet-container img{max-width:none!important;max-height:none!important}
+.leaflet-container .leaflet-tile{width:256px;height:256px}
+.leaflet-control{position:relative;z-index:800;pointer-events:auto}
+.leaflet-tooltip{position:absolute;padding:4px 8px;background:#fff;color:#333;border:1px solid #ccc;border-radius:4px;font-size:13px;white-space:nowrap}
+/* ===== v7: هوية بصرية موحّدة + دشبورد ===== */
+:root{--bg:#F5F6F4;--card:#FFFFFF;--tx:#1A1A1A;--mut:#6B7280;--bd:#E5E7E3;--pri:#35700A;--pri2:#245506;--prit:#FFFFFF;--ok:#2E7D32;--bad:#C62828;--warn:#B26A00;--okb:#E8F3E9;--badb:#FBEAEA;--warnb:#FBF2E2;--grayb:#EEF5E6;--sh:0 1px 2px rgba(26,46,10,.05),0 8px 22px rgba(26,46,10,.07)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1310;--card:#171C17;--tx:#ECF1EA;--mut:#9FB09D;--bd:#2A332A;--pri:#7CC24E;--pri2:#4C8A24;--prit:#0B1A05;--ok:#7ED98A;--bad:#F09A9A;--warn:#E3B45F;--okb:#16301A;--badb:#3A1D1D;--warnb:#3A2D14;--grayb:#222B22;--sh:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.4)}}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;font-size:15.5px;-webkit-font-smoothing:antialiased}
+header.top{background:linear-gradient(135deg,var(--pri2),var(--pri));border-radius:0 0 26px 26px;box-shadow:0 6px 20px rgba(36,85,6,.25)}
+header.top .pg{font-size:20px;font-weight:800}
+.card{border-radius:18px;border-color:var(--bd);box-shadow:var(--sh)}
+.card h3{font-size:16px;font-weight:800}
+button{min-height:42px;border-radius:12px;font-weight:700}
+button:active{transform:scale(.985)}
+button.pri,button.on{background:var(--pri);border-color:var(--pri);color:var(--prit);box-shadow:0 4px 12px rgba(53,112,10,.26)}
+button.no{background:var(--badb);border-color:transparent;color:var(--bad)}
+button.sm{min-height:34px;border-radius:10px;font-size:13px;font-weight:700}
+button.lnk{min-height:auto;background:none;border:0;color:var(--pri)}
+input,select,textarea{border-radius:12px}
+.tag{font-weight:700;font-size:12.5px;padding:3px 11px}
+.bn{border-top-color:var(--bd);box-shadow:0 -6px 20px rgba(26,46,10,.08)}
+.bn button{min-height:auto;border:0;background:none;font-weight:600}
+.bn button.on{color:var(--pri);font-weight:800}
+.fab{background:var(--pri);box-shadow:0 8px 22px rgba(53,112,10,.35)}
+.mut{font-size:13px;line-height:1.65}
+th{background:var(--grayb);color:var(--mut);font-weight:700;font-size:13px}
+td,th{padding:9px 8px}
+.sc table{font-size:13.5px}
+.sc th,.sc td{padding:8px 6px;white-space:normal}
+tr:nth-child(even) td{background:rgba(127,127,127,.04)}
+/* دشبورد */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 4px}
+.kpi{background:var(--grayb);border-radius:14px;padding:10px 4px;text-align:center}
+.kpi b{display:block;font-size:23px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.kpi span{font-size:11.5px;color:var(--mut);font-weight:700}
+.kpi.ok b{color:var(--ok)}.kpi.warn b{color:var(--warn)}.kpi.bad b{color:var(--bad)}.kpi.mut b{color:var(--mut)}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.qa button{display:flex;align-items:center;gap:8px;justify-content:flex-start;min-height:54px;padding:10px 12px;font-size:14px;text-align:right}
+.qa button .em{font-size:18px;line-height:1}
+.qa button.pri{background:var(--pri);color:var(--prit)}
+.today-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.today-hd .d1{font-size:13px;color:var(--mut)}
+.today-hd .clk{display:block;font-size:30px;font-weight:800;direction:ltr;color:var(--pri);line-height:1.15;font-variant-numeric:tabular-nums;text-align:right}
+.tstate{display:grid;gap:0;margin:14px 0 0}
+.tstate .ln{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;padding:8px 0;border-bottom:1px dashed var(--bd)}
+.tstate .ln:last-child{border-bottom:0}
+.tstate .ln span{color:var(--mut)}
+.tstate .ln b{font-weight:800;font-variant-numeric:tabular-nums}
+.punch{margin-top:14px}
+.punch .main{width:100%;min-height:64px;font-size:19px;font-weight:800;border-radius:18px;background:var(--pri);border:1px solid var(--pri);color:var(--prit);box-shadow:0 10px 24px rgba(53,112,10,.28)}
+.punch .main.out{background:var(--bad);border-color:var(--bad);box-shadow:0 10px 24px rgba(198,40,40,.24)}
+.punch .alt{width:100%;min-height:46px;margin-top:8px;font-size:15px}
+.qa .ic{display:flex;align-items:center;justify-content:center;color:var(--pri)}
+.qa .ic svg{width:20px;height:20px}
+.qa button.pri .ic{color:var(--prit)}
+.udot,.sdot{background:none;border:0}
+.udot span,.sdot span{display:block;width:16px;height:16px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
+.udot span{background:#1d4ed8}
+.sdot span{background:#35700A}
+.hl{display:flex;align-items:center;gap:10px;min-width:0}
+.hlogo{width:44px;height:44px;border-radius:50%;flex:0 0 auto;border:2px solid rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.18);background:#35700A}
+.alogo{display:block;width:96px;height:96px;border-radius:50%;margin:2px auto 12px;box-shadow:0 6px 18px rgba(36,85,6,.18)}
+.empty{padding:20px 12px;text-align:center;color:var(--mut);font-size:14px;line-height:1.75}
+.load{padding:26px 12px;text-align:center;color:var(--mut)}
+.spin{width:22px;height:22px;border:3px solid var(--grayb);border-top-color:var(--pri);border-radius:50%;margin:0 auto 10px;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media print{#mpw{display:none!important}}
 @media print{.bn,.fab,header.top{display:none!important}}
 </style>
 </head>
@@ -112,6 +193,7 @@ th{background:rgba(127,127,127,.08)}
 <div id="toast"></div>
 <div id="pr"></div>
 <div id="vw" onclick="if(event.target==this)vwHide()"></div>
+<div id="mpw" onclick="if(event.target==this)mpClose()"></div>
 <script>
 var DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 function pad(n){return String(n).padStart(2,'0')}
@@ -323,13 +405,13 @@ window.onafterprint=function(){document.getElementById('pr').innerHTML=''};
 /* ---------- تسجيل الدخول ---------- */
 function showLogin(){
  var up=authMode=='up';
- document.getElementById('app').innerHTML='<div class="card auth"><h1>نظام الحضور والانصراف</h1>'+
+ document.getElementById('app').innerHTML='<div class="card auth"><img class="alogo" alt="Bakery House" src="'+LOGO+'"><h1>نظام الحضور والانصراف</h1>'+
  (up?'<input id="an" placeholder="الاسم الكامل" autocomplete="name">':'')+
  '<input id="ae" type="email" dir="ltr" placeholder="البريد الإلكتروني" autocomplete="email">'+
  '<input id="ap" type="password" dir="ltr" placeholder="كلمة السر" autocomplete="'+(up?'new-password':'current-password')+'">'+
  '<button class="big pri" onclick="doAuth()">'+(up?'إنشاء حساب':'دخول')+'</button>'+
  '<div class="row"><button class="lnk" onclick="authMode=\''+(up?'in':'up')+'\';showLogin()">'+(up?'عندي حساب بالفعل':'حساب جديد')+'</button>'+(up?'':'<button class="lnk" onclick="resetPw()">نسيت كلمة السر</button>')+'</div></div>'}
-function showWait(){document.getElementById('app').innerHTML='<div class="card auth"><h1>نظام الحضور والانصراف</h1><p>تم إنشاء حسابك، وبانتظار موافقة المدير عليه.</p><p class="mut">هيفتح التطبيق تلقائياً أول ما المدير يوافق.</p><button onclick="logout()">خروج</button></div>'}
+function showWait(){document.getElementById('app').innerHTML='<div class="card auth"><img class="alogo" alt="Bakery House" src="'+LOGO+'"><h1>نظام الحضور والانصراف</h1><p>تم إنشاء حسابك، وبانتظار موافقة المدير عليه.</p><p class="mut">هيفتح التطبيق تلقائياً أول ما المدير يوافق.</p><button onclick="logout()">خروج</button></div>'}
 function aerr(e){var c=e&&e.code||'';return({'auth/invalid-credential':'البريد أو كلمة السر غير صحيحة','auth/wrong-password':'البريد أو كلمة السر غير صحيحة','auth/user-not-found':'البريد أو كلمة السر غير صحيحة','auth/email-already-in-use':'البريد ده مسجّل قبل كده','auth/weak-password':'كلمة السر ضعيفة (6 أحرف على الأقل)','auth/invalid-email':'البريد الإلكتروني غير صحيح','auth/too-many-requests':'محاولات كتير، جرّب بعد شوية','auth/network-request-failed':'مفيش اتصال بالإنترنت','auth/operation-not-allowed':'تسجيل الدخول بالبريد وكلمة السر مش مفعّل في Firebase — فعّله من Authentication ← Sign-in method','auth/configuration-not-found':'الإعداد ده مش مفعّل في Firebase (Authentication)','auth/unauthorized-domain':'الدومين ده مش مضاف في Authorized domains في Firebase'})[c]||('حدث خطأ ('+c+')')}
 async function doAuth(){
  var e=document.getElementById('ae').value.trim(),p=document.getElementById('ap').value,up=authMode=='up';
@@ -580,12 +662,12 @@ fx:function(){var us=payUsers();
  return'<div class="card"><h3>تعديل بصمة يدوياً</h3><div class="row"><select id="fx_u">'+us.map(function(u){return'<option value="'+u.id+'"'+(FXS.u==u.id?' selected':'')+'>'+esc(u.name)+'</option>'}).join('')+'</select><input type="date" id="fx_d" value="'+(FXS.d||today)+'"></div><div class="row"><label>حضور <input type="time" id="fx_i"></label><label>انصراف <input type="time" id="fx_o"></label></div><div class="row"><button class="pri" onclick="fxSave()">حفظ</button><button onclick="fxLoad()">تحميل بصمة اليوم</button></div><div class="mut">اترك الوقت فاضياً لمسح البصمة. التعديل ممنوع في الأشهر المقفولة. التعديل اليدوي بيتسجل بدون موقع.</div></div>'},
 ad:function(){var rl=R();
  var pd=S.users.filter(function(u){return!u.ok}).map(function(u){return'<div class="row"><b>'+esc(u.name)+'</b><button class="sm pri" onclick="ed(\'users\',\''+u.id+'\',\'ok\',true)">موافقة</button></div>'}).join('');
- var sites=S.sites.map(function(s){return'<div class="row"><input value="'+esc(s.name)+'" onchange="ed(\'sites\',\''+s.id+'\',\'name\',this.value)"><input type="number" step="any" value="'+s.lat+'" onchange="ed(\'sites\',\''+s.id+'\',\'lat\',+this.value)"><input type="number" step="any" value="'+s.lng+'" onchange="ed(\'sites\',\''+s.id+'\',\'lng\',+this.value)"><input type="number" value="'+s.r+'" style="width:80px" onchange="ed(\'sites\',\''+s.id+'\',\'r\',+this.value)"><button class="sm" onclick="here(\''+s.id+'\')">موقعي الحالي</button></div>'}).join('');
+ var sites=S.sites.map(function(s){return'<div class="row"><input value="'+esc(s.name)+'" onchange="ed(\'sites\',\''+s.id+'\',\'name\',this.value)"><input type="number" step="any" value="'+s.lat+'" onchange="ed(\'sites\',\''+s.id+'\',\'lat\',+this.value)"><input type="number" step="any" value="'+s.lng+'" onchange="ed(\'sites\',\''+s.id+'\',\'lng\',+this.value)"><input type="number" value="'+s.r+'" style="width:80px" onchange="ed(\'sites\',\''+s.id+'\',\'r\',+this.value)"><button class="sm pri" onclick="mpPick(\''+s.id+'\')">الخريطة</button><button class="sm" onclick="here(\''+s.id+'\')">موقعي الحالي</button></div>'}).join('');
  var shs=S.shifts.map(function(s){return'<div class="row"><input value="'+esc(s.name)+'" onchange="ed(\'shifts\',\''+s.id+'\',\'name\',this.value)" style="flex:1"><label class="mut">من</label><select onchange="shSet(\''+s.id+'\',\'s\',this.value)">'+tOpts(s.s)+'</select><label class="mut">إلى</label><select onchange="shSet(\''+s.id+'\',\'e\',this.value)">'+tOpts(s.e,1)+'</select></div>'}).join('');
  var us=S.users.map(function(u){var ro=function(v){return['emp','sup','mgr'].map(function(k){return'<option value="'+k+'"'+(v==k?' selected':'')+'>'+{emp:'موظف',sup:'مشرف',mgr:'مدير'}[k]+'</option>'}).join('')},so=function(v){return S.shifts.map(function(s){return'<option value="'+esc(s.id)+'"'+(v==s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')},io=function(v){return S.sites.map(function(s){return'<option value="'+esc(s.id)+'"'+(v==s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')};return'<tr><td>'+esc(u.name)+'</td><td><select onchange="ed(\'users\',\''+u.id+'\',\'role\',this.value)">'+ro(u.role)+'</select></td><td><select onchange="ed(\'users\',\''+u.id+'\',\'shift\',this.value)">'+so(u.shift)+'</select></td><td><select onchange="ed(\'users\',\''+u.id+'\',\'site\',this.value)">'+io(u.site)+'</select></td><td><select onchange="ed(\'users\',\''+u.id+'\',\'ok\',this.value==\'1\')"><option value="1"'+(u.ok?' selected':'')+'>مفعّل</option><option value="0"'+(u.ok?'':' selected')+'>موقوف</option></select></td><td>'+(u.id==real?'':'<button class="sm" onclick="pwSend(\''+u.id+'\')">إرسال رابط استرداد</button>')+'</td></tr>'}).join('');
  var ri=function(k,l,v){return'<div class="row"><label style="min-width:210px">'+l+'</label><input class="num" type="number" step="any" value="'+v+'" onchange="setRule(\''+k+'\',+this.value)"></div>'};
  return(pd?'<div class="card warnc"><h3>حسابات بانتظار الموافقة</h3>'+pd+'</div>':'')+
- '<div class="card"><h3>مواقع العمل</h3><div class="mut">الاسم / خط العرض / خط الطول / النطاق بالمتر</div>'+sites+'<div class="row"><button class="sm pri" onclick="addSite()">+ موقع جديد</button></div><div class="mut">وإنت واقف في مكان العمل اضغط «موقعي الحالي» عشان تضبط الإحداثيات. ممكن تضيف أكتر من فرع وتحدد لكل موظف فرعه.</div></div>'+
+ '<div class="card"><h3>مواقع العمل</h3><div class="mut">الاسم / خط العرض / خط الطول / النطاق بالمتر</div>'+sites+'<div class="row"><button class="sm pri" onclick="addSite()">+ موقع جديد</button></div><div class="mut">وإنت واقف في مكان العمل اضغط «موقعي الحالي» عشان تضبط الإحداثيات، أو اضغط «الخريطة» وحدد مكان الفرع بالدس عليه. ممكن تضيف أكتر من فرع وتحدد لكل موظف فرعه.</div></div>'+
  '<div class="card"><h3>أنواع الشيفتات</h3>'+shs+'<div class="row"><button class="sm pri" onclick="addShift()">+ شيفت جديد</button></div><div class="mut">الشيفت اللي بينتهي منتصف الليل اختار له <b>24:00 (نهاية اليوم)</b> من قائمة «إلى». متختارش 23:59 — الفرق دقيقة، بس بيلخبط حساب الانصراف بعد منتصف الليل والوردية الليلية.</div></div>'+
  '<div class="card"><h3>قواعد المرتبات</h3><div class="row"><label style="min-width:210px">اسم الشركة (يظهر في الكشف)</label><input value="'+esc(S.company)+'" onchange="S.company=this.value;save();toast(\'تم الحفظ\')"></div>'+
  ri('monthDays','عدد أيام الشهر لحساب اليوم',rl.monthDays)+ri('grace','سماح التأخير (دقيقة)',rl.grace)+ri('absFactor','معامل خصم الغياب (1 = يوم)',rl.absFactor)+ri('lateMult','معامل خصم التأخير والانصراف المبكر',rl.lateMult)+ri('otMult','معامل الإضافي (1.5 = ساعة ونص)',rl.otMult)+ri('otMin','أقل دقايق بعد الشيفت تتحسب إضافي',rl.otMin)+ri('advMaxPct','أقصى نسبة للسلفة من المستحق حتى اليوم (%)',RL2().adv)+ri('instMaxPct','أقصى نسبة لأقساط السلف من إجمالي المرتب (%)',RL2().inst)+
@@ -663,7 +745,7 @@ function render(){if(!real||!raw.me)return;if(raw.me.ok===false){showWait();retu
  var rn=(U(real)||{}).name||'';
  var badge=function(id){var n=0;if(id=='rq'||id=='more')n=pendLeaves().length;if(id=='more'&&adm)n+=pend();return n?'<i class="bdg">'+n+'</i>':''};
  var nav=mainNav().map(function(id){var on=id==tab||(id=='more'&&['more','acct'].indexOf(tab)>-1||(id=='more'&&mainNav().indexOf(tab)<0));return'<button class="'+(on?'on':'')+'" onclick="tab=\''+id+'\';window.scrollTo(0,0);render()">'+ico(id)+'<span>'+(id=='more'?'المزيد':lab[id])+'</span>'+badge(id)+'</button>'}).join('');
- document.getElementById('app').innerHTML='<header class="top"><div><div class="co">'+esc(S.company||'نظام الحضور والانصراف')+'</div><div class="pg">'+esc(lab[tab]||'')+(me!=real?' — معاينة '+esc(nm(me)):'')+'</div></div><button class="av" onclick="tab=\'acct\';render()">'+esc((rn||'؟').trim().charAt(0))+'</button></header><main>'+V[tab]()+'</main><nav class="bn">'+nav+'</nav><button class="fab" onclick="asOpen()" aria-label="المساعد">💬</button>'}
+ document.getElementById('app').innerHTML='<header class="top"><div class="hl"><img class="hlogo" alt="" src="'+LOGO+'"><div><div class="co">'+esc(S.company||'نظام الحضور والانصراف')+'</div><div class="pg">'+esc(lab[tab]||'')+(me!=real?' — معاينة '+esc(nm(me)):'')+'</div></div></div><button class="av" onclick="tab=\'acct\';render()">'+esc((rn||'؟').trim().charAt(0))+'</button></header><main>'+V[tab]()+'</main><nav class="bn">'+nav+'</nav><button class="fab" onclick="asOpen()" aria-label="المساعد">💬</button>'}
 
 /* ================= v3: سلف + مستندات + عقد + تقييم + تقارير ================= */
 var DR={},LZ={},HRS={u:null},RPV='att',EVM=today.slice(0,7);
@@ -906,22 +988,73 @@ var TKS={d:today},IM={rows:null,name:'',map:{},mode:'punch',prev:null},AS={msgs:
 function isStaffU(){var u=U(real);return u&&u.role!='emp'}
 function stars(n,fn){var h='';for(var i=1;i<=5;i++)h+='<button class="star'+(n>=i?' on':'')+'"'+(fn?' onclick="'+fn+'('+i+')"':' disabled')+'>★</button>';return h}
 function tkAvg(L){var r=L.filter(function(t){return t.rate});return r.length?Math.round(r.reduce(function(s,t){return s+t.rate},0)/r.length*10)/10:null}
-/* ---------- اليوم ---------- */
-V.today=function(){var u=U(me),sh=shiftOf(me,today),a=A(me,today),al=alertsFor(me).map(function(x){return'<div class="card warnc">'+esc(x)+'</div>'}).join(''),b='';
- if(adm&&me==real){if(pend())b+='<div class="card warnc">'+pend()+' حساب جديد بانتظار موافقتك. <button class="sm" onclick="tab=\'ad\';render()">افتح الإعدادات</button></div>';
+/* ---------- اليوم: دشبورد المدير والموظف ---------- */
+NAVI.ad='<circle cx="10" cy="8" r="3.2"/><path d="M4 19c0-3 2.7-5 6-5 1.4 0 2.7.4 3.7 1"/><path d="M18 14v6M15 17h6"/>';
+NAVI.rp='<path d="M4 19h16"/><path d="M7 19v-6M12 19v-9M17 19v-4"/>';
+
+function nxShift(uid){
+ for(var i=1;i<=14;i++){var d=addD(today,i);if(leaveOfD(uid,d,S))continue;var s=shiftOf(uid,d);
+  if(s!='off'){var sh=SH(s);return DN[dow(d)]+' '+d.slice(5)+' · '+(sh?esc(sh.name)+' '+esc(sh.s)+'–'+esc(sh.e):'')}}
+ return'';
+}
+function dashSum(){
+ var c={ok:0,late:0,abs:0,lv:0,none:0};
+ team().forEach(function(x){var s=status(x.id,today)[0];
+  if(s=='حاضر')c.ok++;else if(s=='متأخر')c.late++;else if(s=='غياب')c.abs++;else if(s=='إجازة')c.lv++;else c.none++});
+ return c;
+}
+V.today=function(){
+ var u=U(me),sh=shiftOf(me,today),a=A(me,today),site=siteOf(u),al=alertsFor(me).map(function(x){return'<div class="card warnc">'+esc(x)+'</div>'}).join(''),b='';
+ if(adm&&me==real){
+  if(pend())b+='<div class="card warnc">'+pend()+' حساب جديد بانتظار موافقتك. <button class="sm" onclick="tab=\'ad\';render()">افتح الإعدادات</button></div>';
   var pl=S.loans.filter(function(l){return l.status=='pending'}).length;if(pl)b+='<div class="card warnc">'+pl+' طلب سلفة بانتظار قرارك. <button class="sm" onclick="tab=\'ln\';render()">فتح</button></div>';
-  var ex=S.docs.filter(function(d){return d.exp&&U(d.uid)&&U(d.uid).ok&&daysTo(d.exp)<=30}).length;if(ex)b+='<div class="card warnc">'+ex+' مستند منتهي أو قريب الانتهاء. <button class="sm" onclick="tab=\'rp\';RPV=\'dc\';render()">عرض</button></div>'}
+  var ex=S.docs.filter(function(d){return d.exp&&U(d.uid)&&U(d.uid).ok&&daysTo(d.exp)<=30}).length;if(ex)b+='<div class="card warnc">'+ex+' مستند منتهي أو قريب الانتهاء. <button class="sm" onclick="tab=\'rp\';RPV=\'dc\';render()">عرض</button></div>';
+ }
  var n=new Date(),mt=S.tasks.filter(function(t){return t.uid==me&&t.date==today}),dn=mt.filter(function(t){return t.status=='done'}).length;
  var xs=(S.extra[me]||{})[today],xa=(S.xatt[me]||{})[today]||{},xh='';
  if(xs)xh='<div class="card"><h3>وردية عمل إضافي اليوم</h3><div>من <b>'+esc(xs.s)+'</b> إلى <b>'+esc(xs.e)+'</b>'+(xs.note?' — '+esc(xs.note):'')+'</div><div class="mut">الحضور: '+(xa.in||'—')+' | الانصراف: '+(xa.out||'—')+'</div><div class="pbtns"><button class="in" onclick="punchX(\'in\')">حضور الإضافي</button><button class="out" onclick="punchX(\'out\')">انصراف الإضافي</button></div></div>';
- return b+al+'<div class="card hero"><div class="mut">'+DN[dow(today)]+' '+today+'</div><div class="clk" id="clk">'+pad(n.getHours())+':'+pad(n.getMinutes())+'</div>'+
- '<div>شيفت اليوم: <b>'+(onLeave(me,today)?'إجازة':shl(sh))+'</b> '+tg(status(me,today))+'</div>'+
- '<div class="stat" style="margin:12px 0 0"><div>حضور<b>'+(a.in||'—')+'</b></div><div>انصراف<b>'+(a.out||'—')+'</b></div><div>ساعات<b>'+(wmin(a)?fmtH(wmin(a)):'—')+'</b></div></div>'+
- (a.sid&&S.sites.length>1?'<div class="mut">الفرع: '+esc(brN(a.sid))+(a.sido&&a.sido!=a.sid?' ← '+esc(brN(a.sido)):'')+'</div>':'')+(a.lock?'<div class="mut">🔒 اليوم ده مستورد من جهاز البصمة</div>':'')+
- '<div class="pbtns"><button class="in" onclick="punch(\'in\')">بصمة حضور</button><button class="out" onclick="punch(\'out\')">بصمة انصراف</button></div>'+
- '<div class="mut" style="margin-top:8px">تقدر تبصم من أي فرع: '+S.sites.map(function(s){return esc(s.name)}).join('، ')+'</div>'+
- ((adm&&me==real)?'<label class="row mut"><input type="checkbox" '+(sim?'checked':'')+' onchange="sim=this.checked"> وضع التجربة (للمدير فقط): افترض أنني داخل موقع العمل</label>':'')+'</div>'+xh+
- '<div class="card" onclick="tab=\'tk\';render()"><h3>مهام اليوم</h3><div>'+(mt.length?dn+' من '+mt.length+' تمت':'لا توجد مهام مسجلة اليوم')+' <button class="sm pri">فتح المهام</button></div></div>'};
+ var sum='';
+ if(adm&&me==real){
+  var c=dashSum(),pp=pendLeaves().length;
+  sum='<div class="card"><div class="today-hd"><div><h3 style="margin:0">ملخص النهاردة</h3><div class="d1">'+DN[dow(today)]+' '+today+'</div></div><span class="tag">'+team().length+' موظف</span></div>'+
+  '<div class="kpis">'+
+   '<div class="kpi ok"><b>'+c.ok+'</b><span>حاضر</span></div>'+
+   '<div class="kpi warn"><b>'+c.late+'</b><span>متأخر</span></div>'+
+   '<div class="kpi bad"><b>'+c.abs+'</b><span>غايب</span></div>'+
+   '<div class="kpi mut"><b>'+c.lv+'</b><span>إجازة</span></div>'+
+  '</div>'+
+  (c.none?'<div class="mut" style="margin-top:8px">'+c.none+' لسه ما بصمش النهاردة.</div>':'')+
+  '<div class="qa">'+
+   '<button class="pri" onclick="tab=\'ad\';render()"><span class="ic">'+ico('ad')+'</span> الموظفون</button>'+
+   '<button onclick="tab=\'tm\';render()"><span class="ic">'+ico('tm')+'</span> بصمات النهاردة</button>'+
+   '<button onclick="tab=\'rp\';render()"><span class="ic">'+ico('rp')+'</span> التقارير</button>'+
+   '<button onclick="tab=\'rq\';render()"><span class="ic">'+ico('rq')+'</span> الطلبات'+(pp?' ('+pp+')':'')+'</button>'+
+  '</div></div>';
+ }
+ var nx=nxShift(me);
+ var punch=a.in?'<button class="main out" onclick="punch(\'out\')">بصمة انصراف</button>':'<button class="main" onclick="punch(\'in\')">بصمة حضور</button>';
+ var alt=a.in?'':'<button class="alt" onclick="punch(\'out\')">بصمة انصراف</button>';
+ var card='<div class="card"><div class="today-hd"><div><div class="d1">'+DN[dow(today)]+' '+today+'</div><b class="clk" id="clk">'+pad(n.getHours())+':'+pad(n.getMinutes())+'</b></div>'+tg(status(me,today))+'</div>'+
+  '<div class="punch">'+punch+alt+'</div>'+
+  (a.in&&a.out?'<div class="mut" style="margin-top:8px;color:var(--ok)">تم تسجيل الحضور والانصراف النهاردة.</div>':'')+
+  '<div class="tstate">'+
+   '<div class="ln"><span>الفرع</span><b>'+(site?esc(site.name)+' · '+site.r+' م':'—')+'</b></div>'+
+   '<div class="ln"><span>الشيفت</span><b>'+(onLeave(me,today)?'إجازة':shl(sh))+'</b></div>'+
+   '<div class="ln"><span>الحضور</span><b>'+(a.in||'لسه ما بصمش')+'</b></div>'+
+   '<div class="ln"><span>الانصراف</span><b>'+(a.out||'—')+'</b></div>'+
+   '<div class="ln"><span>الساعات</span><b>'+(wmin(a)?fmtH(wmin(a)):'—')+'</b></div>'+
+   (nx?'<div class="ln"><span>الشيفت الجاي</span><b>'+nx+'</b></div>':'')+
+  '</div>'+
+  (a.sid&&S.sites.length>1?'<div class="mut">الفرع: '+esc(brN(a.sid))+(a.sido&&a.sido!=a.sid?' ← '+esc(brN(a.sido)):'')+'</div>':'')+(a.lock?'<div class="mut">🔒 اليوم ده مستورد من جهاز البصمة</div>':'')+
+  '<div id="pmap" class="pmap" style="margin-top:12px"></div>'+
+  '<div id="pmst" class="pmst unk"><span class="dot"></span><span>جاري تحديد موقعك…</span></div>'+
+  '<div class="mut" id="pmnote">الخريطة للعرض بس — البصمة بتتحسب من نطاق الفرع نفسه.</div>'+
+  '<div class="mut" style="margin-top:8px">تقدر تبصم من أي فرع: '+S.sites.map(function(s){return esc(s.name)}).join('، ')+'</div>'+
+  ((adm&&me==real)?'<label class="row mut"><input type="checkbox" '+(sim?'checked':'')+' onchange="sim=this.checked"> وضع التجربة (للمدير فقط): افترض أنني داخل موقع العمل</label>':'')+
+ '</div>';
+ return b+al+sum+card+xh+
+ '<div class="card" onclick="tab=\'tk\';render()"><h3>مهام اليوم</h3>'+(mt.length?'<div>'+dn+' من '+mt.length+' تمت <button class="sm pri">فتح المهام</button></div>':'<div class="empty">لا توجد مهام مسجلة اليوم<br><button class="sm pri">افتح المهام</button></div>')+'</div>';
+};
 setInterval(function(){var e=document.getElementById('clk');if(e){var n=new Date();e.textContent=pad(n.getHours())+':'+pad(n.getMinutes())}},15000);
 /* ---------- المزيد وحسابي ---------- */
 V.more=function(){var t=tabs().filter(function(x){return mainNav().indexOf(x[0])<0}),r=U(real).role;
@@ -1400,6 +1533,200 @@ async function bkCreate(){
 }
 function bkCsv(){dlBlob('accounts.csv',new Blob([toCSV([['الاسم','البريد','كلمة السر']].concat(BK.out.map(function(x){return[x.name,x.email,x.pw||'']})))],{type:'text/csv;charset=utf-8'}))}
 V.ad=(function(f){return function(){return f()+visCard()+bkCard()}})(V.ad);
+
+/* ================= v6: خرائط الموقع (Leaflet + OpenStreetMap) ================= */
+var LOGO='data:image/png;base64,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';
+
+var MP={st:0,q:[]};
+var MPP={map:null,el:null,wid:null,pos:null,site:null,mk:null,circ:null,umk:null,uacc:null,tile:0,tl:0,fit:0};
+var MPK={map:null,mk:null,ci:null,site:null,r:150};
+var MP_CSS='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+var MP_JS='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+var MP_SCSS='sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H';
+var MP_SJS='sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH';
+
+function mpTiles(){
+ return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,detectRetina:true,attribution:'© OpenStreetMap'});
+}
+function mpLoad(cb){
+ if(window.L&&window.L.map){cb(true);return}
+ if(MP.st==1){MP.q.push(cb);return}
+ if(MP.st==2){cb(true);return}
+ var old=document.getElementById('lf_js');if(old&&old.parentNode)old.parentNode.removeChild(old);
+ var oc=document.getElementById('lf_css');if(oc&&oc.parentNode)oc.parentNode.removeChild(oc);
+ MP.st=1;MP.q.push(cb);
+ var fin=function(ok){if(MP.st!=1)return;MP.st=ok?2:3;var q=MP.q;MP.q=[];q.forEach(function(f){try{f(ok)}catch(e){}})};
+ var to=setTimeout(function(){fin(false)},15000);
+ var c=document.createElement('link');c.id='lf_css';c.rel='stylesheet';c.href=MP_CSS;c.integrity=MP_SCSS;c.crossOrigin='anonymous';
+ document.head.appendChild(c);
+ var s=document.createElement('script');s.id='lf_js';s.src=MP_JS;s.async=true;s.integrity=MP_SJS;s.crossOrigin='anonymous';
+ s.onload=function(){clearTimeout(to);fin(true)};
+ s.onerror=function(){clearTimeout(to);fin(false)};
+ document.head.appendChild(s);
+}
+
+/* ---- شاشة البصمة: خريطة صغيرة جوه بطاقة اليوم ---- */
+function mpSiteFor(){
+ var s=null,u=U(me)||{};
+ if(MPP.pos){var nb=nearSite(MPP.pos);if(nb&&nb.s)s=nb.s}
+ if(!s)s=siteOf(u);
+ return s||S.sites[0]||null;
+}
+function mpStatus(cls,html){var el=document.getElementById('pmst');if(!el)return;el.className='pmst '+cls;el.innerHTML='<span class="dot"></span><span>'+html+'</span>'}
+function mpNote(){
+ var el=document.getElementById('pmnote');if(!el)return;
+ var a=[];
+ if(MPP.tile>=3)a.push('البلاطات مش بتوصل (شبكة ضعيفة) — المسافة لسه بتتحسب من غير خريطة.');
+ if(MPP.pos&&MPP.pos.acc>MAXACC)a.push('دقة الموقع ضعيفة ('+Math.round(MPP.pos.acc)+' م) — اقف في مكان مكشوف قبل البصمة.');
+ if(!a.length)a.push('الخريطة للعرض بس — البصمة بتتحسب من نطاق الفرع نفسه.');
+ el.textContent=a.join(' ');
+}
+function mpWatchStop(){if(MPP.wid!=null){try{navigator.geolocation.clearWatch(MPP.wid)}catch(e){}MPP.wid=null}}
+function mpWatchStart(){
+ if(!navigator.geolocation){mpStatus('unk','المتصفح مش بيدعم تحديد الموقع');return}
+ if(sim&&adm){var s0=mpSiteFor();if(s0){MPP.pos={lat:s0.lat,lng:s0.lng,acc:0};mpDraw()}return}
+ if(MPP.wid!=null)return;
+ try{
+  MPP.wid=navigator.geolocation.watchPosition(function(p){
+    MPP.pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||0};mpDraw();
+   },function(e){
+    if(e&&e.code==1)mpStatus('bad','التطبيق مش مسموح له بالموقع — اسمح له من إعدادات المتصفح');
+    else if(!MPP.pos)mpStatus('unk','مش قادر أحدد موقعك دلوقتي…');
+   },{enableHighAccuracy:true,maximumAge:15000,timeout:20000});
+ }catch(e){mpStatus('unk','مش قادر أحدد موقعك')}
+}
+function mpSync(){
+ var el=document.getElementById('pmap');
+ if(!el){
+  mpWatchStop();
+  if(MPP.map){try{MPP.map.remove()}catch(e){}}
+  MPP.map=null;MPP.el=null;MPP.mk=null;MPP.circ=null;MPP.umk=null;MPP.uacc=null;
+  return;
+ }
+ mpWatchStart();
+ if(MPP.map&&MPP.el===el){mpDraw();return}
+ if(MPP.map){try{MPP.map.remove()}catch(e){}}
+ MPP.map=null;MPP.el=null;MPP.mk=null;MPP.circ=null;MPP.umk=null;MPP.uacc=null;MPP.tile=0;MPP.tl=0;MPP.fit=0;
+ var site=mpSiteFor();
+ if(!site){el.innerHTML='<div class="pmmsg">مفيش مواقع عمل مسجّلة</div>';return}
+ mpLoad(function(ok){
+  var box=document.getElementById('pmap');if(!box)return;
+  if(!ok){box.innerHTML='<div class="pmmsg">الخريطة مش عارفة تتحمّل (شبكة ضعيفة). المسافة والمكان بيتحسبوا من غيرها.</div>';MPP.tile=3;mpNote();return}
+  var st=mpSiteFor()||site;
+  var map=L.map(box,{zoomControl:true,attributionControl:true,scrollWheelZoom:false}).setView([+st.lat||30.0444,+st.lng||31.2357],16);
+  MPP.map=map;MPP.el=box;
+  mpTiles().addTo(map);
+  map.on('tileload',function(){MPP.tl++});
+  map.on('tileerror',function(){MPP.tile++;if(MPP.tile==3)mpNote()});
+  setTimeout(function(){if(!MPP.tl&&MPP.tile>0){MPP.tile=3;mpNote()}},8000);
+  setTimeout(function(){try{map.invalidateSize()}catch(e){}},250);
+  mpDraw();
+ });
+}
+function mpFit(){
+ var m=MPP.map,site=mpSiteFor(),p=MPP.pos;
+ if(!m||!site||!p)return;
+ var dd=dist(p.lat,p.lng,site.lat,site.lng),r=+site.r||0,acc=Math.max(p.acc||0,20);
+ var span=Math.max(dd,r)+acc+80;
+ var sz=m.getSize(),mn=Math.min(sz.x||320,sz.y||220);
+ var lat=(p.lat+site.lat)/2,lng=(p.lng+site.lng)/2,z=3;
+ for(var zz=18;zz>=3;zz--){
+  var mpp=156543.03392*Math.cos(lat*Math.PI/180)/Math.pow(2,zz);
+  if(mpp*mn/2>=span){z=zz;break}
+ }
+ try{m.setView([lat,lng],z,{animate:false})}catch(e){}
+}
+function mpDraw(){
+ var site=mpSiteFor();
+ if(!site){mpStatus('unk','مفيش مواقع عمل مسجّلة');return}
+ var r=+site.r||0,p=MPP.pos;
+ if(MPP.map){
+  if(!MPP.circ){
+   MPP.circ=L.circle([site.lat,site.lng],{radius:r,color:'#35700A',weight:2,fillColor:'#35700A',fillOpacity:.1}).addTo(MPP.map);
+   MPP.mk=L.marker([site.lat,site.lng],{icon:L.divIcon({className:'sdot',html:'<span></span>',iconSize:[18,18],iconAnchor:[9,9]}),title:site.name,keyboard:false}).addTo(MPP.map);
+   MPP.mk.bindTooltip(site.name,{direction:'top',offset:[0,-12]});
+  }
+  MPP.circ.setLatLng([site.lat,site.lng]);MPP.circ.setRadius(r);MPP.mk.setLatLng([site.lat,site.lng]);
+  MPP.mk.setTooltipContent(site.name);
+ }
+ if(!p){mpStatus('unk','جاري تحديد موقعك…');mpNote();return}
+ var dd=Math.round(dist(p.lat,p.lng,site.lat,site.lng)),acc=Math.round(p.acc||0),ins=dd<=r;
+ if(MPP.map){
+  var ll=[p.lat,p.lng];
+  if(!MPP.umk){
+   MPP.uacc=L.circle(ll,{radius:Math.max(acc,10),color:'#1d4ed8',weight:1,fillColor:'#1d4ed8',fillOpacity:.1}).addTo(MPP.map);
+   MPP.umk=L.marker(ll,{icon:L.divIcon({className:'udot',html:'<span></span>',iconSize:[18,18],iconAnchor:[9,9]}),interactive:false,keyboard:false,zIndexOffset:900}).addTo(MPP.map);
+  }
+  MPP.umk.setLatLng(ll);MPP.uacc.setLatLng(ll);MPP.uacc.setRadius(Math.max(acc,10));
+  if(!MPP.fit){MPP.fit=1;mpFit()}
+ }
+
+ var txt=(ins?'جوه النطاق':'بره النطاق')+' — المسافة '+dd+' م من «'+esc(site.name)+'» (النطاق '+r+' م)';
+ if(acc)txt+=' · دقة الموقع ±'+acc+' م';
+ mpStatus(ins?'ok':'bad',txt);
+ mpNote();
+}
+
+/* ---- الإعدادات: تحديد موقع الفرع على الخريطة ---- */
+function mpPick(id){
+ var s=S.sites.find(function(x){return x.id==id});if(!s)return;
+ MPK.site=s;MPK.r=+s.r||150;MPK.map=null;MPK.mk=null;MPK.ci=null;
+ var w=document.getElementById('mpw');
+ w.innerHTML='<div class="mbox">'+
+  '<div class="row" style="justify-content:space-between;margin:0"><b>'+esc(s.name)+'</b><button class="sm" onclick="mpClose()">إغلاق</button></div>'+
+  '<div class="mut">دوس على مكان الفرع في الخريطة أو اسحب العلامة الزرقاء. الدايرة الخضراء هي نطاق البصمة.</div>'+
+  '<div id="mpk" class="pmap" style="height:50vh"></div>'+
+  '<div class="row"><label class="mut">النطاق (م)</label><input id="mpkr" type="number" min="20" step="10" value="'+MPK.r+'" oninput="mpRadius(this.value)" style="width:110px"><span class="mut" id="mpkc" dir="ltr"></span></div>'+
+  '<div class="row"><button class="sm" onclick="mpPickHere()">استخدم موقعي الحالي</button><button class="pri" onclick="mpSaveSite()">حفظ الموقع</button></div>'+
+  '<div class="mut" id="mpknote"></div></div>';
+ w.style.display='block';
+ mpLoad(function(ok){
+  var el=document.getElementById('mpk');if(!el)return;
+  var nt=document.getElementById('mpknote');
+  if(!ok){
+   el.innerHTML='<div class="pmmsg">الخريطة مش عارفة تتحمّل (شبكة ضعيفة). الإحداثيات الحالية زي ما هي — تقدر تكتبها من الإعدادات.</div>';
+   if(nt)nt.textContent='من غير خريطة: اقفل الشاشة دي واكتب خط العرض وخط الطول في الإعدادات.';
+   return;
+  }
+  var lat=+s.lat||30.0444,lng=+s.lng||31.2357;
+  var map=L.map(el,{scrollWheelZoom:true}).setView([lat,lng],17);
+  MPK.map=map;mpTiles().addTo(map);
+  var mk=L.marker([lat,lng],{draggable:true}).addTo(map);
+  var ci=L.circle([lat,lng],{radius:MPK.r,color:'#35700A',weight:2,fillColor:'#35700A',fillOpacity:.14}).addTo(map);
+  MPK.mk=mk;MPK.ci=ci;
+  var up=function(){ci.setLatLng(mk.getLatLng());mpkCoord()};
+  map.on('click',function(e){mk.setLatLng(e.latlng);up()});
+  mk.on('drag',function(){ci.setLatLng(mk.getLatLng())});
+  mk.on('dragend',up);
+  map.on('tileerror',function(){if(nt)nt.textContent='البلاطات مش بتحمّل (شبكة ضعيفة) — العلامة والدايرة لسه بيشتغلوا.'});
+  setTimeout(function(){try{map.invalidateSize()}catch(e){}},250);
+  mpkCoord();
+ });
+}
+function mpkCoord(){var c=document.getElementById('mpkc');if(!c||!MPK.mk)return;var ll=MPK.mk.getLatLng();c.textContent=ll.lat.toFixed(5)+' , '+ll.lng.toFixed(5)}
+function mpRadius(v){MPK.r=Math.max(0,+v||0);if(MPK.ci)MPK.ci.setRadius(MPK.r)}
+function mpPickHere(){getPos(function(p){
+ if(!MPK.mk)return;
+ MPK.mk.setLatLng([p.lat,p.lng]);
+ if(MPK.ci)MPK.ci.setLatLng([p.lat,p.lng]);
+ if(MPK.map)MPK.map.setView([p.lat,p.lng],Math.max(MPK.map.getZoom(),17));
+ mpkCoord();
+},MPK.site)}
+function mpSaveSite(){
+ if(!MPK.mk||!MPK.site){toast('حرّك العلامة الأول');return}
+ var s=MPK.site,ll=MPK.mk.getLatLng();
+ s.lat=Math.round(ll.lat*1e5)/1e5;s.lng=Math.round(ll.lng*1e5)/1e5;s.r=Math.max(20,Math.round(MPK.r||150));
+ save();toast('تم حفظ موقع «'+s.name+'»');
+ mpClose();render();
+}
+function mpClose(){
+ var w=document.getElementById('mpw');if(w){w.style.display='none';w.innerHTML=''}
+ if(MPK.map){try{MPK.map.remove()}catch(e){}}
+ MPK.map=null;MPK.mk=null;MPK.ci=null;MPK.site=null;
+}
+
+/* الشاشة بتتبني من جديد مع كل render — الخريطة بتتربط من جديد بعدها */
+render=(function(f){return function(){f();mpSync()}})(render);
 
 window.addEventListener('error',function(e){if(BOOTST=='start')bootFail('حصل خطأ أثناء تشغيل التطبيق',esc(String((e&&e.message)||'')))});
 window.addEventListener('unhandledrejection',function(e){if(BOOTST=='start'){var r=e&&e.reason;bootFail('حصل خطأ أثناء تشغيل التطبيق',esc(String((r&&(r.message||r.code))||r||'')))}});
