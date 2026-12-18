@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>حضور بيت المخبوزات</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="المخبوزات">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--tx:#1b2430;--mut:#6b7686;--pri:#0f766e;--prit:#fff;--bd:#dfe4ea;--ok:#15803d;--bad:#b91c1c;--warn:#b45309;--okb:#dcfce7;--badb:#fee2e2;--warnb:#fef3c7;--grayb:#e8ecf1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141a;--card:#18202a;--tx:#e8edf3;--mut:#93a0b0;--pri:#2dd4bf;--prit:#06231f;--bd:#2a3542;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--okb:#12301c;--badb:#3a1717;--warnb:#3a2c0e;--grayb:#222c38;color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:15px;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.wrap{max-width:900px;margin:auto;padding:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+h1{font-size:18px;margin:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.card.warnc{background:var(--warnb);border-color:var(--warn);color:var(--warn)}
+nav{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px}
+nav button{white-space:nowrap}
+button,select,input{font:inherit;font-size:16px;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 12px}
+button{cursor:pointer}
+button.on,button.pri{background:var(--pri);color:var(--prit);border-color:var(--pri)}
+button.big{width:100%;padding:18px;font-size:18px;font-weight:700;margin-top:8px}
+button.sm{padding:4px 10px;font-size:13px}
+button.no{color:var(--bad)}
+button.lnk{border:0;background:none;color:var(--pri);padding:6px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;background:var(--grayb)}
+.t-ok{background:var(--okb);color:var(--ok)}.t-bad{background:var(--badb);color:var(--bad)}.t-warn{background:var(--warnb);color:var(--warn)}
+.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}
+th{color:var(--mut);font-weight:600}
+tr.tot td{font-weight:700;border-top:2px solid var(--bd)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.mut{color:var(--mut);font-size:13px}
+h3{margin:0 0 8px;font-size:16px}
+.auth{max-width:420px;margin:8vh auto 0}
+.auth input{width:100%;margin:6px 0}
+.auth h1{margin-bottom:12px}
+.num{width:100px}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:10px;display:none;z-index:9;max-width:90%}
+/* كشف المرتب */
+.slip{border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:12px}
+.slip h2{margin:0 0 4px;font-size:18px;text-align:center}
+.slip .sub{text-align:center;color:var(--mut);margin-bottom:10px}
+.slip table td:last-child{text-align:left}
+.slip .net{font-size:18px;font-weight:700;text-align:center;margin-top:10px}
+#pr{display:none}
+#vw{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:10;overflow:auto;padding:12px}
+#vw .box{background:var(--card);max-width:820px;margin:auto;border-radius:12px;padding:12px}
+.ct{line-height:1.9;font-size:14px}.ct h2{text-align:center;margin:4px 0}.ct li{margin-bottom:6px}
+.sig{display:flex;justify-content:space-between;gap:16px;margin-top:36px}
+@media print{
+ #pr .ct{color:#000;font-size:13px;page-break-after:always}
+ .wrap,#toast,#vw{display:none!important}
+ body{background:#fff}
+ #pr{display:block;color:#000;background:#fff}
+ #pr .slip{border:1px solid #999;page-break-after:always;color:#000}
+ #pr th,#pr td{border-bottom:1px solid #ccc;color:#000}
+ #pr .mut,#pr .sub{color:#444}
+}
+/* ===== v4 تصميم ===== */
+:root{--sh:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.06);--pri2:#115e59}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));font-family:-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;line-height:1.5}
+.wrap{padding:0 12px}
+header.top{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;margin:0 -12px 14px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 22px;background:linear-gradient(135deg,var(--pri2),var(--pri));color:#fff;border-radius:0 0 24px 24px;box-shadow:var(--sh)}
+header.top .co{font-size:13px;opacity:.85}header.top .pg{font-size:21px;font-weight:700;margin-top:2px}
+.av{width:42px;height:42px;border-radius:50%;padding:0;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff;font-size:18px;font-weight:700}
+.card{border-radius:16px;border:1px solid var(--bd);box-shadow:var(--sh);padding:16px}
+.card h3{font-size:16px;margin-bottom:10px}
+button,select,input,textarea{border-radius:10px}
+textarea{font:inherit;font-size:16px;color:var(--tx);background:var(--card);border:1px solid var(--bd);padding:8px 12px;width:100%}
+button.pri,button.on{box-shadow:0 2px 6px rgba(15,118,110,.25)}
+button.big{border-radius:14px}
+.bn{position:fixed;bottom:0;left:0;right:0;z-index:8;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 18px rgba(15,23,42,.08);margin:0;overflow:visible}
+.bn button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 2px;color:var(--mut);position:relative;border-radius:12px;box-shadow:none}
+.bn button.on{color:var(--pri);background:none;font-weight:700;box-shadow:none}
+.bn button.on svg{stroke-width:2.3}
+.bdg{position:absolute;top:0;left:50%;margin-left:6px;background:var(--bad);color:#fff;font-style:normal;font-size:10px;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.fab{position:fixed;left:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:52px;height:52px;border-radius:50%;padding:0;font-size:24px;background:var(--pri);border:0;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:8}
+#toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+.hero{text-align:center;padding:18px 10px}
+.clk{font-size:46px;font-weight:800;letter-spacing:1px;direction:ltr;color:var(--pri)}
+.pbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pbtns button{padding:20px 6px;font-size:17px;font-weight:700;border-radius:16px}
+.pbtns .in{background:var(--ok);color:#fff;border-color:var(--ok)}.pbtns .out{background:var(--bad);color:#fff;border-color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 6px;border-radius:16px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);font-size:13px;text-align:center;position:relative}
+.tile b{font-size:26px;font-weight:400}
+.stat{display:flex;gap:8px;margin-bottom:12px}.stat>div{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;text-align:center;box-shadow:var(--sh)}.stat b{display:block;font-size:20px;color:var(--pri)}
+tr:nth-child(even) td{background:rgba(127,127,127,.06)}
+th{background:rgba(127,127,127,.08)}
+.chat{max-height:55vh;overflow:auto;padding:4px}
+.bub{max-width:88%;padding:9px 13px;border-radius:16px;margin:6px 0;line-height:1.7;font-size:15px;white-space:pre-wrap}
+.bub.u{background:var(--pri);color:var(--prit);margin-right:auto;margin-left:0;border-bottom-left-radius:4px}
+.bub.b{background:var(--grayb);margin-left:auto;margin-right:0;border-bottom-right-radius:4px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0}.chips button{white-space:nowrap;font-size:13px;padding:5px 12px;border-radius:99px}
+.star{font-size:22px;padding:0 2px;background:none;border:0;color:#cbd5e1}.star.on{color:#f59e0b}
+@media print{.bn,.fab,header.top{display:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap"><div id="app"><div class="card">جاري التحميل…</div></div></div>
+<div id="toast"></div>
+<div id="pr"></div>
+<div id="vw" onclick="if(event.target==this)vwHide()"></div>
+<script>
+var DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function pad(n){return String(n).padStart(2,'0')}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function addD(s,n){var d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return ymd(d)}
+function dow(s){return new Date(s+'T12:00:00').getDay()}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function r2(x){return Math.round((+x||0)*100)/100}
+function f2(x){return Number(x||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+var today=ymd(new Date());
+function prevMonth(){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return ymd(d).slice(0,7)}
+function monthsList(){var a=[],d=new Date();d.setDate(1);for(var i=0;i<12;i++){a.push(ymd(d).slice(0,7));d.setMonth(d.getMonth()-1)}return a}
+function seed(){return{start:today,
+sites:[{id:'s1',name:'المقر الرئيسي',lat:30.0444,lng:31.2357,r:150}],
+shifts:[{id:'m',name:'صباحي',s:'08:00',e:'16:00'},{id:'e',name:'مسائي',s:'16:00',e:'24:00'},{id:'n',name:'ليلي',s:'00:00',e:'08:00'}]}}
+
+/* ---------- الحالة ---------- */
+var S={vis:{},start:today,sites:[],shifts:[],users:[],sched:{},att:{},leaves:[],rules:{},company:'',closed:{},loans:[],docs:[],hr:{},evals:{},tasks:[],xatt:{},extra:{},imps:[],reg:{pol:[],pen:[],rew:[]}};
+var PAY={},MON={},SL={},CL={m:prevMonth(),busy:false,view:null},SLV=null,FXS={};
+var AUD=[];
+var CFG=null,fb={},unsubs=[],dunsubs=[],authUser=null,authMode='in',pendingName='';
+var real=null,me=null,adm=false,role=null,usersLoaded=false,usersSub=false,creating=false,triedProfile=false;
+var raw={cfg:null,users:{},me:null},have={},shadow={},pending=false;
+var tab='today',wk=0,sim=false,MAXACC=150;
+
+/* ---------- Firebase ---------- */
+var SETUP='<div class="card auth"><h1>نظام الحضور والانصراف</h1><p>التطبيق محتاج إعداد Firebase أولاً.</p><p class="mut">افتح ملف <b dir="ltr">firebase-config.js</b> وحط بيانات مشروعك.</p></div>';
+var BOOTST='start',BOOTT=null;
+var AUTHH='السبب الأكثر احتمالاً: تسجيل الدخول بالبريد وكلمة السر (Email/Password) مش مفعّل في مشروع Firebase.<br><span dir="ltr" style="display:inline-block;margin:6px 0;font-weight:600">Firebase Console › Authentication › Sign-in method › Email/Password › Enable</span><br>بعد ما تفعّله، اضغط «إعادة المحاولة».'
+function bootArm(ms2){if(BOOTT)clearTimeout(BOOTT);BOOTT=setTimeout(function(){if(BOOTST=='start')bootFail('التطبيق أخد وقت طويل في التشغيل','التطبيق استنى Firebase أكتر من 40 ثانية ومجابش. اتأكد من الاتصال بالإنترنت، ومن إن تسجيل الدخول بالبريد وكلمة السر (Email/Password) مفعّل في Firebase، وبعدها اضغط «إعادة المحاولة».',false,true)},ms2)}
+function bootReady(){BOOTST='ready';if(BOOTT){clearTimeout(BOOTT);BOOTT=null}}
+function bootFail(msg,detail,out,link){
+ BOOTST='fail';if(BOOTT){clearTimeout(BOOTT);BOOTT=null}
+ var A=document.getElementById('app');if(!A)return;
+ A.innerHTML='<div class="card auth"><h1>نظام الحضور والانصراف</h1>'+
+  '<p><b>'+esc(msg)+'</b></p>'+(detail?'<p class="mut">'+detail+'</p>':'')+
+  '<button class="big pri" onclick="bootRetry()">إعادة المحاولة</button>'+
+  '<div class="row"><button class="lnk" onclick="bootHardReset()">تنظيف الكاش وإعادة المحاولة</button>'+(out?'<button class="lnk" onclick="logout()">خروج</button>':'')+'</div>'+
+  ((link&&CFG&&CFG.projectId)?'<p><a href="https://console.firebase.google.com/project/'+esc(CFG.projectId)+'/authentication/providers" target="_blank" rel="noopener">افتح صفحة تسجيل الدخول في Firebase Console</a></p>':'')+
+  '<p class="mut">لو الرسالة دي رجعت تاني، ابعتلي صورة الشاشة.</p></div>';
+}
+function bootRetry(){location.reload()}
+function bootHardReset(){
+ var go=function(){location.reload()};
+ try{
+  if('caches' in window){
+   caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))})
+   .then(function(){try{return navigator.serviceWorker.getRegistrations()}catch(e){return[]}})
+   .then(function(r){return Promise.all((r||[]).map(function(x){try{return x.unregister()}catch(e){return null}}))})
+   .then(go).catch(go);return;
+  }
+ }catch(e){}
+ go();
+}
+function withT(p,ms2,label){try{p.catch(function(){})}catch(e){}
+ return Promise.race([p,new Promise(function(_,j){setTimeout(function(){j(new Error('timeout:'+label))},ms2)})])}
+function stuckWatch(ms2,msg,detail,out){
+ setTimeout(function(){
+  var A=document.getElementById('app');
+  if(!A||BOOTST=='fail')return;
+  if(A.innerHTML.trim()=='<div class="card">جاري التحميل…</div>')bootFail(msg,detail,out);
+ },ms2);
+}
+async function boot(){
+ var A=document.getElementById('app');
+ bootArm(40000);
+ var cfg;
+ try{cfg=(await withT(import('./firebase-config.js'),15000,'cfg')).firebaseConfig}
+ catch(e){bootFail('تعذّر تحميل إعدادات المشروع','ملف firebase-config.js مش بيوصل من السيرفر. اتأكد إنه مرفوع على نفس الريبو وبنفس الاسم.');return}
+ if(!cfg||!cfg.apiKey||/^PUT/.test(cfg.apiKey)){bootReady();A.innerHTML=SETUP;return}
+ var B='https://www.gstatic.com/firebasejs/10.12.2/',m;
+ try{m=await withT(Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]),25000,'fb')}
+ catch(e){bootFail('ملفات Firebase مش بتحمّل','التطبيق استنى ملفات Firebase من الإنترنت ومجابتش. اتأكد من الاتصال (أو إن gstatic.com مش محجوب على الشبكة) وجرّب تاني.');return}
+ try{
+  CFG=cfg;fb.app0=m[0];fb.A=m[1];fb.F=m[2];fb.app=m[0].initializeApp(cfg);fb.auth=fb.A.getAuth(fb.app);fb.db=fb.F.getFirestore(fb.app);
+ }catch(e){bootFail('إعدادات Firebase مرفوضة','المفاتيح اللي في firebase-config.js مش مطابقة للمشروع. راجع apiKey و projectId من إعدادات المشروع في Firebase Console.');return}
+ var got=false;
+ try{
+  fb.A.onAuthStateChanged(fb.auth,function(u){
+   got=true;bootReady();teardown();
+   if(!u){authUser=null;real=me=null;showLogin();return}
+   authUser=u;real=me=u.uid;A.innerHTML='<div class="card">جاري التحميل…</div>';
+   stuckWatch(20000,'بيانات حسابك مش بتوصل من Firebase','التطبيق دخل بحسابك بس مش قادر يقرأ بياناته من Firestore. اتأكد إن قواعد firestore.rules اتنشرت، وإن الشبكة مش بتمنع firestore.googleapis.com.',true);
+   start();
+  });
+ }catch(e){bootFail('تعذّر بدء جلسة الدخول مع Firebase',AUTHH,false,true);return}
+ setTimeout(function(){if(!got)bootFail('التطبيق مش قادر يبدأ جلسة الدخول مع Firebase',AUTHH,false,true)},25000);
+}
+
+function D_(p){return fb.F.doc(fb.db,p)}
+function W(p,data,merge){return fb.F.setDoc(D_(p),data,merge?{merge:true}:undefined)}
+function listen(ref,ok){unsubs.push(fb.F.onSnapshot(ref,ok,function(e){toast('خطأ في قراءة البيانات: '+(e.code||''))}))}
+function listenD(ref,ok){dunsubs.push(fb.F.onSnapshot(ref,ok,function(e){toast('خطأ في قراءة البيانات: '+(e.code||''))}))}
+function teardown(){unsubs.concat(dunsubs).forEach(function(f){try{f()}catch(e){}});unsubs=[];dunsubs=[];
+ S={vis:{},start:today,sites:[],shifts:[],users:[],sched:{},att:{},leaves:[],rules:{},company:'',closed:{}};raw={cfg:null,users:{},me:null};have={};shadow={};PAY={};MON={};SL={};
+ role=null;adm=false;usersLoaded=false;usersSub=false;creating=false;triedProfile=false;tab='today';sim=false;CL={m:prevMonth(),busy:false,view:null};SLV=null;resetX()}
+function mark(p){have[p]=1}
+function ms(v){return v&&v.toMillis?v.toMillis():(typeof v=='number'?v:null)}
+function hhms(v){var d=new Date(v);return pad(d.getHours())+':'+pad(d.getMinutes())}
+function attOf(x){var si=ms(x.sin),so=ms(x.sout),lk=!!x.lock;
+ return{in:(lk||!si)?(x.tin||undefined):hhms(si),out:(lk||!so)?(x.tout||undefined):hhms(so),
+  clin:x.tin||undefined,clout:x.tout||undefined,
+  gin:x.gin,gout:x.gout,sin:si,sout:so,sid:x.sid,sido:x.sido,lock:lk}}
+function start(){
+ var F=fb.F;
+ listen(F.doc(fb.db,'cfg/main'),function(s){raw.cfg=s.exists()?s.data():null;if(s.exists())mark('cfg/main');rebuild()});
+ listen(F.doc(fb.db,'users/'+real),function(s){
+  raw.me=s.exists()?s.data():null;
+  if(!raw.me){ensureProfile();return}
+  if(usersLoaded&&raw.me.role=='emp')raw.users[real]=raw.me;
+  if(raw.me.ok!==false&&!usersSub){usersSub=true;
+   listen(raw.me.role=='emp'?F.query(F.collection(fb.db,'users'),F.where('role','in',['sup','mgr'])):F.collection(fb.db,'users'),function(s2){raw.users={};if(raw.me.role=='emp')raw.users[real]=raw.me;s2.docs.forEach(function(d){raw.users[d.id]=d.data();mark('users/'+d.id)});usersLoaded=true;rebuild()});
+   listen(F.collection(fb.db,'closed'),function(s3){S.closed={};s3.docs.forEach(function(d){S.closed[d.id]=1});refresh()});
+  }
+  rebuild();
+ });
+}
+function setupData(){
+ dunsubs.forEach(function(f){f()});dunsubs=[];
+ var F=fb.F,staff=role!='emp',cut=addD(today,-31),mons=[today.slice(0,7),prevMonth()];
+ var q=function(c,range){var r=F.collection(fb.db,c);return staff?(range?F.query(r,F.where('date','>=',cut)):r):(range?F.query(r,F.where('uid','==',real),F.where('mon','in',mons)):F.query(r,F.where('uid','==',real)))};
+ listenD(q('att',1),function(s){S.att={};s.docs.forEach(function(d){var x=d.data();(S.att[x.uid]=S.att[x.uid]||{})[x.date]=attOf(x)});refresh()});
+ listenD(q('sched',1),function(s){S.sched={};s.docs.forEach(function(d){var x=d.data();mark('sched/'+d.id);(S.sched[x.uid]=S.sched[x.uid]||{})[x.date]=x.shift});sync();refresh()});
+ listenD(q('leaves'),function(s){S.leaves=[];s.docs.forEach(function(d){var x=d.data();if(!/^[A-Za-z0-9_-]+$/.test(d.id))return;mark('leaves/'+d.id);S.leaves.push({id:d.id,uid:x.uid,type:x.type,from:x.from,to:x.to,status:x.status})});sync();refresh()});
+ if(role=='mgr')listenD(F.collection(fb.db,'pay'),function(s){PAY={};s.docs.forEach(function(d){PAY[d.id]=d.data()});refresh()});
+ var mine=function(c){var r=F.collection(fb.db,c);return role=='mgr'?r:F.query(r,F.where('uid','==',real))};
+ listenD(mine('loans'),function(s){S.loans=[];s.docs.forEach(function(d){var x=d.data();if(!OKID.test(d.id))return;S.loans.push({id:d.id,uid:x.uid,kind:x.kind,amt:+x.amt||0,months:+x.months||1,start:x.start||'',status:x.status,note:x.note||'',created:+x.created||0})});refresh()});
+ listenD(mine('docs'),function(s){S.docs=[];s.docs.forEach(function(d){var x=d.data();if(!OKID.test(d.id))return;S.docs.push({id:d.id,uid:x.uid,kind:x.kind||'',no:x.no||'',exp:x.exp||'',note:x.note||'',has:!!x.has,created:+x.created||0})});refresh()});
+ if(role=='mgr')listenD(F.collection(fb.db,'hr'),function(s){S.hr={};s.docs.forEach(function(d){S.hr[d.id]=d.data()});refresh()});
+ var tq=function(c){var r=F.collection(fb.db,c);return staff?F.query(r,F.where('date','>=',cut)):F.query(r,F.where('uid','==',real),F.where('mon','in',mons))};
+ listenD(tq('xatt'),function(s){S.xatt={};s.docs.forEach(function(d){var x=d.data();(S.xatt[x.uid]=S.xatt[x.uid]||{})[x.date]=attOf(x)});refresh()});
+ listenD(tq('extra'),function(s){S.extra={};s.docs.forEach(function(d){var x=d.data();(S.extra[x.uid]=S.extra[x.uid]||{})[x.date]={s:x.s,e:x.e,note:x.note||'',by:x.by}});refresh()});
+ listenD(staff?F.query(F.collection(fb.db,'tasks'),F.where('date','>=',addD(today,-7))):F.query(F.collection(fb.db,'tasks'),F.where('uid','==',real),F.where('mon','in',mons)),function(s){S.tasks=[];s.docs.forEach(function(d){var x=d.data();if(!OKID.test(d.id))return;x.id=d.id;S.tasks.push(x)});refresh()});
+ if(role=='mgr')listenD(F.collection(fb.db,'imps'),function(s){S.imps=[];s.docs.forEach(function(d){var x=d.data();x.id=d.id;S.imps.push(x)});refresh()});
+ if(role=='mgr')listenD(F.query(F.collection(fb.db,'audit'),F.where('at','>=',new Date(Date.now()-30*864e5)),F.orderBy('at','desc'),F.limit(200)),function(s){AUD=[];s.docs.forEach(function(d){var x=d.data();x.id=d.id;AUD.push(x)});AUD.sort(function(a,b){var d=(ms(b.at)||0)-(ms(a.at)||0);return d||(a.id<b.id?1:a.id>b.id?-1:0)});refresh()});
+ if(role!='emp')listenD(F.collection(fb.db,'evals'),function(s){S.evals={};s.docs.forEach(function(d){S.evals[d.id]=d.data()});refresh()});
+}
+async function ensureProfile(){
+ if(creating||triedProfile)return;creating=triedProfile=true;
+ try{var F=fb.F,c=await F.getDoc(F.doc(fb.db,'cfg/main')),cf=c.exists()?c.data():null;
+  var nm=pendingName||authUser.displayName||(authUser.email||'').split('@')[0]||'موظف';
+  await W('users/'+real,{name:nm,role:cf?'emp':'mgr',site:cf?cf.sites[0].id:'s1',shift:cf?cf.shifts[0].id:'m',ok:cf?false:true,email:(authUser.email||'').toLowerCase()});
+ }catch(e){toast('تعذّر إنشاء الحساب: '+(e.code||''))}
+ creating=false;
+}
+function rebuild(){
+ var c=raw.cfg||seed();S.sites=c.sites;S.shifts=c.shifts;S.start=c.start;S.rules=c.rules||{};S.company=c.co||'';S.reg=c.reg||{pol:[],pen:[],rew:[]};S.vis=c.vis||{};
+ if(!raw.me)return;
+ if(raw.me.ok===false){showWait();return}
+
+ var ru=raw.users[real];if(!usersLoaded||!ru)return;
+ adm=ru.role=='mgr';
+ if(role!==ru.role){role=ru.role;setupData()}
+ S.users=Object.keys(raw.users).map(function(id){var r=raw.users[id];return{id:id,name:r.name||'موظف',role:r.role||'emp',site:r.site,shift:r.shift,ok:r.ok!==false,lvq:r.lvq,lvbal:r.lvbal,email:r.email||'',pwv:r.pwv}});
+ if(!U(me))me=real;
+ sync();if(adm)save();refresh();
+}
+function build(){var w={};
+ if(adm){w['cfg/main']={sites:S.sites,shifts:S.shifts,start:S.start,rules:S.rules||{},co:S.company||'',reg:S.reg||{pol:[],pen:[],rew:[]},vis:S.vis||{}};
+  S.users.forEach(function(u){var o={name:u.name,role:u.role,site:u.site,shift:u.shift,ok:u.ok!==false};if(u.lvq!=null)o.lvq=u.lvq;if(u.lvbal!=null)o.lvbal=u.lvbal;w['users/'+u.id]=o})}
+ for(var a in S.sched)for(var d in S.sched[a])w['sched/'+a+'_'+d]={uid:a,date:d,mon:d.slice(0,7),shift:S.sched[a][d]};
+ S.leaves.forEach(function(l){w['leaves/'+l.id]={id:l.id,uid:l.uid,type:l.type,from:l.from,to:l.to,status:l.status}});return w}
+function sync(){var w=build();for(var p in w)if(have[p])shadow[p]=JSON.stringify(w[p])}
+function save(){if(!fb.db||!real)return;var w=build();Object.keys(w).forEach(function(p){var j=JSON.stringify(w[p]);if(shadow[p]!==j){shadow[p]=j;W(p,w[p],true).catch(function(){delete shadow[p];toast('لا تملك صلاحية هذا التعديل')})}})}
+function refresh(){var e=document.activeElement;if(e&&/INPUT|SELECT/.test(e.tagName)&&document.getElementById('app').contains(e)){pending=true;return}render()}
+document.addEventListener('focusout',function(){if(pending){pending=false;setTimeout(render,0)}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){var t=ymd(new Date());if(t!=today){today=t;wk=0;if(real)refresh()}}});
+window.onafterprint=function(){document.getElementById('pr').innerHTML=''};
+
+/* ---------- تسجيل الدخول ---------- */
+function showLogin(){
+ var up=authMode=='up';
+ document.getElementById('app').innerHTML='<div class="card auth"><h1>نظام الحضور والانصراف</h1>'+
+ (up?'<input id="an" placeholder="الاسم الكامل" autocomplete="name">':'')+
+ '<input id="ae" type="email" dir="ltr" placeholder="البريد الإلكتروني" autocomplete="email">'+
+ '<input id="ap" type="password" dir="ltr" placeholder="كلمة السر" autocomplete="'+(up?'new-password':'current-password')+'">'+
+ '<button class="big pri" onclick="doAuth()">'+(up?'إنشاء حساب':'دخول')+'</button>'+
+ '<div class="row"><button class="lnk" onclick="authMode=\''+(up?'in':'up')+'\';showLogin()">'+(up?'عندي حساب بالفعل':'حساب جديد')+'</button>'+(up?'':'<button class="lnk" onclick="resetPw()">نسيت كلمة السر</button>')+'</div></div>'}
+function showWait(){document.getElementById('app').innerHTML='<div class="card auth"><h1>نظام الحضور والانصراف</h1><p>تم إنشاء حسابك، وبانتظار موافقة المدير عليه.</p><p class="mut">هيفتح التطبيق تلقائياً أول ما المدير يوافق.</p><button onclick="logout()">خروج</button></div>'}
+function aerr(e){var c=e&&e.code||'';return({'auth/invalid-credential':'البريد أو كلمة السر غير صحيحة','auth/wrong-password':'البريد أو كلمة السر غير صحيحة','auth/user-not-found':'البريد أو كلمة السر غير صحيحة','auth/email-already-in-use':'البريد ده مسجّل قبل كده','auth/weak-password':'كلمة السر ضعيفة (6 أحرف على الأقل)','auth/invalid-email':'البريد الإلكتروني غير صحيح','auth/too-many-requests':'محاولات كتير، جرّب بعد شوية','auth/network-request-failed':'مفيش اتصال بالإنترنت','auth/operation-not-allowed':'تسجيل الدخول بالبريد وكلمة السر مش مفعّل في Firebase — فعّله من Authentication ← Sign-in method','auth/configuration-not-found':'الإعداد ده مش مفعّل في Firebase (Authentication)','auth/unauthorized-domain':'الدومين ده مش مضاف في Authorized domains في Firebase'})[c]||('حدث خطأ ('+c+')')}
+async function doAuth(){
+ var e=document.getElementById('ae').value.trim(),p=document.getElementById('ap').value,up=authMode=='up';
+ if(!e||!p){toast('اكتب البريد وكلمة السر');return}
+ try{
+  if(up){var n=document.getElementById('an').value.trim();if(!n){toast('اكتب اسمك');return}pendingName=n;
+   var r=await fb.A.createUserWithEmailAndPassword(fb.auth,e,p);try{await fb.A.updateProfile(r.user,{displayName:n})}catch(x){}}
+  else await fb.A.signInWithEmailAndPassword(fb.auth,e,p);
+ }catch(x){toast(aerr(x))}
+}
+async function resetPw(){var e=document.getElementById('ae').value.trim();if(!e){toast('اكتب بريدك أولاً');return}
+ try{await fb.A.sendPasswordResetEmail(fb.auth,e);toast('تم إرسال رابط تغيير كلمة السر على بريدك')}catch(x){toast(aerr(x))}}
+function logout(){authMode='in';fb.A.signOut(fb.auth)}
+
+/* ---------- المنطق ---------- */
+function U(id){return S.users.find(function(u){return u.id==id})}
+function SH(id){return S.shifts.find(function(s){return s.id==id})}
+function tOpts(v,end){var a=[],i;for(i=0;i<1440;i+=15)a.push(pad(Math.floor(i/60))+':'+pad(i%60));if(end)a.push('24:00');if(v&&a.indexOf(v)<0)a.push(v);return a.map(function(t){return'<option value="'+t+'"'+(t==v?' selected':'')+'>'+t+(t=='24:00'?' (نهاية اليوم)':'')+'</option>'}).join('')}
+function shSet(id,f,v){var s=SH(id);if(!s)return;s[f]=v;save();toast('تم حفظ الشيفت: '+s.s+'–'+s.e);render()}
+function lvDays(uid,f,t){var n=0,d=f,k=0;while(d<=t&&k<400){if(shiftOfD(uid,d,S)!='off')n++;d=addD(d,1);k++}return n}
+function lvUsedOpen(uid,skip){var cs=Object.keys(S.closed).sort(),last=cs.length?cs[cs.length-1]:'',n=0;
+ S.leaves.forEach(function(l){if(l.uid!=uid||l.id==skip||(l.status!='approved'&&l.status!='pending'))return;if(l.type!='اعتيادية'&&l.type!='عارضة')return;
+  if(last&&l.from<=last+'-31')return;n+=lvDays(uid,l.from,l.to)});return n}
+function lvAvail(uid,skip){return r2((+((U(uid)||{}).lvbal)||0)-lvUsedOpen(uid,skip))}
+function lvCheck(uid,f,t,type,skip){
+ if(!f||!t||t<f)return'تحقق من التواريخ: تاريخ النهاية لازم يكون في نفس يوم البداية أو بعده.';
+ if(f<today)return'مينفعش تسجّل إجازة بتاريخ فات ('+f+'). لو محتاج تعدّل إجازة قديمة، المدير يعدّلها.';
+ var m1=f.slice(0,7),m2=t.slice(0,7);
+ if(S.closed[m1]||S.closed[m2])return'الشهر '+(S.closed[m1]?m1:m2)+' مقفول، مفيش إجازات بتتسجّل فيه.';
+ var ov=S.leaves.filter(function(l){return l.uid==uid&&l.id!=skip&&l.status!='rejected'&&!(l.to<f||l.from>t)});
+ if(ov.length){var o=ov[0];return'فيه طلب تاني في نفس الفترة ('+o.from+' → '+o.to+'، '+(o.status=='approved'?'موافق عليه':'قيد المراجعة')+').';
+ }
+ if(type=='اعتيادية'||type=='عارضة'){var d=lvDays(uid,f,t),av=lvAvail(uid,skip);
+  if(d>av+0.001)return'الطلب '+d+' يوم والرصيد المتاح '+f2(av)+' يوم بس.'}
+ return''}
+
+
+function siteOf(u){return S.sites.find(function(s){return s.id==u.site})||S.sites[0]}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display='none'},3500)}
+function tmin(s){return(+s.slice(0,2))*60+(+s.slice(3,5))}
+function shRange(sh){var a=tmin(sh.s),b=tmin(sh.e);if(b<=a)b+=1440;return[a,b]}
+function crosses(id){var s=SH(id);return!!s&&(tmin(s.e)<=tmin(s.s)||tmin(s.e)>=1440)}
+function R(){var r=S.rules||{};return{monthDays:r.monthDays||30,grace:r.grace==null?15:r.grace,absFactor:r.absFactor==null?1:r.absFactor,lateMult:r.lateMult==null?1:r.lateMult,otMult:r.otMult==null?1.5:r.otMult,otMin:r.otMin==null?30:r.otMin,dedBase:r.dedBase||'gross'}}
+function A(uid,d){return(S.att[uid]||{})[d]||{}}
+function wmin(a){if(a.in&&a.out){var t=tmin(a.in),o=tmin(a.out);if(o<t)o+=1440;return o-t}return 0}
+function fmtH(m){return Math.floor(m/60)+':'+pad(m%60)}
+function leaveOfD(uid,d,D){return D.leaves.find(function(l){return l.uid==uid&&l.status=='approved'&&d>=l.from&&d<=l.to})}
+function shiftOfD(uid,d,D){var o=(D.sched[uid]||{})[d];if(o!==undefined)return o;if(dow(d)==5)return'off';var u=U(uid);return u?u.shift:'off'}
+function hireOf(uid){var h=(S.hr||{})[uid];return (h&&h.hire)||''}
+function statusD(uid,d,D){
+ if(leaveOfD(uid,d,D))return['إجازة','t-warn'];
+ var a=(D.att[uid]||{})[d],s=shiftOfD(uid,d,D);
+ if(s=='off')return a&&a.in?['عمل في يوم راحة','t-warn']:['راحة',''];
+ var hire=hireOf(uid);if(hire&&d<hire)return['—',''];
+ if(a&&a.in){var sh=SH(s),lim=sh?shRange(sh)[0]+R().grace:0;return tmin(a.in)>lim?['متأخر','t-warn']:['حاضر','t-ok']}
+ if(d<today&&d>=S.start)return['غياب','t-bad'];
+ return d==today?['لم يبصم بعد','']:['—',''];
+}
+function onLeave(uid,d){return leaveOfD(uid,d,S)}
+function shiftOf(uid,d){return shiftOfD(uid,d,S)}
+function status(uid,d){return statusD(uid,d,S)}
+function dist(a,b,c,d){var R=6371000,p=Math.PI/180,x=(c-a)*p,y=(d-b)*p,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*p)*Math.cos(c*p)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h))}
+function getPos(cb,site){
+ if(sim&&adm){cb({lat:site.lat,lng:site.lng,acc:0});return}
+ if(!navigator.geolocation){toast('المتصفح لا يدعم تحديد الموقع');return}
+ navigator.geolocation.getCurrentPosition(function(p){cb({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||0})},function(){toast('تعذّر تحديد موقعك. اسمح للتطبيق بالوصول للموقع.')},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+}
+function nearSite(p){var best=null;S.sites.forEach(function(x){var d=Math.round(dist(p.lat,p.lng,x.lat,x.lng));if(!best||d<best.d)best={s:x,d:d}});return best}
+function punchCore(type,extra,img){
+ getPos(function(p){
+  var nb=nearSite(p);if(!nb){toast('لا توجد مواقع عمل');return}
+  var site=nb.s,dd=nb.d,acc=Math.round(p.acc||0);
+  if(dd>site.r){toast('أنت خارج نطاق كل الفروع (أقرب فرع «'+site.name+'» على بُعد '+dd+' متر، المسموح '+site.r+' م)');return}
+  if(acc>MAXACC){toast('دقة الموقع ضعيفة ('+acc+' م). اقف في مكان مكشوف وجرّب تاني');return}
+  var n=new Date(),t=pad(n.getHours())+':'+pad(n.getMinutes()),g=[p.lat.toFixed(5),p.lng.toFixed(5),acc,dd].join(','),d=today,pl;
+  var coll=extra?'xatt':'att',a=extra?((S.xatt[me]||{})[today]||{}):A(me,today);
+  if(type=='in'){
+   if(a.in){toast('تم تسجيل الحضور مسبقاً');return}
+   pl={uid:me,date:d,mon:d.slice(0,7),tin:t,gin:g,sid:site.id,sin:fb.F.serverTimestamp()};
+  }else{
+   if(a.in&&!a.out)d=today;
+   else{var y=addD(today,-1),b=extra?((S.xatt[me]||{})[y]||{}):A(me,y);
+    if(b.in&&!b.out&&(extra||crosses(shiftOf(me,y))))d=y;
+    else{toast(a.in&&a.out?'تم تسجيل الانصراف مسبقاً':'سجّل الحضور أولاً');return}}
+   pl={tout:t,gout:g,sido:site.id,sout:fb.F.serverTimestamp()};
+  }
+  if(S.closed[d.slice(0,7)]){toast('هذا الشهر مقفل');return}
+  var cur=extra?((S.xatt[me]||{})[d]||{}):A(me,d);if(cur.lock){toast('هذا اليوم مقفول (مستورد من جهاز البصمة)');return}
+  var restDay=!extra&&shiftOf(me,d)=='off';
+  if(restDay)pl.rest=true;
+  sendPunch(coll,me,d,pl,type,t,site,restDay,img);
+ },S.sites[0]);
+}
+function punchX(type){punch(type,1)}
+function brN(id){var s=S.sites.find(function(x){return x.id==id});return s?s.name:''}
+function tg(s){return'<span class="tag '+s[1]+'">'+s[0]+'</span>'}
+function shl(id){if(id=='off')return'راحة';var s=SH(id);return s?esc(s.name)+' ('+esc(s.s)+'–'+esc(s.e)+')':'—'}
+function team(){var u=U(me);return S.users.filter(function(x){return x.ok&&(u.role=='mgr'?true:(x.site==u.site&&x.role=='emp'))})}
+function pend(){return S.users.filter(function(u){return!u.ok}).length}
+function pendLeaves(){var rr=U(real);if(!rr||rr.role=='emp')return[];var ids=team().map(function(u){return u.id});
+ return S.leaves.filter(function(l){return l.status=='pending'&&l.uid!=real&&ids.indexOf(l.uid)>-1&&U(l.uid)&&(rr.role=='mgr'||U(l.uid).role=='emp')})}
+function tabs(){var r=U(me).role,t=[['today','اليوم','🕘'],['tk','المهام','✅'],['hist','سجلي','📋'],['lv','إجازاتي','🏖️'],['sl','كشف المرتب','💵'],['ln','السلف','💳'],['dc','مستنداتي','📁'],['rg','لائحة الشركة','📜']];
+ if(r!='emp')t.push(['tm','الفريق اليوم','👥'],['sc','الجدول والشيفتات','🗓️'],['rq','الطلبات','📥'],['ev','التقييم','⭐']);
+ if(r=='mgr')t.push(['im','استيراد البصمة','📤'],['hr','ملفات الموظفين','🪪'],['rp','التقارير','📊'],['pr','إعداد الرواتب','⚙️'],['cl','التقفيل الشهري','🔒'],['fx','تعديل بصمة','✏️'],['au','سجل التدقيق','🧾'],['ad','الإعدادات'+(pend()?' ('+pend()+')':''),'🛠️']);return t}
+var NAVI={today:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',tk:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>',hist:'<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/>',lv:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',tm:'<circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1 6 4"/>',rq:'<path d="M4 13l3-8h10l3 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',more:'<circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/>'};
+function ico(id){return'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(NAVI[id]||'')+'</svg>'}
+function mainNav(){var r=U(me).role;return r=='emp'?['today','hist','tk','lv','more']:['today','tm','tk','rq','more']}
+var NAV_L={more:'المزيد'};
+function skew(d,t,m,isOut,inT){if(!m||!t)return'';var dt=new Date(d+'T'+t+':00').getTime();if(isOut&&inT&&t<inT)dt+=86400000;return Math.abs(m-dt)>600000?' ⚠':''}
+function geoTxt(g){if(!g)return'—';var p=g.split(',');return(p[3]||'?')+' م'+(+p[2]>100?' ⚠':'')}
+function alertsFor(uid){var out=[],y=addD(today,-1),b=A(uid,y);
+ if(b.in&&!b.out&&!crosses(shiftOf(uid,y)))out.push('نسيت تسجّل الانصراف أمس ('+y+'). كلّم المدير يعدّل البصمة.');
+ var sid=shiftOf(uid,today),sh=SH(sid),a=A(uid,today);
+ if(sid!='off'&&sh&&!onLeave(uid,today)&&!a.in){var n=new Date(),nm=n.getHours()*60+n.getMinutes();if(nm>shRange(sh)[0]%1440+R().grace&&nm<shRange(sh)[1]%1440+1)out.push('الشيفت بدأ وإنت لسه ما بصمتش حضور.')}
+ return out}
+
+/* ---------- حساب المرتبات ---------- */
+function daysOfMonth(m){var y=+m.slice(0,4),mo=+m.slice(5,7),n=new Date(y,mo,0).getDate(),a=[];for(var i=1;i<=n;i++)a.push(m+'-'+pad(i));return a}
+function calcPay(uid,m,D,items){
+ var u=U(uid)||{},p=PAY[uid]||{},base=+p.base||0,allow=+p.allow||0,fix=+p.fix||0,ins=+p.ins||0,tax=+p.tax||0,phone=+p.phone||0,rl=R();
+ var basis=rl.dedBase=='base'?base:base+allow,dayRate=basis/rl.monthDays;
+ var c={pres:0,late:0,abs:0,unp:0,lvPaid:0,lvUsed:0,off:0,noOut:0,lateM:0,earlyM:0,otM:0,wkM:0,rest:0},lateAmt=0,earlyAmt=0,otAmt=0,rows=[];
+ daysOfMonth(m).forEach(function(d){
+  if(d<S.start||d>today)return;
+  var hire=hireOf(uid);if(hire&&d<hire)return;
+  var sid=shiftOfD(uid,d,D),sh=SH(sid),a=(D.att[uid]||{})[d],lv=leaveOfD(uid,d,D);
+  var row={d:d,day:DN[dow(d)],sh:sid=='off'?'راحة':(sh?sh.name:'—'),in:'',out:'',st:'',late:0,ot:0};
+  if(sid=='off'){c.off++;if(a&&a.in){c.rest++;row.in=a.in;row.out=a.out||'';row.st='عمل في يوم راحة'}else row.st='راحة';rows.push(row);return}
+  if(lv){if(lv.type=='بدون مرتب')c.unp++;else{c.lvPaid++;if(lv.type=='اعتيادية'||lv.type=='عارضة')c.lvUsed++}row.st='إجازة '+lv.type;rows.push(row);return}
+  var rg=sh?shRange(sh):[480,960],mr=dayRate/(rg[1]-rg[0]);
+  if(a&&a.in){c.pres++;row.in=a.in;var t=tmin(a.in);row.st='حاضر';
+   if(t>rg[0]+rl.grace){var lm=t-rg[0];c.late++;c.lateM+=lm;lateAmt+=lm*mr*rl.lateMult;row.late=lm;row.st='متأخر'}
+   if(a.out){row.out=a.out;var o=tmin(a.out);if(o<t)o+=1440;c.wkM+=o-t;
+    if(o<rg[1]-rl.grace){var em=rg[1]-o;c.earlyM+=em;earlyAmt+=em*mr*rl.lateMult}
+    if(o>rg[1]+rl.otMin){var om=o-rg[1];c.otM+=om;otAmt+=om*mr*rl.otMult;row.ot=om}
+   }else if(d<today){c.noOut++;row.st+=' (بدون انصراف)'}
+  }else if(d<today){c.abs++;row.st='غياب'}else row.st='لم يبصم بعد';
+  rows.push(row)});
+ var bonus=0,penalty=0,ded=0;(items||[]).forEach(function(i){var v=+i.amt||0;if(i.t=='bonus')bonus+=v;else if(i.t=='penalty')penalty+=v;else ded+=v});
+ var absDed=c.abs*dayRate*rl.absFactor,unpDed=c.unp*dayRate;
+ var ll=loanDue(uid,m),loanDed=ll.reduce(function(a,x){return a+x.amt},0);
+ var xM=0,xAmt=0,xs=SH(u.shift),xr=xs?shRange(xs):[480,960],xmr=dayRate/(xr[1]-xr[0]);
+ var xa=(D.xatt||{})[uid]||{};Object.keys(xa).forEach(function(d){if(d.slice(0,7)!=m)return;var w=wmin(xa[d]);xM+=w;xAmt+=w*xmr*rl.otMult});
+ var net=base+allow+otAmt+xAmt+bonus-absDed-unpDed-lateAmt-earlyAmt-penalty-ded-loanDed-fix-ins-tax-phone;
+ var open=+u.lvbal||0,accr=(u.lvq==null?21:+u.lvq)/12;
+ return{base:r2(base),allow:r2(allow),fix:r2(fix),ins:r2(ins),tax:r2(tax),phone:r2(phone),xM:xM,xAmt:r2(xAmt),dayRate:r2(dayRate),pres:c.pres,late:c.late,abs:c.abs,unp:c.unp,lvPaid:c.lvPaid,lvUsed:c.lvUsed,off:c.off,noOut:c.noOut,
+  lateM:c.lateM,earlyM:c.earlyM,otM:c.otM,wkM:c.wkM,lateAmt:r2(lateAmt),earlyAmt:r2(earlyAmt),otAmt:r2(otAmt),absDed:r2(absDed),unpDed:r2(unpDed),
+  bonus:r2(bonus),penalty:r2(penalty),ded:r2(ded),loanDed:r2(loanDed),loans:ll,net:r2(net),rest:c.rest,lvOpen:r2(open),lvAccr:r2(accr),lvClose:r2(open+accr-c.lvUsed),items:items||[],rl:rl,rows:rows}
+}
+async function loadMonth(m){
+ var F=fb.F,a=m+'-01',b=m+'-31',db=fb.db;
+ var q=function(c){return F.getDocs(F.query(F.collection(db,c),F.where('date','>=',a),F.where('date','<=',b)))};
+ var r=await Promise.all([q('att'),q('sched'),F.getDocs(F.query(F.collection(db,'adj'),F.where('month','==',m))),F.getDocs(F.query(F.collection(db,'slips'),F.where('month','==',m))),q('xatt')]);
+ var D={att:{},sched:{},leaves:S.leaves,adj:{},slips:{},xatt:{}};
+ r[4].docs.forEach(function(d){var x=d.data();(D.xatt[x.uid]=D.xatt[x.uid]||{})[x.date]=attOf(x)});
+ r[0].docs.forEach(function(d){var x=d.data();(D.att[x.uid]=D.att[x.uid]||{})[x.date]=attOf(x)});
+ r[1].docs.forEach(function(d){var x=d.data();(D.sched[x.uid]=D.sched[x.uid]||{})[x.date]=x.shift});
+ r[2].docs.forEach(function(d){var x=d.data();D.adj[x.uid]=x.items||[]});
+ r[3].docs.forEach(function(d){var x=d.data();D.slips[x.uid]=x});
+ MON[m]=D;
+}
+function payUsers(){return S.users.filter(function(u){return u.ok})}
+function resOf(uid,m){var D=MON[m];return S.closed[m]&&D.slips[uid]?D.slips[uid]:calcPay(uid,m,D,D.adj[uid]||[])}
+function slipHTML(r,name,m){
+ var co=r.co||S.company||'';
+ var inc=[['الراتب الأساسي',r.base],['البدلات',r.allow],['إضافي ('+r.otM+' دقيقة)',r.otAmt],['وردية عمل إضافي ('+(r.xM||0)+' دقيقة)',r.xAmt||0],['مكافآت',r.bonus]];
+ var dd=[['خصم الغياب ('+r.abs+' يوم)',r.absDed],['إجازة بدون مرتب ('+r.unp+' يوم)',r.unpDed],['خصم التأخير ('+r.lateM+' دقيقة)',r.lateAmt],['خصم الانصراف المبكر ('+r.earlyM+' دقيقة)',r.earlyAmt],['جزاءات',r.penalty],['خصومات أخرى',r.ded],['أقساط وسلف'+(r.loans&&r.loans.length?' ('+r.loans.map(function(x){return x.k+'/'+x.of}).join('، ')+')':''),r.loanDed||0],['تأمينات اجتماعية',r.ins||0],['ضرائب',r.tax||0],['تليفون',r.phone||0],['استقطاعات ثابتة أخرى',r.fix]];
+ var tr=function(a){return a.map(function(x){return'<tr><td>'+esc(x[0])+'</td><td>'+f2(x[1])+'</td></tr>'}).join('')};
+ var tI=inc.reduce(function(s,x){return s+(+x[1]||0)},0),tD=dd.reduce(function(s,x){return s+(+x[1]||0)},0);
+ var notes=(r.items||[]).filter(function(i){return i.note}).map(function(i){return esc(({bonus:'مكافأة',penalty:'جزاء',ded:'خصم'})[i.t])+': '+esc(i.note)+' ('+f2(i.amt)+')'}).join(' · ');
+ return'<div class="slip"><h2>'+(co?esc(co)+' — ':'')+'كشف مرتب</h2><div class="sub">'+esc(name)+' · شهر '+esc(m)+'</div>'+
+ '<table><tr><th colspan="2">الاستحقاقات</th></tr>'+tr(inc)+'<tr class="tot"><td>إجمالي الاستحقاقات</td><td>'+f2(tI)+'</td></tr>'+
+ '<tr><th colspan="2">الاستقطاعات</th></tr>'+tr(dd)+'<tr class="tot"><td>إجمالي الاستقطاعات</td><td>'+f2(tD)+'</td></tr></table>'+
+ '<div class="net">صافي المرتب: '+f2(r.net)+'</div>'+
+ '<div class="mut" style="margin-top:8px">أيام الحضور '+r.pres+' · غياب '+r.abs+' · تأخير '+r.late+' مرة · ساعات العمل '+fmtH(r.wkM||0)+' · إجازات '+r.lvPaid+' يوم</div>'+
+ (r.rest?'<div class="mut" style="color:var(--warn)">⚠ '+r.rest+' يوم بصمة في يوم راحة مش محسوب في المرتب. سجّل وردية إضافية أو مكافأة قبل التقفيل.</div>':'')+
+ '<div class="mut">رصيد الإجازات: بداية '+f2(r.lvOpen)+' + استحقاق '+f2(r.lvAccr)+' − مستخدم '+f2(r.lvUsed)+' = '+f2(r.lvClose)+' يوم</div>'+
+ (notes?'<div class="mut">'+notes+'</div>':'')+'</div>'}
+function doPrint(html){document.getElementById('pr').innerHTML=html;setTimeout(function(){window.print()},60)}
+function dlBlob(name,blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},2000)}
+function loadX(){return new Promise(function(ok,no){if(window.XLSX)return ok(window.XLSX);var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=function(){ok(window.XLSX)};s.onerror=no;document.head.appendChild(s)})}
+function toCSV(rows){return'﻿'+rows.map(function(r){return r.map(function(c){return'"'+String(c==null?'':c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n')}
+async function exportX(){
+ var m=CL.m,D=MON[m];if(!D){toast('اعرض الشهر أولاً');return}
+ var h1=['الموظف','الأساسي','البدلات','أيام حضور','أيام غياب','إجازة بدون مرتب','دقائق تأخير','دقائق انصراف مبكر','دقائق إضافي','مبلغ الإضافي','خصم الغياب','خصم إجازة بدون مرتب','خصم التأخير','خصم الانصراف المبكر','مكافآت','جزاءات','خصومات أخرى','أقساط وسلف','تأمينات','ضرائب','تليفون','استقطاعات ثابتة أخرى','وردية إضافية (دقائق)','وردية إضافية (مبلغ)','الصافي','رصيد إجازات بداية','رصيد إجازات نهاية'];
+ var s1=[h1],s2=[['الموظف','التاريخ','اليوم','الشيفت','حضور','انصراف','الحالة','دقائق تأخير','دقائق إضافي']];
+ payUsers().forEach(function(u){var r=resOf(u.id,m),live=calcPay(u.id,m,D,D.adj[u.id]||[]);
+  s1.push([u.name,r.base,r.allow,r.pres,r.abs,r.unp,r.lateM,r.earlyM,r.otM,r.otAmt,r.absDed,r.unpDed,r.lateAmt,r.earlyAmt,r.bonus,r.penalty,r.ded,(r.loanDed||0),r.ins||0,r.tax||0,r.phone||0,r.fix,r.xM||0,r.xAmt||0,r.net,r.lvOpen,r.lvClose]);
+  live.rows.forEach(function(x){s2.push([u.name,x.d,x.day,x.sh,x.in,x.out,x.st,x.late,x.ot])})});
+ try{var X=await loadX(),wb=X.utils.book_new();
+  X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(s1),'المرتبات');X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(s2),'الحضور');
+  wb.Workbook={Views:[{RTL:true}]};X.writeFile(wb,'مرتبات-'+m+'.xlsx');
+ }catch(e){dlBlob('مرتبات-'+m+'.csv',new Blob([toCSV(s1)],{type:'text/csv;charset=utf-8'}));dlBlob('حضور-'+m+'.csv',new Blob([toCSV(s2)],{type:'text/csv;charset=utf-8'}));toast('تعذّر تحميل مكتبة Excel، تم التصدير CSV (يفتح في Excel)')}
+}
+
+/* ---------- الشاشات ---------- */
+var V={
+today:function(){var u=U(me),sh=shiftOf(me,today),a=A(me,today),site=siteOf(u),al=alertsFor(me).map(function(x){return'<div class="card warnc">'+esc(x)+'</div>'}).join('');
+ var pd=(adm&&pend())?'<div class="card warnc">'+pend()+' حساب جديد بانتظار موافقتك. <button class="sm" onclick="tab=\'ad\';render()">افتح الإعدادات</button></div>':'';
+ return pd+al+'<div class="card"><h3>'+DN[dow(today)]+' '+today+'</h3><div>شيفت اليوم: <b>'+(onLeave(me,today)?'إجازة':shl(sh))+'</b></div><div>الحالة: '+tg(status(me,today))+'</div><div class="mut">الحضور: '+(a.in||'—')+' | الانصراف: '+(a.out||'—')+'</div><div class="mut">موقع العمل: '+esc(site.name)+' (النطاق '+site.r+' م)</div>'+
+ '<button class="big pri" onclick="punch(\'in\')">بصمة حضور</button><button class="big" onclick="punch(\'out\')">بصمة انصراف</button>'+
+ ((adm&&me==real)?'<label class="row mut"><input type="checkbox" '+(sim?'checked':'')+' onchange="sim=this.checked"> وضع التجربة (للمدير فقط): افترض أنني داخل موقع العمل</label>':'')+'</div>'},
+hist:function(){var h='';for(var i=0;i<31;i++){var d=addD(today,-i),a=A(me,d);h+='<tr><td>'+d+'</td><td>'+DN[dow(d)]+'</td><td>'+(onLeave(me,d)?'إجازة':shl(shiftOf(me,d)))+'</td><td>'+(a.in||'—')+(a.sid&&S.sites.length>1?' <span class="mut">'+esc(brN(a.sid))+'</span>':'')+(a.lock?' 🔒':'')+'</td><td>'+(a.out||'—')+'</td><td>'+(wmin(a)?fmtH(wmin(a)):'—')+'</td><td>'+tg(status(me,d))+'</td></tr>'}
+ return'<div class="card sc"><h3>آخر 31 يوم</h3><table><tr><th>التاريخ</th><th>اليوم</th><th>الشيفت</th><th>حضور</th><th>انصراف</th><th>ساعات</th><th>الحالة</th></tr>'+h+'</table></div>'},
+lv:function(){var u=U(me),h=S.leaves.filter(function(l){return l.uid==me}).map(function(l){return'<tr><td>'+esc(l.type)+'</td><td>'+esc(l.from)+'</td><td>'+esc(l.to)+'</td><td>'+lvDays(me,l.from,l.to)+'</td><td>'+stt(l.status)+'</td></tr>'}).join('');
+ return'<div class="card"><h3>رصيد الإجازات</h3><div>المتاح للطلب: <b>'+f2(lvAvail(me))+'</b> يوم <span class="mut">(رصيد آخر تقفيل '+f2(+u.lvbal||0)+' ناقص المعتمد والمعلّق)</span></div><div class="mut">الاعتيادية والعارضة بتتخصم من الرصيد. المرضية وبدون مرتب مابيتخصموش من الرصيد.</div></div>'+
+ '<div class="card"><h3>طلب إجازة</h3><div class="row"><select id="lt"><option>اعتيادية</option><option>عارضة</option><option>مرضية</option><option>بدون مرتب</option></select><input type="date" id="lf" value="'+today+'" min="'+today+'"><input type="date" id="le" value="'+today+'" min="'+today+'"><button class="pri" onclick="reqL()">إرسال الطلب</button></div><div class="mut">الطلب بيتحقق من الرصيد المتاح، ومن التداخل مع طلب تاني، ومن إن التاريخ مش فات. أيام الراحة مابتدخلش في الحساب.</div></div>'+
+ '<div class="card sc"><h3>طلباتي</h3><table><tr><th>النوع</th><th>من</th><th>إلى</th><th>أيام</th><th>الحالة</th></tr>'+h+'</table></div>'},
+sl:function(){
+ if(SLV&&SL[me]&&SL[me][SLV]){var s=SL[me][SLV];return'<div class="row"><button onclick="SLV=null;render()">رجوع</button><button class="pri" onclick="doPrint(slipHTML(SL[me][SLV],U(me).name,SLV))">طباعة / حفظ PDF</button></div>'+slipHTML(s,s.name||U(me).name,SLV)}
+ if(!SL[me]){loadSlips(me);return'<div class="card">جاري التحميل…</div>'}
+ var ks=Object.keys(SL[me]).sort().reverse();
+ return'<div class="card"><h3>كشوف المرتب</h3>'+(ks.length?ks.map(function(k){return'<div class="row"><b>'+k+'</b><span class="mut">الصافي '+f2(SL[me][k].net)+'</span><button class="sm" onclick="SLV=\''+k+'\';render()">عرض الكشف</button></div>'}).join(''):'<div class="mut">لا توجد كشوف بعد. بتظهر هنا بعد ما المدير يقفل الشهر.</div>')+'</div>'},
+tm:function(){var y=addD(today,-1),miss=[];
+ var h=team().map(function(u){var a=A(u.id,today),b=A(u.id,y);if(b.in&&!b.out&&!crosses(shiftOf(u.id,y)))miss.push(u.name);
+  return'<tr><td>'+esc(u.name)+'</td><td>'+(onLeave(u.id,today)?'إجازة':shl(shiftOf(u.id,today)))+'</td><td>'+(a.in||'—')+skew(today,a.clin,a.sin)+'</td><td>'+(a.out||'—')+skew(today,a.clout,a.sout,1,a.clin)+'</td><td>'+geoTxt(a.gin)+(a.sid?' · '+esc(brN(a.sid)):'')+'</td><td>'+tg(status(u.id,today))+'</td></tr>'}).join('');
+ return(miss.length?'<div class="card warnc">نسيوا بصمة الانصراف أمس: '+miss.map(esc).join('، ')+'</div>':'')+'<div class="card sc"><h3>حضور الفريق اليوم</h3><table><tr><th>الموظف</th><th>الشيفت</th><th>حضور</th><th>انصراف</th><th>المسافة</th><th>الحالة</th></tr>'+h+'</table><div class="mut">⚠ بجانب الوقت = فرق أكتر من 10 دقايق بين ساعة الجهاز وساعة السيرفر (احتمال تلاعب). ⚠ بجانب المسافة = دقة الـ GPS ضعيفة.</div></div>'},
+sc:function(){var base=addD(today,-((dow(today)+1)%7)+wk*7),ds=[];for(var i=0;i<7;i++)ds.push(addD(base,i));
+ var opts=function(v){return'<option value="off"'+(v=='off'?' selected':'')+'>راحة</option>'+S.shifts.map(function(s){return'<option value="'+esc(s.id)+'"'+(v==s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')};
+ var h=team().map(function(u){return'<tr><td>'+esc(u.name)+'</td>'+ds.map(function(d){return'<td><select onchange="setS(\''+u.id+'\',\''+d+'\',this.value)">'+opts(shiftOf(u.id,d))+'</select></td>'}).join('')+'</tr>'}).join('');
+ return'<div class="card sc"><h3>جدول الأسبوع</h3><div class="row"><button class="sm" onclick="wk--;render()">الأسبوع السابق</button><button class="sm" onclick="wk=0;render()">الحالي</button><button class="sm" onclick="wk++;render()">التالي</button></div><table><tr><th>الموظف</th>'+ds.map(function(d){return'<th>'+DN[dow(d)]+'<br><span class="mut">'+d.slice(5)+'</span></th>'}).join('')+'</tr>'+h+'</table><div class="mut">غيّر الشيفت من القائمة وسيُحفظ تلقائياً. الأيام المعتمدة كإجازة تظهر كإجازة في الحضور.</div></div>'},
+rq:function(){var r=U(me).role,L=pendLeaves();
+ var h=L.map(function(l){return'<tr><td>'+esc(U(l.uid).name)+'</td><td>'+esc(l.type)+'</td><td>'+esc(l.from)+'</td><td>'+esc(l.to)+'</td><td>'+lvDays(l.uid,l.from,l.to)+'</td><td>'+f2(lvAvail(l.uid,l.id))+'</td><td><button class="sm pri" onclick="dec(\''+l.id+'\',\'approved\')">موافقة</button> <button class="sm no" onclick="dec(\''+l.id+'\',\'rejected\')">رفض</button></td></tr>'}).join('')||'<tr><td colspan="7" class="mut">لا توجد طلبات معلّقة</td></tr>';
+ return'<div class="card sc"><h3>طلبات الإجازات المعلّقة</h3><table><tr><th>الموظف</th><th>النوع</th><th>من</th><th>إلى</th><th>أيام</th><th>الرصيد المتاح</th><th></th></tr>'+h+'</table>'+(r=='sup'?'<div class="mut">المشرف يوافق على طلبات الموظفين، وطلبات المشرفين عند المدير.</div>':'')+'</div>'},
+rpAtt:function(){var h=payUsers().map(function(u){var c={'حاضر':0,'متأخر':0,'غياب':0,'إجازة':0};for(var i=0;i<30;i++){var d=addD(today,-i);if(d<S.start)break;var s=status(u.id,d)[0];if(c[s]!==undefined)c[s]++}
+ return'<tr><td>'+esc(u.name)+'</td><td>'+c['حاضر']+'</td><td>'+c['متأخر']+'</td><td>'+c['غياب']+'</td><td>'+c['إجازة']+'</td></tr>'}).join('');
+ return'<div class="card sc"><h3>ملخص آخر 30 يوم</h3><table><tr><th>الموظف</th><th>حضور</th><th>تأخير</th><th>غياب</th><th>إجازات</th></tr>'+h+'</table><div class="mut">التأخير بعد فترة السماح من بداية الشيفت، والغياب لأي يوم عمل بدون بصمة أو إجازة. التقرير الشهري الكامل في «التقفيل الشهري».</div></div>'},
+pr:function(){var h=payUsers().map(function(u){var p=PAY[u.id]||{};
+  var inp=function(k,v){return'<td><input class="num" type="number" step="any" value="'+(v==null?'':v)+'" onchange="payEd(\''+u.id+'\',\''+k+'\',this.value)"></td>'};
+  return'<tr><td>'+esc(u.name)+'</td>'+inp('base',p.base)+inp('allow',p.allow)+inp('ins',p.ins)+inp('tax',p.tax)+inp('phone',p.phone)+inp('fix',p.fix)+'<td><input class="num" type="number" step="any" value="'+(u.lvq==null?21:u.lvq)+'" onchange="ed(\'users\',\''+u.id+'\',\'lvq\',+this.value)"></td><td><input class="num" type="number" step="any" value="'+(+u.lvbal||0)+'" onchange="ed(\'users\',\''+u.id+'\',\'lvbal\',+this.value)"></td></tr>'}).join('');
+ return'<div class="card sc"><h3>إعداد الرواتب</h3><table><tr><th>الموظف</th><th>الراتب الأساسي</th><th>البدلات</th><th>تأمينات (شهري)</th><th>ضرائب (شهري)</th><th>تليفون (شهري)</th><th>استقطاعات ثابتة أخرى</th><th>إجازات سنوية</th><th>رصيد إجازات حالي</th></tr>'+h+'</table><div class="mut">الرواتب ظاهرة للمدير فقط. «رصيد الإجازات الحالي» هو رصيد بداية التقفيل الأول، وبعدها بيتحدّث تلقائياً مع كل تقفيل (يُضاف 1/12 من الإجازات السنوية كل شهر ويُخصم المستخدم من اعتيادية وعارضة).</div></div>'},
+cl:function(){
+ var m=CL.m,D=MON[m],closed=S.closed[m];
+ var opts=monthsList().map(function(x){return'<option'+(x==m?' selected':'')+'>'+x+'</option>'}).join('');
+ var head='<div class="card"><h3>التقفيل الشهري</h3><div class="row"><select onchange="CL.m=this.value;CL.view=null;render()">'+opts+'</select><button class="pri" onclick="clLoad()">'+(D?'تحديث':'عرض')+' الشهر</button>'+(closed?'<span class="tag t-ok">مقفل</span>':'<span class="tag t-warn">مفتوح</span>')+'</div>'+(CL.busy?'<div class="mut">جاري التحميل…</div>':'')+'</div>';
+ if(!D)return head;
+ var us=payUsers(),tot={net:0},rows=us.map(function(u){var r=resOf(u.id,m);tot.net+=r.net;var inc=r.base+r.allow+r.otAmt+(r.xAmt||0)+r.bonus,dd=r.absDed+r.unpDed+r.lateAmt+r.earlyAmt+r.penalty+r.ded+(r.loanDed||0)+r.fix+(r.ins||0)+(r.tax||0)+(r.phone||0);
+  return'<tr onclick="CL.view=\''+u.id+'\';render()" style="cursor:pointer"><td>'+esc(u.name)+'</td><td><b>'+f2(r.net)+'</b></td><td>'+r.pres+'</td><td>'+r.abs+'</td><td>'+r.lateM+'</td><td>'+r.otM+'</td><td>'+f2(inc)+'</td><td>'+f2(dd)+'</td><td><button class="sm">كشف</button></td></tr>'}).join('');
+ var body='<div class="card sc"><table><tr><th>الموظف</th><th>الصافي</th><th>حضور</th><th>غياب</th><th>تأخير (د)</th><th>إضافي (د)</th><th>الاستحقاقات</th><th>الاستقطاعات</th><th></th></tr>'+rows+'<tr class="tot"><td>الإجمالي</td><td>'+f2(tot.net)+'</td><td colspan="6"></td><td></td></tr></table>'+
+  '<div class="row">'+(closed?'<button class="no" onclick="reopenMonth()">إعادة فتح الشهر</button>':'<button class="pri" onclick="closeMonth()">تقفيل الشهر</button>')+'<button onclick="exportX()">تصدير Excel</button><button onclick="printAll()">طباعة كل الكشوف</button></div>'+
+  '<div class="mut">'+(closed?'الشهر مقفل: الحضور والجدول والتعديلات متثبتة ومتتعدلش.':'قبل التقفيل راجع الأرقام وأضف المكافآت والجزاءات والخصومات تحت.')+' الموظف اللي ملوش راتب أساسي في «إعداد الرواتب» بيظهر بصافي صفر. اضغط على أي صف لعرض كشف المرتب.</div></div>';
+ var view='';if(CL.view&&U(CL.view)){var vr=resOf(CL.view,m);view='<div class="card"><div class="row"><button onclick="CL.view=null;render()">إغلاق</button><button class="pri" onclick="doPrint(slipHTML(resOf(CL.view,CL.m),U(CL.view).name,CL.m))">طباعة / حفظ PDF</button></div>'+slipHTML(vr,U(CL.view).name,m)+'</div>'}
+ var adj='';
+ if(!closed){var items=[];us.forEach(function(u){(D.adj[u.id]||[]).forEach(function(i,ix){items.push('<tr><td>'+esc(u.name)+'</td><td>'+esc(({bonus:'مكافأة',penalty:'جزاء',ded:'خصم'})[i.t])+'</td><td>'+f2(i.amt)+'</td><td>'+esc(i.note||'')+'</td><td><button class="sm no" onclick="adjDel(\''+u.id+'\','+ix+')">حذف</button></td></tr>')})});
+  adj='<div class="card"><h3>مكافآت وجزاءات وخصومات الشهر</h3><div class="row"><select id="aj_u">'+us.map(function(u){return'<option value="'+u.id+'">'+esc(u.name)+'</option>'}).join('')+'</select><select id="aj_t"><option value="bonus">مكافأة (+)</option><option value="penalty">جزاء (−)</option><option value="ded">خصم (−)</option></select><input id="aj_a" class="num" type="number" step="any" placeholder="المبلغ"><input id="aj_n" placeholder="ملاحظة / السبب"><button class="pri" onclick="adjAdd()">إضافة</button></div><div class="sc"><table><tr><th>الموظف</th><th>النوع</th><th>المبلغ</th><th>ملاحظة</th><th></th></tr>'+(items.join('')||'<tr><td colspan="5" class="mut">لا توجد تعديلات</td></tr>')+'</table></div></div>'}
+ return head+body+view+adj},
+fx:function(){var us=payUsers();
+ return'<div class="card"><h3>تعديل بصمة يدوياً</h3><div class="row"><select id="fx_u">'+us.map(function(u){return'<option value="'+u.id+'"'+(FXS.u==u.id?' selected':'')+'>'+esc(u.name)+'</option>'}).join('')+'</select><input type="date" id="fx_d" value="'+(FXS.d||today)+'"></div><div class="row"><label>حضور <input type="time" id="fx_i"></label><label>انصراف <input type="time" id="fx_o"></label></div><div class="row"><button class="pri" onclick="fxSave()">حفظ</button><button onclick="fxLoad()">تحميل بصمة اليوم</button></div><div class="mut">اترك الوقت فاضياً لمسح البصمة. التعديل ممنوع في الأشهر المقفولة. التعديل اليدوي بيتسجل بدون موقع.</div></div>'},
+ad:function(){var rl=R();
+ var pd=S.users.filter(function(u){return!u.ok}).map(function(u){return'<div class="row"><b>'+esc(u.name)+'</b><button class="sm pri" onclick="ed(\'users\',\''+u.id+'\',\'ok\',true)">موافقة</button></div>'}).join('');
+ var sites=S.sites.map(function(s){return'<div class="row"><input value="'+esc(s.name)+'" onchange="ed(\'sites\',\''+s.id+'\',\'name\',this.value)"><input type="number" step="any" value="'+s.lat+'" onchange="ed(\'sites\',\''+s.id+'\',\'lat\',+this.value)"><input type="number" step="any" value="'+s.lng+'" onchange="ed(\'sites\',\''+s.id+'\',\'lng\',+this.value)"><input type="number" value="'+s.r+'" style="width:80px" onchange="ed(\'sites\',\''+s.id+'\',\'r\',+this.value)"><button class="sm" onclick="here(\''+s.id+'\')">موقعي الحالي</button></div>'}).join('');
+ var shs=S.shifts.map(function(s){return'<div class="row"><input value="'+esc(s.name)+'" onchange="ed(\'shifts\',\''+s.id+'\',\'name\',this.value)" style="flex:1"><label class="mut">من</label><select onchange="shSet(\''+s.id+'\',\'s\',this.value)">'+tOpts(s.s)+'</select><label class="mut">إلى</label><select onchange="shSet(\''+s.id+'\',\'e\',this.value)">'+tOpts(s.e,1)+'</select></div>'}).join('');
+ var us=S.users.map(function(u){var ro=function(v){return['emp','sup','mgr'].map(function(k){return'<option value="'+k+'"'+(v==k?' selected':'')+'>'+{emp:'موظف',sup:'مشرف',mgr:'مدير'}[k]+'</option>'}).join('')},so=function(v){return S.shifts.map(function(s){return'<option value="'+esc(s.id)+'"'+(v==s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')},io=function(v){return S.sites.map(function(s){return'<option value="'+esc(s.id)+'"'+(v==s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')};return'<tr><td>'+esc(u.name)+'</td><td><select onchange="ed(\'users\',\''+u.id+'\',\'role\',this.value)">'+ro(u.role)+'</select></td><td><select onchange="ed(\'users\',\''+u.id+'\',\'shift\',this.value)">'+so(u.shift)+'</select></td><td><select onchange="ed(\'users\',\''+u.id+'\',\'site\',this.value)">'+io(u.site)+'</select></td><td><select onchange="ed(\'users\',\''+u.id+'\',\'ok\',this.value==\'1\')"><option value="1"'+(u.ok?' selected':'')+'>مفعّل</option><option value="0"'+(u.ok?'':' selected')+'>موقوف</option></select></td><td>'+(u.id==real?'':'<button class="sm" onclick="pwSend(\''+u.id+'\')">إرسال رابط استرداد</button>')+'</td></tr>'}).join('');
+ var ri=function(k,l,v){return'<div class="row"><label style="min-width:210px">'+l+'</label><input class="num" type="number" step="any" value="'+v+'" onchange="setRule(\''+k+'\',+this.value)"></div>'};
+ return(pd?'<div class="card warnc"><h3>حسابات بانتظار الموافقة</h3>'+pd+'</div>':'')+
+ '<div class="card"><h3>مواقع العمل</h3><div class="mut">الاسم / خط العرض / خط الطول / النطاق بالمتر</div>'+sites+'<div class="row"><button class="sm pri" onclick="addSite()">+ موقع جديد</button></div><div class="mut">وإنت واقف في مكان العمل اضغط «موقعي الحالي» عشان تضبط الإحداثيات. ممكن تضيف أكتر من فرع وتحدد لكل موظف فرعه.</div></div>'+
+ '<div class="card"><h3>أنواع الشيفتات</h3>'+shs+'<div class="row"><button class="sm pri" onclick="addShift()">+ شيفت جديد</button></div><div class="mut">الشيفت اللي بينتهي منتصف الليل اختار له <b>24:00 (نهاية اليوم)</b> من قائمة «إلى». متختارش 23:59 — الفرق دقيقة، بس بيلخبط حساب الانصراف بعد منتصف الليل والوردية الليلية.</div></div>'+
+ '<div class="card"><h3>قواعد المرتبات</h3><div class="row"><label style="min-width:210px">اسم الشركة (يظهر في الكشف)</label><input value="'+esc(S.company)+'" onchange="S.company=this.value;save();toast(\'تم الحفظ\')"></div>'+
+ ri('monthDays','عدد أيام الشهر لحساب اليوم',rl.monthDays)+ri('grace','سماح التأخير (دقيقة)',rl.grace)+ri('absFactor','معامل خصم الغياب (1 = يوم)',rl.absFactor)+ri('lateMult','معامل خصم التأخير والانصراف المبكر',rl.lateMult)+ri('otMult','معامل الإضافي (1.5 = ساعة ونص)',rl.otMult)+ri('otMin','أقل دقايق بعد الشيفت تتحسب إضافي',rl.otMin)+ri('advMaxPct','أقصى نسبة للسلفة من المستحق حتى اليوم (%)',RL2().adv)+ri('instMaxPct','أقصى نسبة لأقساط السلف من إجمالي المرتب (%)',RL2().inst)+
+ '<div class="row"><label style="min-width:210px">الخصم يتحسب على</label><select onchange="setRule(\'dedBase\',this.value)"><option value="gross"'+(rl.dedBase=='gross'?' selected':'')+'>الأساسي + البدلات</option><option value="base"'+(rl.dedBase=='base'?' selected':'')+'>الأساسي فقط</option></select></div>'+
+ '<div class="mut">قيمة اليوم = المرتب ÷ عدد أيام الشهر. قيمة الدقيقة = قيمة اليوم ÷ دقايق الشيفت. التغيير بيسري على الحساب من وقته (الأشهر المقفولة لا تتأثر).</div></div>'+
+ coCard()+'<div class="card sc"><h3>الموظفون</h3><table><tr><th>الاسم</th><th>الصلاحية</th><th>الشيفت الافتراضي</th><th>موقع العمل</th><th>الحساب</th><th>كلمة السر</th></tr>'+us+'</table><div class="mut">كل موظف يعمل «حساب جديد» بيظهر هنا بانتظار موافقتك، وبعدها تضبط صلاحيته وشيفته وفرعه.</div></div>'}
+};
+function stt(s){return s=='approved'?'<span class="tag t-ok">موافق عليها</span>':s=='rejected'?'<span class="tag t-bad">مرفوضة</span>':'<span class="tag t-warn">قيد المراجعة</span>'}
+function reqL(){var f=document.getElementById('lf').value,e=document.getElementById('le').value,ty=document.getElementById('lt').value;
+ var bad=lvCheck(me,f,e,ty,'');if(bad){toast(bad);return}
+ S.leaves.push({id:newId('l'),uid:me,type:ty,from:f,to:e,status:'pending'});save();toast('تم إرسال الطلب ('+lvDays(me,f,e)+' يوم)');render()}
+function dec(id,st){var l=S.leaves.find(function(x){return x.id==id});if(!l)return;
+ if(st=='approved'){var bad=lvCheck(l.uid,l.from,l.to,l.type,id);if(bad){toast('مش هينفع أوافق: '+bad);return}}
+ l.status=st;save();aud('قرار إجازة',l.uid,nm(l.uid),(st=='approved'?'موافقة على ':'رفض ')+l.type+' '+l.from+' → '+l.to+' ('+lvDays(l.uid,l.from,l.to)+' يوم)');render()}
+function setS(u,d,v){if(S.closed[d.slice(0,7)]){toast('هذا الشهر مقفل');render();return}S.sched[u]=S.sched[u]||{};S.sched[u][d]=v;save();toast('تم تحديث الشيفت')}
+function ed(k,id,f,v){if(k=='users'&&id==real&&((f=='role'&&v!='mgr')||(f=='ok'&&v!==true))){toast('لا يمكنك تغيير صلاحيتك أنت');render();return}
+ var o=S[k].find(function(x){return x.id==id});if(!o)return;var was=o[f];o[f]=v;save();toast('تم الحفظ');
+ if(k=='users'&&(f=='lvbal'||f=='lvq'))aud('رصيد إجازات',id,o.name,(f=='lvbal'?'الرصيد':'الإجازة السنوية')+': '+f2(v||0)+' (كان '+f2(was||0)+')');
+ if(f=='ok')render()}
+function setRule(k,v){S.rules=S.rules||{};S.rules[k]=v;save();toast('تم الحفظ')}
+function here(id){var s=S.sites.find(function(x){return x.id==id});sim=false;getPos(function(p){ed('sites',id,'lat',p.lat);ed('sites',id,'lng',p.lng);render()},s)}
+function addSite(){S.sites.push({id:'s'+Date.now(),name:'موقع جديد',lat:30.0444,lng:31.2357,r:150});save();render()}
+function addShift(){S.shifts.push({id:'x'+Date.now(),name:'شيفت جديد',s:'09:00',e:'17:00'});save();render()}
+function payEd(uid,k,v){var p=PAY[uid]||{base:0,allow:0,fix:0},was=+p[k]||0;p[k]=+v||0;PAY[uid]=p;
+ W('pay/'+uid,{base:+p.base||0,allow:+p.allow||0,fix:+p.fix||0,ins:+p.ins||0,tax:+p.tax||0,phone:+p.phone||0},true).then(function(){aud('إعداد راتب',uid,nm(uid),(PAYL[k]||k)+': '+f2(p[k])+' (كان '+f2(was)+')');toast('تم الحفظ')}).catch(function(){toast('لا تملك صلاحية هذا التعديل')})}
+async function loadSlips(uid){
+ try{var F=fb.F,s=await F.getDocs(F.query(F.collection(fb.db,'slips'),F.where('uid','==',uid)));SL[uid]={};s.docs.forEach(function(d){var x=d.data();SL[uid][x.month]=x})}catch(e){SL[uid]={};toast('تعذّر تحميل الكشوف')}
+ render()}
+async function clLoad(){CL.busy=true;render();try{await loadMonth(CL.m)}catch(e){toast('تعذّر تحميل بيانات الشهر: '+(e.code||''))}CL.busy=false;render()}
+function adjSave(uid){var D=MON[CL.m];return W('adj/'+uid+'_'+CL.m,{uid:uid,month:CL.m,items:D.adj[uid]||[]}).catch(function(){toast('تعذّر حفظ التعديل (الشهر مقفل؟)')})}
+function adjAdd(){var D=MON[CL.m],u=document.getElementById('aj_u').value,t=document.getElementById('aj_t').value,a=+document.getElementById('aj_a').value,n=document.getElementById('aj_n').value.trim();
+ if(!(a>0)){toast('اكتب المبلغ');return}(D.adj[u]=D.adj[u]||[]).push({t:t,amt:a,note:n});adjSave(u);aud('مكافأة/جزاء',u,nm(u),({bonus:'مكافأة',penalty:'جزاء',ded:'خصم'})[t]+' '+f2(a)+(n?' — '+n:'')+' (شهر '+CL.m+')');render()}
+function adjDel(u,i){var D=MON[CL.m],it=D.adj[u][i]||{};D.adj[u].splice(i,1);adjSave(u);aud('حذف مكافأة/جزاء',u,nm(u),({bonus:'مكافأة',penalty:'جزاء',ded:'خصم'})[it.t]+' '+f2(it.amt||0)+(it.note?' — '+it.note:'')+' (شهر '+CL.m+')');render()}
+async function closeMonth(){
+ var m=CL.m,D=MON[m];if(!D){toast('اعرض الشهر أولاً');return}if(S.closed[m]){toast('الشهر مقفل بالفعل');return}
+ if(m>=today.slice(0,7)&&!confirm('الشهر لسه ما خلصش. تقفله برضو؟'))return;
+ var us=payUsers(),noPay=us.filter(function(u){return!(PAY[u.id]&&+PAY[u.id].base>0)});
+ if(noPay.length&&!confirm('موظفين من غير راتب أساسي ('+noPay.map(function(u){return u.name}).join('، ')+') هيتقفلوا بصافي صفر. نكمل؟'))return;
+ if(!confirm('بعد التقفيل لن يمكن تعديل حضور هذا الشهر ولا الجدول ولا المكافآت. متأكد؟'))return;
+ CL.busy=true;render();
+ try{
+  var co=S.company||'';
+  await Promise.all(us.map(function(u){var r=calcPay(u.id,m,D,D.adj[u.id]||[]);delete r.rows;r.id=u.id+'_'+m;r.uid=u.id;r.month=m;r.name=u.name;r.co=co;r.closedAt=Date.now();return W('slips/'+r.id,r)}));
+  await Promise.all(us.map(function(u){var r=D.slips[u.id]||null,live=calcPay(u.id,m,D,D.adj[u.id]||[]);return W('users/'+u.id,{lvbal:live.lvClose},true)}));
+  await W('closed/'+m,{month:m,at:Date.now(),by:real});
+  aud('تقفيل شهر',m,'',us.length+' موظف — إجمالي الصافي '+f2(us.reduce(function(s,u){return s+calcPay(u.id,m,D,D.adj[u.id]||[]).net},0)));
+  await loadMonth(m);toast('تم تقفيل الشهر');
+ }catch(e){toast('تعذّر التقفيل: '+(e.code||'')+' — لو حصل خطأ جزئي اضغط تقفيل تاني')}
+ CL.busy=false;render()}
+async function reopenMonth(){
+ var m=CL.m,D=MON[m];if(!S.closed[m])return;
+ if(!confirm('إعادة فتح الشهر '+m+' هتمسح الكشوف المقفولة وترجّع أرصدة الإجازات. متأكد؟'))return;
+ if(!confirm('تأكيد أخير: إعادة فتح شهر مقفول؟'))return;
+ CL.busy=true;render();
+ try{
+  var sl=Object.keys(D.slips).map(function(k){return D.slips[k]});
+  await Promise.all(sl.map(function(s){return W('users/'+s.uid,{lvbal:s.lvOpen},true)}));
+  await Promise.all(sl.map(function(s){return fb.F.deleteDoc(D_('slips/'+s.id))}));
+  await fb.F.deleteDoc(D_('closed/'+m));
+  aud('إعادة فتح شهر',m,'','اتمسحت '+sl.length+' كشف واترجّعت أرصدة الإجازات');
+  SL={};await loadMonth(m);toast('تم إعادة فتح الشهر');
+ }catch(e){toast('تعذّرت إعادة الفتح: '+(e.code||''))}
+ CL.busy=false;render()}
+function printAll(){var m=CL.m,D=MON[m];if(!D){toast('اعرض الشهر أولاً');return}doPrint(payUsers().map(function(u){return slipHTML(resOf(u.id,m),u.name,m)}).join(''))}
+function fxLoad(){var u=document.getElementById('fx_u').value,d=document.getElementById('fx_d').value;FXS={u:u,d:d};var a=A(u,d);document.getElementById('fx_i').value=a.in||'';document.getElementById('fx_o').value=a.out||''}
+function fxSave(){var u=document.getElementById('fx_u').value,d=document.getElementById('fx_d').value,i=document.getElementById('fx_i').value,o=document.getElementById('fx_o').value;
+ if(!d){toast('اختر التاريخ');return}if(S.closed[d.slice(0,7)]){toast('هذا الشهر مقفل');return}
+ var b=A(u,d);
+ if(b.lock&&!confirm('اليوم ده مقفول (مستورد من جهاز البصمة). تعدّله برضو؟'))return;
+ W('att/'+u+'_'+d,{uid:u,date:d,mon:d.slice(0,7),tin:i||null,tout:o||null,sin:null,sout:null,lock:false},true).then(function(){
+  aud('تعديل بصمة',u,nm(u),d+' — الحضور: '+(i||'مسح')+' (كان '+(b.in||'—')+') · الانصراف: '+(o||'مسح')+' (كان '+(b.out||'—')+')'+(b.lock?' (اليوم كان مقفول من جهاز البصمة)':''));
+  toast('تم الحفظ')}).catch(function(){toast('تعذّر الحفظ')})}
+function render(){if(!real||!raw.me)return;if(raw.me.ok===false){showWait();return}if(!U(me))return;var u=U(me),t=tabs();if(!t.some(function(x){return x[0]==tab})&&tab!='more'&&tab!='acct')tab='today';
+ var lab={more:'المزيد',acct:'حسابي'};t.forEach(function(x){lab[x[0]]=x[1]});
+ var rn=(U(real)||{}).name||'';
+ var badge=function(id){var n=0;if(id=='rq'||id=='more')n=pendLeaves().length;if(id=='more'&&adm)n+=pend();return n?'<i class="bdg">'+n+'</i>':''};
+ var nav=mainNav().map(function(id){var on=id==tab||(id=='more'&&['more','acct'].indexOf(tab)>-1||(id=='more'&&mainNav().indexOf(tab)<0));return'<button class="'+(on?'on':'')+'" onclick="tab=\''+id+'\';window.scrollTo(0,0);render()">'+ico(id)+'<span>'+(id=='more'?'المزيد':lab[id])+'</span>'+badge(id)+'</button>'}).join('');
+ document.getElementById('app').innerHTML='<header class="top"><div><div class="co">'+esc(S.company||'نظام الحضور والانصراف')+'</div><div class="pg">'+esc(lab[tab]||'')+(me!=real?' — معاينة '+esc(nm(me)):'')+'</div></div><button class="av" onclick="tab=\'acct\';render()">'+esc((rn||'؟').trim().charAt(0))+'</button></header><main>'+V[tab]()+'</main><nav class="bn">'+nav+'</nav><button class="fab" onclick="asOpen()" aria-label="المساعد">💬</button>'}
+
+/* ================= v3: سلف + مستندات + عقد + تقييم + تقارير ================= */
+var DR={},LZ={},HRS={u:null},RPV='att',EVM=today.slice(0,7);
+var OKID=/^[A-Za-z0-9_-]+$/;
+function resetX(){DR={};LZ={};HRS={u:null};RPV='att';EVM=today.slice(0,7);S.loans=[];S.docs=[];S.hr={};S.evals={};S.tasks=[];S.xatt={};S.extra={};S.imps=[];var v=document.getElementById('vw');if(v)v.style.display='none'}
+function ncl(){return Object.keys(S.closed).length}
+/* تحميل كسول بحدّ زمني؛ يرجع undefined أثناء التحميل */
+function lazy(k,fn,ttl,def){var z=LZ[k]=LZ[k]||{};var st=!z.ok||z.nc!==ncl()||(ttl&&Date.now()-z.t>ttl);
+ if(st&&!z.busy){z.busy=1;fn().then(function(v){z.v=v},function(e){if(z.v===undefined)z.v=def;toast('تعذّر تحميل البيانات: '+((e&&e.code)||''))}).then(function(){z.busy=0;z.ok=1;z.t=Date.now();z.nc=ncl();refresh()})}
+ return z.v}
+function stale(k){if(LZ[k])LZ[k].t=0}
+function dv(k,d){return DR[k]!==undefined?DR[k]:(d==null?'':d)}
+function sel(k,o,d,x,rr){var c=dv(k,d);return'<select '+(x||'')+' onchange="DR[\''+k+'\']=this.value'+(typeof rr=='string'?';'+rr:rr?';render()':'')+'">'+o.map(function(a){return'<option value="'+esc(a[0])+'"'+(String(a[0])==String(c)?' selected':'')+'>'+esc(a[1])+'</option>'}).join('')+'</select>'}
+function ti(k,d,x){return'<input '+(x||'')+' value="'+esc(dv(k,d))+'" oninput="DR[\''+k+'\']=this.value">'}
+function nm(u){return(U(u)||{}).name||'—'}
+function daysTo(d){return Math.round((new Date(d+'T12:00:00')-new Date(today+'T12:00:00'))/864e5)}
+function uopts(all){return(all?[['','كل الموظفين']]:[]).concat(payUsers().map(function(u){return[u.id,u.name]}))}
+function mopts(all){return(all?[['','كل الشهور']]:[]).concat(monthsList().map(function(x){return[x,x]}))}
+function tbl(head,rows,tot){var c=function(x){return x&&typeof x=='object'?x.h:esc(x)};
+ return'<div class="sc"><table><tr>'+head.map(function(h){return'<th>'+esc(h)+'</th>'}).join('')+'</tr>'+(rows.length?rows.map(function(r){return'<tr>'+r.map(function(x){return'<td>'+c(x)+'</td>'}).join('')+'</tr>'}).join(''):'<tr><td colspan="'+head.length+'" class="mut">لا توجد بيانات</td></tr>')+(tot?'<tr class="tot">'+tot.map(function(x){return'<td>'+c(x)+'</td>'}).join('')+'</tr>':'')+'</table></div>'}
+function plain(rows){return rows.map(function(r){return r.map(function(x){return x&&typeof x=='object'?x.t:x})})}
+async function xl(name,sheets){
+ try{var X=await loadX(),wb=X.utils.book_new();sheets.forEach(function(s){X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(s[1]),s[0])});wb.Workbook={Views:[{RTL:true}]};X.writeFile(wb,name+'.xlsx')}
+ catch(e){sheets.forEach(function(s,i){dlBlob(name+(sheets.length>1?'-'+(i+1):'')+'.csv',new Blob([toCSV(s[1])],{type:'text/csv;charset=utf-8'}))});toast('تعذّر تحميل مكتبة Excel، تم التصدير CSV (يفتح في Excel)')}}
+function vwShow(html){var v=document.getElementById('vw');v.innerHTML='<div class="box">'+html+'</div>';v.style.display='block';v.scrollTop=0}
+function vwHide(){var v=document.getElementById('vw');v.style.display='none';v.innerHTML=''}
+function RL2(){var r=S.rules||{};return{adv:r.advMaxPct==null?50:+r.advMaxPct,inst:r.instMaxPct==null?25:+r.instMaxPct}}
+
+/* ---------- السلف ---------- */
+var LK={single:'سلفة شهرية',inst:'سلفة مقسطة'};
+function mi(m){return(+m.slice(0,4))*12+(+m.slice(5,7))}
+function addM(m,n){var t=mi(m)-1+n;return Math.floor(t/12)+'-'+pad(t%12+1)}
+function loanSched(l){var n=Math.max(1,Math.round(+l.months||1)),a=+l.amt||0,i=r2(a/n),o=[];for(var k=0;k<n;k++)o.push(k==n-1?r2(a-i*(n-1)):i);return o}
+function loanDue(uid,m){var o=[];S.loans.forEach(function(l){if(l.uid!=uid||l.status!='approved'||!l.start)return;var k=mi(m)-mi(l.start),s=loanSched(l);if(k>=0&&k<s.length)o.push({id:l.id,amt:s[k],k:k+1,of:s.length,kind:l.kind})});return o}
+function stTag(s){return s=='approved'?'<span class="tag t-ok">معتمدة</span>':s=='rejected'?'<span class="tag t-bad">مرفوضة</span>':'<span class="tag t-warn">قيد المراجعة</span>'}
+function allSlips(){return lazy('allsl',async function(){var F=fb.F,s=await F.getDocs(F.collection(fb.db,'slips'));return s.docs.map(function(d){return d.data()})},30000,[])}
+function paidMap(sl){var p={},n={};(sl||[]).forEach(function(s){(s.loans||[]).forEach(function(x){p[x.id]=r2((p[x.id]||0)+(+x.amt||0));n[x.id]=(n[x.id]||0)+1})});return{p:p,n:n}}
+function startOpts(){var m=today.slice(0,7),o=[];for(var i=0;i<4;i++){var x=addM(m,i);if(!S.closed[x])o.push([x,x])}return o}
+function defStart(k){var o=startOpts().map(function(x){return x[0]});return k=='single'?o[0]:(o[1]||o[0])}
+function advInfo(uid){var m=today.slice(0,7);lazy('mon:'+m,async function(){await loadMonth(m);return 1},20000,0);
+ var D=MON[m],p=PAY[uid];if(!D||!p||!(+p.base>0))return null;
+ var r=calcPay(uid,m,D,D.adj[uid]||[]),k=RL2(),gross=r.base+r.allow,worked=r.pres+r.lvPaid+r.off;
+ var earned=r2(r.dayRate*worked+r.otAmt+r.bonus-r.lateAmt-r.earlyAmt-r.penalty-r.ded),avail=Math.max(0,r2(earned-r.loanDed));
+ return{pres:r.pres,paidOff:r.lvPaid+r.off,earned:earned,burden:r.loanDed,limit:r2(avail*k.adv/100),gross:gross,instPct:k.inst}}
+function instBurden(uid,m){return loanDue(uid,m).filter(function(x){return x.kind=='inst'}).reduce(function(s,x){return s+x.amt},0)}
+function verdict(uid,k,a,n,st,inf){
+ if(!inf)return'<span class="tag">حدّد الراتب الأساسي عشان يظهر المؤشر</span>';
+ if(k=='single')return a<=inf.limit+0.001?'<span class="tag t-ok">مناسبة (في حدود '+f2(inf.limit)+')</span>':'<span class="tag t-bad">أعلى من الحد المقترح ('+f2(inf.limit)+')</span>';
+ var ins=r2(a/n),b=instBurden(uid,st),cap=r2(inf.gross*inf.instPct/100);
+ return ins+b<=cap+0.001?'<span class="tag t-ok">القسط '+f2(ins)+' مناسب (الحد '+f2(cap)+')</span>':'<span class="tag t-bad">القسط '+f2(ins)+' + أقساط قائمة '+f2(b)+' أعلى من الحد '+f2(cap)+'</span>'}
+function infoLine(inf){return inf?'<div class="mut">أيام العمل الفعلية هذا الشهر: <b>'+inf.pres+'</b> حضور + '+inf.paidOff+' راحة/إجازة مدفوعة · المستحق حتى اليوم: <b>'+f2(inf.earned)+'</b> · أقساط وسلف تُخصم هذا الشهر: '+f2(inf.burden)+' · الحد المقترح للسلفة: <b>'+f2(inf.limit)+'</b></div>':'<div class="mut">مؤشر المناسبة بيظهر لما يكون الراتب الأساسي للموظف متحدد في «إعداد الرواتب» وبيانات الشهر تخلّص تحميل.</div>'}
+function newId(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+var PAYL={base:'الراتب الأساسي',allow:'البدلات',fix:'استقطاعات ثابتة',ins:'تأمينات',tax:'ضرائب',phone:'تليفون'};
+function dtTxt(v){var n=ms(v);if(!n)return'—';var d=new Date(n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())}
+function aud(act,target,tname,det){if(!fb.db||!real)return;
+ W('audit/'+newId('a'),{by:real,byName:((U(real)||{}).name||''),at:fb.F.serverTimestamp(),act:act,target:target||'',targetName:tname||'',det:det||''}).catch(function(){toast('التعديل اتحفظ بس سجل التدقيق ماتكتبش — راجع نشر قواعد Firestore')})}
+function lnMgr(){
+ var sl=allSlips(),pm=paidMap(sl||[]),pend=S.loans.filter(function(l){return l.status=='pending'});
+ var h='<div class="card"><h3>طلبات السلف المعلّقة</h3>'+(pend.length?'':'<div class="mut">لا توجد طلبات معلّقة</div>')+pend.map(function(l){
+  var k=l.kind,a=+dv('la'+l.id,l.amt),n=k=='single'?1:Math.max(2,Math.round(+dv('lm'+l.id,l.months)||2)),st=dv('ls'+l.id,defStart(k)),inf=advInfo(l.uid);
+  var old=S.loans.filter(function(x){return x.uid==l.uid&&x.status=='approved'}).reduce(function(s,x){return s+x.amt-(pm.p[x.id]||0)},0);
+  return'<div class="slip"><div class="row"><b>'+esc(nm(l.uid))+'</b><span class="tag">'+LK[k]+'</span><span class="mut">'+ymd(new Date(l.created))+'</span></div>'+
+  '<div>المطلوب: <b>'+f2(l.amt)+'</b>'+(k=='inst'?' على '+l.months+' شهر':'')+(l.note?' — '+esc(l.note):'')+'</div>'+infoLine(inf)+(old>0.01?'<div class="mut">متبقي من سلف سابقة: '+f2(old)+'</div>':'')+
+  '<div class="row"><label>المبلغ <input class="num" type="number" step="any" value="'+a+'" oninput="DR[\'la'+l.id+'\']=this.value;lnVd(\''+l.id+'\')"></label>'+(k=='inst'?'<label>عدد الشهور <input class="num" type="number" value="'+n+'" oninput="DR[\'lm'+l.id+'\']=this.value;lnVd(\''+l.id+'\')"></label>':'')+'<label>أول خصم '+sel('ls'+l.id,startOpts(),st,'','lnVd(\''+l.id+'\')')+'</label></div>'+
+  '<div class="row"><span id="vd_'+l.id+'">'+verdict(l.uid,k,a,n,st,inf)+'</span><button class="sm pri" onclick="lnDec(\''+l.id+'\',true)">موافقة</button><button class="sm no" onclick="lnDec(\''+l.id+'\',false)">رفض</button></div></div>'}).join('')+
+  '<div class="mut">المؤشر بيقارن المبلغ بالمستحق الفعلي حتى النهاردة (أيام الحضور + الراحات والإجازات المدفوعة − الخصومات)، والقرار النهائي ليك. السلفة بتتخصم من المرتب أوتوماتيك عند تقفيل الشهر.</div></div>';
+ var act=S.loans.filter(function(l){return l.status=='approved'&&U(l.uid)}).map(function(l){var p=pm.p[l.id]||0,rem=r2(l.amt-p);return{l:l,p:p,rem:rem}}).filter(function(x){return x.rem>0.009});
+ var h2='<div class="card"><h3>سلف قيد السداد</h3>'+(sl===undefined?'<div class="mut">جاري التحميل…</div>':tbl(['الموظف','النوع','المبلغ','الشهور','أول خصم','المسدد','المتبقي',''],act.map(function(x){return[nm(x.l.uid),LK[x.l.kind],f2(x.l.amt),x.l.months,x.l.start,f2(x.p),f2(x.rem),{h:x.p==0?'<button class="sm no" onclick="lnDel(\''+x.l.id+'\')">إلغاء</button>':'',t:''}]})))+
+  '<div class="row"><button onclick="tab=\'rp\';RPV=\'ln\';render()">تقرير السلف الكامل</button><button onclick="stale(\'allsl\');refresh()">تحديث</button></div></div>';
+ var h3='<div class="card"><h3>تسجيل سلفة مباشرة</h3><div class="row">'+sel('dn_u',uopts(),'','')+sel('dn_k',[['single','سلفة شهرية'],['inst','سلفة مقسطة']],'single','',1)+'<input class="num" type="number" step="any" placeholder="المبلغ" value="'+esc(dv('dn_a',''))+'" oninput="DR.dn_a=this.value">'+(dv('dn_k','single')=='inst'?'<input class="num" type="number" placeholder="الشهور" value="'+esc(dv('dn_m','2'))+'" oninput="DR.dn_m=this.value">':'')+sel('dn_s',startOpts(),defStart(dv('dn_k','single')),'')+ti('dn_n','','placeholder="ملاحظة"')+'<button class="pri" onclick="lnAddDirect()">تسجيل</button></div><div class="mut">لو اتصرفت سلفة للموظف خارج التطبيق سجّلها هنا وهتتخصم تلقائياً.</div></div>';
+ return h+h2+h3}
+function lnEmp(){
+ var sl=SL[me];if(!sl){loadSlips(me);sl={}}
+ var pm=paidMap(Object.keys(sl).map(function(k){return sl[k]})),mine=S.loans.filter(function(l){return l.uid==me}).sort(function(a,b){return b.created-a.created}),k=dv('rq_k','single');
+ var rem=mine.filter(function(l){return l.status=='approved'}).reduce(function(s,l){return s+l.amt-(pm.p[l.id]||0)},0);
+ var f='<div class="card"><h3>طلب سلفة</h3><div class="row">'+sel('rq_k',[['single','سلفة شهرية (تتخصم من مرتب الشهر)'],['inst','سلفة مقسطة (على أشهر)']],'single','',1)+'<input class="num" type="number" step="any" placeholder="المبلغ" value="'+esc(dv('rq_a',''))+'" oninput="DR.rq_a=this.value">'+(k=='inst'?'<input class="num" type="number" placeholder="عدد الشهور" value="'+esc(dv('rq_m','3'))+'" oninput="DR.rq_m=this.value">':'')+ti('rq_n','','placeholder="السبب (اختياري)"')+'<button class="pri" onclick="lnReq()">إرسال الطلب</button></div><div class="mut">الطلب بيروح للمدير، والقرار بيعتمد على أيام عملك الفعلية.</div></div>';
+ var t=mine.map(function(l){var p=pm.p[l.id]||0;return[ymd(new Date(l.created)),LK[l.kind],f2(l.amt),l.kind=='inst'?l.months:'—',{h:stTag(l.status),t:l.status},l.status=='approved'?f2(p):'—',l.status=='approved'?f2(Math.max(0,l.amt-p)):'—']});
+ return'<div class="card"><h3>سلفي</h3><div>إجمالي المتبقي عليّ: <b>'+f2(Math.max(0,rem))+'</b></div></div>'+f+'<div class="card"><h3>طلباتي</h3>'+tbl(['التاريخ','النوع','المبلغ','الشهور','الحالة','المسدد','المتبقي'],t)+'<div class="mut">المسدد بيتحدّث بعد ما المدير يقفل كل شهر.</div></div>'}
+function lnVd(id){var l=S.loans.find(function(x){return x.id==id}),e=document.getElementById('vd_'+id);if(!l||!e)return;var k=l.kind;
+ e.innerHTML=verdict(l.uid,k,+dv('la'+id,l.amt),k=='single'?1:Math.max(2,Math.round(+dv('lm'+id,l.months)||2)),dv('ls'+id,defStart(k)),advInfo(l.uid))}
+function lnReq(){var k=dv('rq_k','single'),a=+dv('rq_a',''),n=k=='inst'?Math.round(+dv('rq_m','3')):1;
+ if(!(a>0)||a>10000000){toast('اكتب مبلغ صحيح');return}if(k=='inst'&&!(n>=2&&n<=36)){toast('عدد الشهور من 2 إلى 36');return}
+ var id=newId('ln');W('loans/'+id,{id:id,uid:me,kind:k,amt:a,months:n,note:dv('rq_n','').trim().slice(0,200),status:'pending',created:Date.now()}).then(function(){toast('تم إرسال طلب السلفة');DR.rq_a='';DR.rq_n=''}).catch(function(){toast('تعذّر إرسال الطلب')})}
+function lnDec(id,ok){var l=S.loans.find(function(x){return x.id==id});if(!l)return;
+ if(!ok){W('loans/'+id,{status:'rejected',decidedAt:Date.now()},true).then(function(){toast('تم الرفض')}).catch(function(){toast('تعذّر الحفظ')});return}
+ var a=+dv('la'+id,l.amt),n=l.kind=='single'?1:Math.round(+dv('lm'+id,l.months)),st=dv('ls'+id,defStart(l.kind));
+ if(!(a>0)){toast('المبلغ غير صحيح');return}if(!(n>=1&&n<=36)){toast('عدد الشهور من 2 إلى 36');return}if(S.closed[st]){toast('شهر أول خصم مقفل');return}
+ W('loans/'+id,{status:'approved',amt:a,months:n,start:st,decidedAt:Date.now()},true).then(function(){toast('تمت الموافقة. هتتخصم من '+st)}).catch(function(){toast('تعذّر الحفظ')})}
+function lnAddDirect(){var u=dv('dn_u',uopts()[0]&&uopts()[0][0]),k=dv('dn_k','single'),a=+dv('dn_a',''),n=k=='inst'?Math.round(+dv('dn_m','2')):1,st=dv('dn_s',defStart(k));
+ if(!u||!(a>0)){toast('اختر الموظف واكتب المبلغ');return}if(k=='inst'&&!(n>=2&&n<=36)){toast('عدد الشهور من 2 إلى 36');return}if(S.closed[st]){toast('شهر أول خصم مقفل');return}
+ var id=newId('ln');W('loans/'+id,{id:id,uid:u,kind:k,amt:a,months:n,start:st,note:dv('dn_n','').trim().slice(0,200),status:'approved',created:Date.now(),decidedAt:Date.now()}).then(function(){toast('تم تسجيل السلفة');DR.dn_a='';DR.dn_n=''}).catch(function(){toast('تعذّر الحفظ')})}
+function lnDel(id){if(!confirm('إلغاء السلفة دي نهائياً؟'))return;fb.F.deleteDoc(D_('loans/'+id)).then(function(){toast('تم الإلغاء')}).catch(function(){toast('تعذّر الإلغاء')})}
+
+/* ---------- المستندات ---------- */
+var DTYPES=['بطاقة الرقم القومي','صورة شخصية','المؤهل الدراسي','شهادة الميلاد','فيش وتشبيه','شهادة الخدمة العسكرية','استمارة التأمينات','شهادة صحية','عقد العمل الموقّع','أخرى'];
+function reqDocs(){var s=(S.rules||{}).reqDocs;return(s==null?'بطاقة الرقم القومي,صورة شخصية,المؤهل الدراسي,شهادة الميلاد,فيش وتشبيه':String(s)).split(',').map(function(x){return x.trim()}).filter(Boolean)}
+function expTag(e){if(!e)return'—';var d=daysTo(e);return d<0?'<span class="tag t-bad">منتهي '+esc(e)+'</span>':d<=30?'<span class="tag t-warn">ينتهي خلال '+d+' يوم</span>':esc(e)}
+function readImg(file){return new Promise(function(ok,no){var fr=new FileReader();fr.onerror=no;fr.onload=function(){var im=new Image();im.onerror=no;im.onload=function(){
+ var go=function(M,q){var s=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};
+ var o=go(1200,0.7);if(o.length>850000)o=go(900,0.55);if(o.length>850000)o=go(700,0.45);o.length>850000?no(new Error('big')):ok(o)};im.src=fr.result};fr.readAsDataURL(file)})}
+async function dcPick(inp){var f=inp.files&&inp.files[0];if(!f)return;if(!/^image\//.test(f.type)){toast('اختر صورة (JPG/PNG). لو المستند PDF صوّره بالكاميرا.');return}
+ try{DR.dcImg=await readImg(f);toast('تم اختيار الصورة')}catch(e){toast('تعذّر قراءة الصورة أو حجمها كبير')}render()}
+async function dcAdd(uid){var img=DR.dcImg||null,no=dv('dc_no','').trim();if(!img&&!no){toast('اختر صورة أو اكتب رقم المستند');return}
+ var id=newId('dc');try{
+  if(img)await W('docimg/'+id,{uid:uid,img:img});
+  await W('docs/'+id,{id:id,uid:uid,kind:dv('dc_k',DTYPES[0]),no:no.slice(0,40),exp:dv('dc_e',''),note:dv('dc_n','').trim().slice(0,200),has:!!img,created:Date.now()});
+  DR.dcImg=null;DR.dc_no='';DR.dc_e='';DR.dc_n='';toast('تم حفظ المستند');render()}catch(e){toast('تعذّر الحفظ (حجم الصورة أو الصلاحيات)')}}
+async function dcView(id){if(!OKID.test(id))return;try{var s=await fb.F.getDoc(D_('docimg/'+id));if(!s.exists()){toast('لا توجد صورة لهذا المستند');return}var im=s.data().img;
+ if(!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(im)){toast('صيغة الصورة غير مدعومة');return}
+ vwShow('<div class="row"><button onclick="vwHide()">إغلاق</button></div><img alt="" src="'+im+'" style="max-width:100%">')}catch(e){toast('تعذّر فتح المستند')}}
+async function dcDel(id){if(!OKID.test(id)||!confirm('حذف المستند ده؟'))return;try{await fb.F.deleteDoc(D_('docs/'+id));try{await fb.F.deleteDoc(D_('docimg/'+id))}catch(e){}toast('تم الحذف')}catch(e){toast('تعذّر الحذف')}}
+function docsPanel(uid){var L=S.docs.filter(function(d){return d.uid==uid}).sort(function(a,b){return b.created-a.created});
+ var req=reqDocs(),have=L.map(function(d){return d.kind}),miss=req.filter(function(r){return have.indexOf(r)<0});
+ var rows=L.map(function(d){return[d.kind,d.no||'—',{h:expTag(d.exp),t:d.exp||''},d.note||'—',{h:(d.has?'<button class="sm" onclick="dcView(\''+d.id+'\')">عرض</button> ':'')+(adm?'<button class="sm no" onclick="dcDel(\''+d.id+'\')">حذف</button>':''),t:''}]});
+ return'<div class="card"><h3>المستندات</h3>'+(miss.length?'<div class="card warnc" style="margin:0 0 8px">ناقص: '+miss.map(esc).join('، ')+'</div>':'<div class="mut">كل المستندات المطلوبة موجودة ✔</div>')+tbl(['النوع','الرقم','الانتهاء','ملاحظة',''],rows)+
+ '<h3 style="margin-top:14px">إضافة مستند</h3><div class="row">'+sel('dc_k',DTYPES.map(function(x){return[x,x]}),DTYPES[0],'')+'<input class="num" style="width:150px" placeholder="رقم المستند" value="'+esc(dv('dc_no',''))+'" oninput="DR.dc_no=this.value"><label class="mut">انتهاء <input type="date" value="'+esc(dv('dc_e',''))+'" oninput="DR.dc_e=this.value"></label>'+ti('dc_n','','placeholder="ملاحظة"')+'</div>'+
+ '<div class="row"><label class="mut">صورة المستند <input type="file" accept="image/*" onchange="dcPick(this)"></label>'+(DR.dcImg?'<span class="tag t-ok">تم اختيار صورة ✔</span><img alt="" src="'+DR.dcImg+'" style="height:60px;border-radius:6px">':'')+'<button class="pri" onclick="dcAdd(\''+uid+'\')">حفظ المستند</button></div><div class="mut">الصورة بتتصغّر أوتوماتيك قبل الحفظ. للـ PDF صوّره بالكاميرا.</div></div>'}
+V.dc=function(){return docsPanel(me)};
+
+/* ---------- ملفات الموظفين + عقد العمل ---------- */
+var HRF=[['fn','الاسم الكامل (للعقد)','t'],['nid','الرقم القومي','t'],['birth','تاريخ الميلاد','d'],['nat','الجنسية','t'],['addr','العنوان','t'],['phone','الموبايل','t'],['edu','المؤهل الدراسي','t'],['insNo','رقم التأمينات الاجتماعية','t'],['title','المسمى الوظيفي','t'],['desc','وصف الوظيفة والمهام','t'],['hire','تاريخ بداية العقد','d'],['ctype','نوع العقد','c'],['end','تاريخ انتهاء العقد (للمحدد المدة)','d'],['prob','فترة الاختبار بالشهور (0 إلى 3)','n'],['hd','ساعات العمل اليومية','n'],['hw','ساعات العمل الأسبوعية','n'],['lv','أيام الإجازة السنوية في العقد','n'],['pday','موعد صرف المرتب','t'],['fp','كود الموظف في جهاز البصمة (للاستيراد)','t']];
+function hrIn(uid,f,h){var k=f[0],v=h[k]==null?'':h[k];
+ if(f[2]=='c')return'<select onchange="hrEd(\''+uid+'\',\'ctype\',this.value)"><option value="open"'+(v!='fixed'?' selected':'')+'>غير محدد المدة</option><option value="fixed"'+(v=='fixed'?' selected':'')+'>محدد المدة</option></select>';
+ return'<input'+(f[2]=='n'?' type="number" step="any" class="num"':f[2]=='d'?' type="date"':' style="min-width:240px"')+' value="'+esc(v)+'" onchange="hrEd(\''+uid+'\',\''+k+'\',this.value)">'}
+function hrEd(uid,k,v){var o={};v=String(v).trim();if(['prob','hd','hw','lv'].indexOf(k)>-1){v=v===''?null:+v;if(k=='prob'&&v!=null&&(v<0||v>3)){toast('فترة الاختبار لا تتجاوز 3 شهور');v=Math.min(3,Math.max(0,v))}}
+ if(k=='nid'&&v&&!/^\d{14}$/.test(v))toast('تنبيه: الرقم القومي لازم يكون 14 رقم');
+ o[k]=v;S.hr[uid]=Object.assign({},S.hr[uid]||{},o);W('hr/'+uid,o,true).then(function(){toast('تم الحفظ')}).catch(function(){toast('تعذّر الحفظ')})}
+V.hr=function(){var us=payUsers();if(!us.length)return'<div class="card">لا يوجد موظفون</div>';if(!HRS.u||!U(HRS.u))HRS.u=us[0].id;var uid=HRS.u,h=S.hr[uid]||{},u=U(uid);
+ var miss=['fn','nid','title','hire'].filter(function(k){return!h[k]}).length;
+ return'<div class="card"><h3>ملف الموظف</h3><div class="row"><select onchange="HRS.u=this.value;render()">'+us.map(function(x){return'<option value="'+x.id+'"'+(x.id==uid?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></div>'+
+ HRF.map(function(f){return'<div class="row"><label style="min-width:210px">'+f[1]+'</label>'+hrIn(uid,f,h)+'</div>'}).join('')+
+ '<div class="mut">الرقم القومي وبيانات العقد ظاهرة للمدير فقط. ساعات العمل الأسبوعية والإجازة بتتكتب في العقد زي ما تحددها هنا، ولازم متكونش أقل من الحد القانوني.</div></div>'+
+ '<div class="card"><h3>عقد العمل</h3>'+(miss?'<div class="mut">فيه '+miss+' بيانات أساسية ناقصة (الاسم الكامل/الرقم القومي/المسمى/تاريخ البداية). هتظهر نقط في العقد.</div>':'')+'<div class="row"><button class="pri" onclick="ctView(\''+uid+'\')">معاينة وطباعة العقد</button></div><div class="mut">نموذج استرشادي مبني على قانون العمل رقم 14 لسنة 2025. راجعه مع محامي أو مكتب العمل المختص قبل التوقيع، والعقد بيتطبع 4 نسخ (صاحب العمل، العامل، التأمينات الاجتماعية، مكتب العمل). بعد التوقيع صوّره وارفعه في المستندات باسم «عقد العمل الموقّع».</div></div>'+docsPanel(uid)};
+function ctView(uid){vwShow('<div class="row"><button class="pri" onclick="doPrint(contractHTML(\''+uid+'\'))">طباعة / حفظ PDF</button><button onclick="vwHide()">إغلاق</button></div>'+contractHTML(uid))}
+function contractHTML(uid){var u=U(uid)||{},h=S.hr[uid]||{},p=PAY[uid]||{},rl=S.rules||{},sh=SH(u.shift),site=siteOf(u)||{};
+ var v=function(x,d){return'<b>'+esc(x==null||x===''?(d||'................'):x)+'</b>'};
+ var base=+p.base||0,al=+p.allow||0,dt=function(s){return s?esc(s):'................'};
+ var open=h.ctype!='fixed',prob=+h.prob||0,hd=h.hd||8,hw=h.hw||48,lv=h.lv||(u.lvq==null?21:u.lvq);
+ var n=0,ar=function(t){n++;return'<li><b>البند '+n+' — '+t+'</b><br>'};
+ return'<div class="ct"><h2>عقد عمل فردي</h2><div class="sub" style="text-align:center">(طبقاً لأحكام قانون العمل الصادر بالقانون رقم 14 لسنة 2025)</div>'+
+ '<p>إنه في يوم ................ الموافق '+dt(h.hire||'')+' تم الاتفاق والتراضي بين كل من:</p>'+
+ '<p><b>أولاً:</b> '+v(S.company,'................')+' ومقرها '+v(rl.coAddr)+' سجل تجاري / رقم ضريبي: '+v(rl.coReg)+' ويمثلها '+v(rl.coRep)+' ويُسمى في هذا العقد «<b>الطرف الأول / صاحب العمل</b>».</p>'+
+ '<p><b>ثانياً:</b> السيد / '+v(h.fn||u.name)+' الجنسية: '+v(h.nat,'مصري')+' تاريخ الميلاد: '+v(h.birth)+' رقم قومي: '+v(h.nid)+' المقيم في: '+v(h.addr)+' المؤهل الدراسي: '+v(h.edu)+' رقم التأمينات الاجتماعية: '+v(h.insNo)+' ويُسمى في هذا العقد «<b>الطرف الثاني / العامل</b>».</p>'+
+ '<p>وبعد أن أقر الطرفان بأهليتهما القانونية للتعاقد، اتفقا على ما يلي:</p><ol style="padding-inline-start:22px">'+
+ ar('التمهيد')+'يُعتبر التمهيد السابق جزءاً لا يتجزأ من هذا العقد ومكملاً له.</li>'+
+ ar('الوظيفة ومكان العمل')+'عيّن الطرف الأول الطرف الثاني بوظيفة '+v(h.title)+' ويتولى المهام الآتية: '+v(h.desc)+' بالإضافة إلى ما يرتبط بطبيعة عمله من مهام. مكان العمل: '+v(site.name)+'، وللطرف الأول نقله داخل نطاق المنشأة بما لا يضر بحقوق الطرف الثاني.</li>'+
+ ar('مدة العقد')+(open?'هذا العقد غير محدد المدة، ويبدأ سريانه اعتباراً من '+v(h.hire)+'.':'هذا العقد محدد المدة، يبدأ من '+v(h.hire)+' وينتهي في '+v(h.end)+'، وإذا استمر الطرفان في تنفيذه بعد انتهاء مدته دون تجديد كتابي اعتُبر العقد غير محدد المدة طبقاً للقانون.')+'</li>'+
+ ar('فترة الاختبار')+(prob>0?'يخضع الطرف الثاني لفترة اختبار مدتها <b>'+esc(prob)+'</b> شهر/شهور من تاريخ التعيين بما لا يجاوز ثلاثة أشهر، ولا يجوز تعيين العامل تحت الاختبار أكثر من مرة لدى صاحب العمل نفسه.':'لا تسري فترة اختبار على هذا العقد.')+'</li>'+
+ ar('الأجر')+'يستحق الطرف الثاني أجراً شهرياً أساسياً قدره <b>'+f2(base)+'</b> جنيه مصري، وبدلات قدرها <b>'+f2(al)+'</b> جنيه، بإجمالي <b>'+f2(base+al)+'</b> جنيه شهرياً، يُصرف في '+v(h.pday,'نهاية كل شهر')+'، ويخضع للاستقطاعات والضرائب والتأمينات المقررة قانوناً. ويستحق أجراً إضافياً عن ساعات العمل الإضافية وفق القانون ولائحة المنشأة.</li>'+
+ ar('ساعات العمل والراحة')+'ساعات العمل الفعلية <b>'+esc(hd)+'</b> ساعات يومياً وبحد أقصى <b>'+esc(hw)+'</b> ساعة أسبوعياً'+(sh?' وفق الوردية: '+v(sh.name+' ('+sh.s+' - '+sh.e+')'):'')+'، وفقاً لجداول العمل التي يحددها صاحب العمل، وتُستحق للطرف الثاني فترات راحة يومية وراحة أسبوعية مدفوعة الأجر لا تقل عن يوم، وذلك كله بما لا يجاوز الحدود المقررة قانوناً. ويلتزم الطرف الثاني بإثبات حضوره وانصرافه عبر نظام الحضور المعتمد في المنشأة.</li>'+
+ ar('الإجازات')+'يستحق الطرف الثاني إجازة سنوية مدفوعة الأجر قدرها <b>'+esc(lv)+'</b> يوماً على الأقل أو ما يقرره القانون أيهما أفضل للعامل، بالإضافة إلى الإجازات العارضة والمرضية والرسمية والأعياد وغيرها من الإجازات المقررة بالقانون.</li>'+
+ ar('التأمينات الاجتماعية')+'يلتزم الطرف الأول بالتأمين على الطرف الثاني لدى الهيئة القومية للتأمينات الاجتماعية وسداد الاشتراكات المستحقة عليه، ويلتزم الطرف الثاني بتقديم ما يلزم من بيانات ومستندات لذلك.</li>'+
+ ar('التزامات الطرف الثاني')+'أداء العمل بنفسه بأمانة وإخلاص ودقة، والالتزام بمواعيد العمل وتعليمات الرؤساء ولائحة تنظيم العمل بالمنشأة، والمحافظة على أدوات العمل وعهدته وأسرار العمل، والالتزام بزي العمل والمظهر والنظافة الشخصية، وعدم الجمع بين عمله وأي عمل آخر يضر بمصلحة صاحب العمل أو ينافسه إلا بموافقة كتابية.</li>'+
+ ar('التزامات الطرف الأول')+'سداد الأجر في مواعيده، وتوفير بيئة عمل آمنة وصحية، ومراعاة حقوق الطرف الثاني المقررة قانوناً، وإعطائه نسخة من لائحة تنظيم العمل والجزاءات.</li>'+
+ ar('الجزاءات')+'تُوقَّع الجزاءات التأديبية وفق لائحة الجزاءات المعتمدة بالمنشأة وبالإجراءات والضمانات المقررة في قانون العمل، ولا يجوز توقيع جزاء إلا بعد تحقيق وفق القانون.</li>'+
+ ar('إنهاء العقد')+'ينتهي هذا العقد في الحالات وبالإجراءات والإخطارات المقررة في قانون العمل، ولا يجوز فصل الطرف الثاني إلا في الحالات التي يجيزها القانون. وعند انتهائه يلتزم الطرف الثاني بتسليم ما في عهدته، ويستلم مستحقاته القانونية.</li>'+
+ ar('أحكام عامة')+'يسري على ما لم يرد به نص في هذا العقد أحكام قانون العمل واللوائح المنفذة له، وأي نص في هذا العقد يخالف القانون لصالح العامل يُستبدل بالنص الأفضل للعامل. ولا يُعدّل هذا العقد إلا بملحق كتابي موقع من الطرفين. والعقد محرر باللغة العربية.</li>'+
+ ar('الاختصاص')+'في حال نشوء أي نزاع ينظر فيه الطرفان ودياً أولاً، فإن تعذر فتختص به الجهات واللجان والمحاكم المختصة وفق قانون العمل.</li>'+
+ ar('النسخ')+'حُرر هذا العقد من أربع نسخ، بيد كل طرف نسخة، ونسخة للهيئة القومية للتأمينات الاجتماعية، ونسخة لمكتب العمل المختص، لاعتمادها والعمل بموجبها.</li></ol>'+
+ '<div class="sig"><div>الطرف الأول (صاحب العمل)<br><br>الاسم: '+v(rl.coRep)+'<br>التوقيع / الختم: ........................</div><div>الطرف الثاني (العامل)<br><br>الاسم: '+v(h.fn||u.name)+'<br>التوقيع / البصمة: ........................</div></div></div>'}
+
+/* ---------- التقييم ---------- */
+var EVC=[['punct','الالتزام بمواعيد العمل'],['daily','الأداء اليومي'],['monthly','الأداء الشهري'],['uniform','الالتزام بزي العمل'],['hyg','النظافة الشخصية'],['qual','جودة العمل']];
+function evLabel(a){return a>=9?'ممتاز':a>=8?'جيد جداً':a>=6.5?'جيد':a>=5?'مقبول':'ضعيف'}
+function evAvg(s){var v=EVC.map(function(c){return s[c[0]]}).filter(function(x){return x!=null&&x!==''&&!isNaN(+x)}).map(Number);return v.length?r2(v.reduce(function(a,b){return a+b},0)/v.length):null}
+function evKey(uid,k){return'e_'+EVM+'_'+uid+'_'+k}
+function evVal(uid,k){var e=S.evals[uid+'_'+EVM];return dv(evKey(uid,k),e&&e.s&&e.s[k]!=null?e.s[k]:'')}
+function evData(m){return lazy('evm:'+m,async function(){var F=fb.F,q=function(c){return F.getDocs(F.query(F.collection(fb.db,c),F.where('date','>=',m+'-01'),F.where('date','<=',m+'-31')))};
+ var r=await Promise.all([q('att'),q('sched')]),D={att:{},sched:{}};
+ r[0].docs.forEach(function(d){var x=d.data();(D.att[x.uid]=D.att[x.uid]||{})[x.date]=attOf(x)});r[1].docs.forEach(function(d){var x=d.data();(D.sched[x.uid]=D.sched[x.uid]||{})[x.date]=x.shift});return D},60000,{att:{},sched:{}})}
+V.ev=function(){var m=EVM,D=evData(m),us=team().filter(function(x){return x.id!=real});
+ var rows=us.map(function(u){var s={};EVC.forEach(function(c){s[c[0]]=evVal(u.id,c[0])});var av=evAvg(s),hint='';
+  if(D){var r=calcPay(u.id,m,{att:D.att,sched:D.sched,leaves:S.leaves,adj:{}},[]),sg=Math.max(0,Math.min(10,r2(10-0.5*r.late-2*r.abs)));hint='<div class="mut">تأخير '+r.late+' مرة · غياب '+r.abs+' يوم · مقترح '+sg+' <button class="sm lnk" onclick="DR[evKey(\''+u.id+'\',\'punct\')]='+sg+';render()">استخدم</button></div>'}
+  var e=S.evals[u.id+'_'+m];
+  return'<tr><td><b>'+esc(u.name)+'</b>'+hint+'</td>'+EVC.map(function(c){return'<td><input class="num" style="width:64px" type="number" min="0" max="10" step="0.5" value="'+esc(s[c[0]])+'" oninput="DR[evKey(\''+u.id+'\',\''+c[0]+'\')]=this.value;evUp(\''+u.id+'\')"></td>'}).join('')+'<td id="av_'+u.id+'">'+evAvH(av)+'</td><td><input style="width:150px" value="'+esc(dv(evKey(u.id,'note'),e&&e.note||''))+'" oninput="DR[evKey(\''+u.id+'\',\'note\')]=this.value"></td><td><button class="sm pri" onclick="evSave(\''+u.id+'\')">حفظ</button>'+(e?'<div class="mut">محفوظ</div>':'')+'</td></tr>'}).join('');
+ return'<div class="card"><h3>تقييم الموظفين</h3><div class="row"><select onchange="EVM=this.value;render()">'+mopts().map(function(x){return'<option'+(x[0]==m?' selected':'')+'>'+x[0]+'</option>'}).join('')+'</select><span class="mut">درجة من 10 لكل معيار</span></div><div class="sc"><table><tr><th>الموظف</th>'+EVC.map(function(c){return'<th>'+c[1]+'</th>'}).join('')+'<th>المتوسط</th><th>ملاحظة</th><th></th></tr>'+rows+'</table></div><div class="mut">التقييم شهري، وبيظهر للمدير والمشرفين فقط. «مقترح» بيتحسب من البصمة (خصم نصف درجة لكل تأخير ودرجتين لكل غياب) وإنت حر تغيّره. تقارير التقييم في «التقارير».</div></div>'};
+function evAvH(av){return'<b>'+(av==null?'—':av)+'</b><div class="mut">'+(av==null?'':evLabel(av))+'</div>'}
+function evUp(uid){var s={};EVC.forEach(function(c){s[c[0]]=evVal(uid,c[0])});var e=document.getElementById('av_'+uid);if(e)e.innerHTML=evAvH(evAvg(s))}
+function evSave(uid){var s={},m=EVM;for(var i=0;i<EVC.length;i++){var k=EVC[i][0],x=evVal(uid,k);if(x!==''){x=+x;if(!(x>=0&&x<=10)){toast('الدرجة من 0 إلى 10');return}s[k]=x}}
+ var av=evAvg(s);if(av==null){toast('اكتب درجة واحدة على الأقل');return}
+ W('evals/'+uid+'_'+m,{uid:uid,month:m,s:s,avg:av,note:String(dv(evKey(uid,'note'),(S.evals[uid+'_'+m]||{}).note||'')).slice(0,300),by:real,at:Date.now()}).then(function(){toast('تم حفظ التقييم')}).catch(function(){toast('تعذّر الحفظ')})}
+
+/* ---------- التقارير ---------- */
+V.rp=function(){var t=[['att','ملخص الحضور'],['ln','السلف'],['ad','الجزاءات والمكافآت'],['ev','التقييمات'],['dc','المستندات']];
+ return'<div class="row">'+t.map(function(x){return'<button class="sm'+(x[0]==RPV?' on':'')+'" onclick="RPV=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join('')+'</div>'+({att:V.rpAtt,ln:rpLn,ad:rpAd,ev:rpEv,dc:rpDc})[RPV]()};
+function rpFilters(o){return'<div class="row">'+(o.u?sel('rf_u',uopts(1),'','',1):'')+(o.m?'<label class="mut">الشهر '+sel('rf_m',mopts(1),'','',1)+'</label>':'')+(o.r?'<label class="mut">من '+sel('rf_a',mopts(1),'','',1)+'</label><label class="mut">إلى '+sel('rf_b',mopts(1),'','',1)+'</label>':'')+'</div>'}
+function sumBy(a,f){return r2(a.reduce(function(s,x){return s+f(x)},0))}
+function rpLn(){var sl=allSlips();if(sl===undefined)return'<div class="card">جاري التحميل…</div>';
+ var pm=paidMap(sl),fm=dv('rf_m',''),fu=dv('rf_u','');
+ var L=S.loans.filter(function(l){return l.status=='approved'&&U(l.uid)&&(!fu||l.uid==fu)&&(!fm||ymd(new Date(l.created)).slice(0,7)==fm)}).map(function(l){var p=pm.p[l.id]||0;return{l:l,p:r2(p),r:r2(Math.max(0,l.amt-p)),n:pm.n[l.id]||0}});
+ var sg=L.filter(function(x){return x.l.kind=='single'}),ins=L.filter(function(x){return x.l.kind=='inst'});
+ var tSg=sumBy(sg,function(x){return x.l.amt}),tIn=sumBy(ins,function(x){return x.l.amt}),tP=sumBy(L,function(x){return x.p}),tR=sumBy(L,function(x){return x.r});
+ var cards='<div class="row"><span class="tag">سلف شهرية مسحوبة: <b>'+f2(tSg)+'</b></span><span class="tag">سلف مقسطة مسحوبة: <b>'+f2(tIn)+'</b></span><span class="tag t-ok">إجمالي المسدد: <b>'+f2(tP)+'</b></span><span class="tag t-warn">إجمالي المتبقي: <b>'+f2(tR)+'</b></span></div>';
+ var dd=function(l){return ymd(new Date(l.created))};
+ var hS=['الموظف','تاريخ السحب','المبلغ','شهر الخصم','الحالة','المسدد','المتبقي'],rS=sg.map(function(x){return[nm(x.l.uid),dd(x.l),f2(x.l.amt),x.l.start||'—',x.r<0.01?'مخصومة':'لم تُخصم بعد',f2(x.p),f2(x.r)]});
+ var hI=['الموظف','تاريخ السحب','المبلغ','عدد الأقساط','القسط الشهري','أول قسط','الأقساط المسددة','المسدد','المتبقي'],rI=ins.map(function(x){return[nm(x.l.uid),dd(x.l),f2(x.l.amt),x.l.months,f2(loanSched(x.l)[0]),x.l.start||'—',x.n+' / '+x.l.months,f2(x.p),f2(x.r)]});
+ var by={};L.forEach(function(x){var o=by[x.l.uid]=by[x.l.uid]||{s:0,i:0,p:0,r:0};if(x.l.kind=='single')o.s+=x.l.amt;else o.i+=x.l.amt;o.p+=x.p;o.r+=x.r});
+ var hE=['الموظف','سلف شهرية','سلف مقسطة','المسدد','المتبقي'],rE=Object.keys(by).map(function(u){var o=by[u];return[nm(u),f2(o.s),f2(o.i),f2(o.p),f2(o.r)]});
+ window.__rpx=function(){xl('تقرير-السلف',[['ملخص الموظفين',[hE].concat(rE)],['السلف الشهرية',[hS].concat(rS)],['السلف المقسطة',[hI].concat(rI)]])};
+ return'<div class="card"><h3>تقرير السلف</h3>'+rpFilters({u:1,m:1})+cards+'<div class="row"><button onclick="__rpx()">تصدير Excel</button><button onclick="stale(\'allsl\');refresh()">تحديث</button></div><div class="mut">الفلتر بالشهر حسب تاريخ سحب السلفة. «المسدد» = أقساط اتخصمت فعلاً في أشهر مقفولة.</div></div>'+
+ '<div class="card"><h3>ملخص لكل موظف</h3>'+tbl(hE,rE,['الإجمالي',f2(tSg),f2(tIn),f2(tP),f2(tR)])+'</div><div class="card"><h3>السلف الشهرية</h3>'+tbl(hS,rS)+'</div><div class="card"><h3>السلف المقسطة</h3>'+tbl(hI,rI)+'</div>'}
+var ADT={bonus:'مكافأة',penalty:'جزاء',ded:'خصم'};
+function rpAd(){var a=lazy('adjall',async function(){var s=await fb.F.getDocs(fb.F.collection(fb.db,'adj'));return s.docs.map(function(d){return d.data()})},60000,[]);if(a===undefined)return'<div class="card">جاري التحميل…</div>';
+ var fu=dv('rf_u',''),ma=dv('rf_a',''),mb=dv('rf_b',''),rows=[];
+ a.forEach(function(x){if(!U(x.uid)||(fu&&x.uid!=fu)||(ma&&x.month<ma)||(mb&&x.month>mb))return;(x.items||[]).forEach(function(i){rows.push({u:x.uid,m:x.month,t:i.t,a:+i.amt||0,n:i.note||''})})});
+ rows.sort(function(p,q){return p.m<q.m?1:p.m>q.m?-1:0});
+ var by={};rows.forEach(function(x){var o=by[x.u]=by[x.u]||{bonus:0,penalty:0,ded:0,c:0};o[x.t]=(o[x.t]||0)+x.a;o.c++});
+ var hE=['الموظف','مكافآت','جزاءات','خصومات','الأثر الصافي','عدد البنود'],rE=Object.keys(by).map(function(u){var o=by[u];return[nm(u),f2(o.bonus),f2(o.penalty),f2(o.ded),f2(o.bonus-o.penalty-o.ded),o.c]});
+ var tB=sumBy(rows.filter(function(x){return x.t=='bonus'}),function(x){return x.a}),tP=sumBy(rows.filter(function(x){return x.t=='penalty'}),function(x){return x.a}),tD=sumBy(rows.filter(function(x){return x.t=='ded'}),function(x){return x.a});
+ var hD=['الشهر','الموظف','النوع','المبلغ','السبب'],rD=rows.map(function(x){return[x.m,nm(x.u),ADT[x.t]||x.t,f2(x.a),x.n]});
+ window.__rpx=function(){xl('تقرير-الجزاءات-والمكافآت',[['ملخص الموظفين',[hE].concat(rE)],['التفاصيل',[hD].concat(rD)]])};
+ return'<div class="card"><h3>تقرير المكافآت والجزاءات والخصومات</h3>'+rpFilters({u:1,r:1})+'<div class="row"><span class="tag t-ok">مكافآت: <b>'+f2(tB)+'</b></span><span class="tag t-bad">جزاءات: <b>'+f2(tP)+'</b></span><span class="tag t-warn">خصومات: <b>'+f2(tD)+'</b></span></div><div class="row"><button onclick="__rpx()">تصدير Excel</button><button onclick="stale(\'adjall\');refresh()">تحديث</button></div></div><div class="card"><h3>ملخص لكل موظف</h3>'+tbl(hE,rE,['الإجمالي',f2(tB),f2(tP),f2(tD),f2(tB-tP-tD),rows.length])+'</div><div class="card"><h3>التفاصيل</h3>'+tbl(hD,rD)+'</div>'}
+function rpEv(){var m=dv('rf_e',today.slice(0,7)),rows=[];
+ payUsers().forEach(function(u){var e=S.evals[u.id+'_'+m];if(!e)return;var h=[];for(var i=0;i<6;i++){var x=S.evals[u.id+'_'+addM(m,-i)];if(x&&x.avg!=null)h.push(+x.avg)}
+  rows.push({u:u,e:e,avg:+e.avg,h:h.length?r2(h.reduce(function(a,b){return a+b},0)/h.length):null})});
+ rows.sort(function(a,b){return b.avg-a.avg});
+ var hd=['الترتيب','الموظف'].concat(EVC.map(function(c){return c[1]}),['المتوسط','التقدير','متوسط آخر 6 شهور','ملاحظة']);
+ var rs=rows.map(function(x,i){return[i+1,x.u.name].concat(EVC.map(function(c){return x.e.s&&x.e.s[c[0]]!=null?x.e.s[c[0]]:'—'}),[x.avg,evLabel(x.avg),x.h==null?'—':x.h,x.e.note||''])});
+ var miss=payUsers().filter(function(u){return!S.evals[u.id+'_'+m]}).map(function(u){return u.name});
+ window.__rpx=function(){xl('تقرير-التقييمات-'+m,[['التقييمات',[hd].concat(rs)]])};
+ return'<div class="card"><h3>تقرير تقييم الموظفين</h3><div class="row"><label class="mut">الشهر '+sel('rf_e',mopts(),today.slice(0,7),'',1)+'</label><button onclick="__rpx()">تصدير Excel</button></div>'+tbl(hd,rs)+(miss.length?'<div class="mut">لم يتم تقييم: '+miss.map(esc).join('، ')+'</div>':'')+'</div>'}
+function rpDc(){var req=reqDocs(),us=payUsers();
+ var rows=us.map(function(u){var L=S.docs.filter(function(d){return d.uid==u.id}),k=L.map(function(d){return d.kind});var m=req.filter(function(r){return k.indexOf(r)<0});return[u.name].concat(req.map(function(r){return k.indexOf(r)>-1?'✔':'✖'}),[m.length?m.length+' ناقص':'مكتمل'])});
+ var ex=S.docs.filter(function(d){return d.exp&&U(d.uid)&&daysTo(d.exp)<=30}).sort(function(a,b){return daysTo(a.exp)-daysTo(b.exp)});
+ var hd=['الموظف'].concat(req,['الحالة']),hx=['الموظف','المستند','تاريخ الانتهاء','المتبقي'],rx=ex.map(function(d){var t=daysTo(d.exp);return[nm(d.uid),d.kind,d.exp,t<0?'منتهي من '+(-t)+' يوم':t+' يوم']});
+ window.__rpx=function(){xl('تقرير-المستندات',[['نواقص المستندات',[hd].concat(rows)],['مستندات تنتهي قريباً',[hx].concat(rx)]])};
+ return'<div class="card"><h3>نواقص مستندات الموظفين</h3>'+tbl(hd,rows)+'<div class="row"><button onclick="__rpx()">تصدير Excel</button></div><div class="mut">المستندات المطلوبة بتتحدد من «الإعدادات».</div></div><div class="card"><h3>مستندات منتهية أو تنتهي خلال 30 يوم</h3>'+tbl(hx,rx)+'</div>'}
+
+/* ---------- لوحات ---------- */
+V.ln=function(){return(adm&&me==real)?lnMgr():lnEmp()};
+var _td=V.today;V.today=function(){var b='';
+ if(adm&&me==real){var pl=S.loans.filter(function(l){return l.status=='pending'}).length;if(pl)b+='<div class="card warnc">'+pl+' طلب سلفة بانتظار قرارك. <button class="sm" onclick="tab=\'ln\';render()">فتح</button></div>';
+  var ex=S.docs.filter(function(d){return d.exp&&U(d.uid)&&U(d.uid).ok&&daysTo(d.exp)<=30}).length;if(ex)b+='<div class="card warnc">'+ex+' مستند منتهي أو قريب الانتهاء. <button class="sm" onclick="tab=\'rp\';RPV=\'dc\';render()">عرض</button></div>'}
+ return b+_td()};
+function coCard(){var r=S.rules||{},t=function(k,l,ph){return'<div class="row"><label style="min-width:210px">'+l+'</label><input style="min-width:240px" value="'+esc(r[k]==null?(ph||''):r[k])+'" onchange="setRule(\''+k+'\',this.value)"></div>'};
+ return'<div class="card"><h3>بيانات الشركة والمستندات</h3>'+t('coAddr','عنوان الشركة (للعقد)')+t('coRep','الممثل القانوني (للعقد)')+t('coReg','السجل التجاري / الرقم الضريبي')+t('reqDocs','المستندات المطلوبة من كل موظف (مفصولة بفاصلة)','بطاقة الرقم القومي,صورة شخصية,المؤهل الدراسي,شهادة الميلاد,فيش وتشبيه')+'<div class="mut">أسماء المستندات لازم تطابق أنواع المستندات: '+DTYPES.map(esc).join('، ')+'</div></div>'}
+
+/* ================= v4: مهام + وردية إضافية + استيراد بصمة + كلمة سر + مساعد ================= */
+var TKS={d:today},IM={rows:null,name:'',map:{},mode:'punch',prev:null},AS={msgs:[],busy:false};
+function isStaffU(){var u=U(real);return u&&u.role!='emp'}
+function stars(n,fn){var h='';for(var i=1;i<=5;i++)h+='<button class="star'+(n>=i?' on':'')+'"'+(fn?' onclick="'+fn+'('+i+')"':' disabled')+'>★</button>';return h}
+function tkAvg(L){var r=L.filter(function(t){return t.rate});return r.length?Math.round(r.reduce(function(s,t){return s+t.rate},0)/r.length*10)/10:null}
+/* ---------- اليوم ---------- */
+V.today=function(){var u=U(me),sh=shiftOf(me,today),a=A(me,today),al=alertsFor(me).map(function(x){return'<div class="card warnc">'+esc(x)+'</div>'}).join(''),b='';
+ if(adm&&me==real){if(pend())b+='<div class="card warnc">'+pend()+' حساب جديد بانتظار موافقتك. <button class="sm" onclick="tab=\'ad\';render()">افتح الإعدادات</button></div>';
+  var pl=S.loans.filter(function(l){return l.status=='pending'}).length;if(pl)b+='<div class="card warnc">'+pl+' طلب سلفة بانتظار قرارك. <button class="sm" onclick="tab=\'ln\';render()">فتح</button></div>';
+  var ex=S.docs.filter(function(d){return d.exp&&U(d.uid)&&U(d.uid).ok&&daysTo(d.exp)<=30}).length;if(ex)b+='<div class="card warnc">'+ex+' مستند منتهي أو قريب الانتهاء. <button class="sm" onclick="tab=\'rp\';RPV=\'dc\';render()">عرض</button></div>'}
+ var n=new Date(),mt=S.tasks.filter(function(t){return t.uid==me&&t.date==today}),dn=mt.filter(function(t){return t.status=='done'}).length;
+ var xs=(S.extra[me]||{})[today],xa=(S.xatt[me]||{})[today]||{},xh='';
+ if(xs)xh='<div class="card"><h3>وردية عمل إضافي اليوم</h3><div>من <b>'+esc(xs.s)+'</b> إلى <b>'+esc(xs.e)+'</b>'+(xs.note?' — '+esc(xs.note):'')+'</div><div class="mut">الحضور: '+(xa.in||'—')+' | الانصراف: '+(xa.out||'—')+'</div><div class="pbtns"><button class="in" onclick="punchX(\'in\')">حضور الإضافي</button><button class="out" onclick="punchX(\'out\')">انصراف الإضافي</button></div></div>';
+ return b+al+'<div class="card hero"><div class="mut">'+DN[dow(today)]+' '+today+'</div><div class="clk" id="clk">'+pad(n.getHours())+':'+pad(n.getMinutes())+'</div>'+
+ '<div>شيفت اليوم: <b>'+(onLeave(me,today)?'إجازة':shl(sh))+'</b> '+tg(status(me,today))+'</div>'+
+ '<div class="stat" style="margin:12px 0 0"><div>حضور<b>'+(a.in||'—')+'</b></div><div>انصراف<b>'+(a.out||'—')+'</b></div><div>ساعات<b>'+(wmin(a)?fmtH(wmin(a)):'—')+'</b></div></div>'+
+ (a.sid&&S.sites.length>1?'<div class="mut">الفرع: '+esc(brN(a.sid))+(a.sido&&a.sido!=a.sid?' ← '+esc(brN(a.sido)):'')+'</div>':'')+(a.lock?'<div class="mut">🔒 اليوم ده مستورد من جهاز البصمة</div>':'')+
+ '<div class="pbtns"><button class="in" onclick="punch(\'in\')">بصمة حضور</button><button class="out" onclick="punch(\'out\')">بصمة انصراف</button></div>'+
+ '<div class="mut" style="margin-top:8px">تقدر تبصم من أي فرع: '+S.sites.map(function(s){return esc(s.name)}).join('، ')+'</div>'+
+ ((adm&&me==real)?'<label class="row mut"><input type="checkbox" '+(sim?'checked':'')+' onchange="sim=this.checked"> وضع التجربة (للمدير فقط): افترض أنني داخل موقع العمل</label>':'')+'</div>'+xh+
+ '<div class="card" onclick="tab=\'tk\';render()"><h3>مهام اليوم</h3><div>'+(mt.length?dn+' من '+mt.length+' تمت':'لا توجد مهام مسجلة اليوم')+' <button class="sm pri">فتح المهام</button></div></div>'};
+setInterval(function(){var e=document.getElementById('clk');if(e){var n=new Date();e.textContent=pad(n.getHours())+':'+pad(n.getMinutes())}},15000);
+/* ---------- المزيد وحسابي ---------- */
+V.more=function(){var t=tabs().filter(function(x){return mainNav().indexOf(x[0])<0}),r=U(real).role;
+ var bd=function(id){var n=0;if(id=='ad')n=pend();if(id=='ln'&&adm)n=S.loans.filter(function(l){return l.status=='pending'}).length;return n?'<i class="bdg">'+n+'</i>':''};
+ var pv=(adm?'<div class="card"><h3>معاينة كموظف</h3><select onchange="me=this.value;tab=\'today\';SLV=null;render()" style="width:100%">'+S.users.filter(function(x){return x.ok}).map(function(x){return'<option value="'+x.id+'"'+(x.id==me?' selected':'')+'>'+(x.id==real?'أنا — ':'معاينة: ')+esc(x.name)+'</option>'}).join('')+'</select></div>':'');
+ return'<div class="grid">'+t.map(function(x){return'<button class="tile" onclick="tab=\''+x[0]+'\';render()"><b>'+x[2]+'</b>'+esc(x[1].replace(/ \(\d+\)/,''))+bd(x[0])+'</button>'}).join('')+'<button class="tile" onclick="tab=\'acct\';render()"><b>👤</b>حسابي</button><button class="tile" onclick="asOpen()"><b>💬</b>المساعد</button><button class="tile" onclick="logout()"><b>🚪</b>خروج</button></div>'+pv};
+V.au=function(){var L=AUD.slice(0,300);
+ var h=L.map(function(x){return'<div class="card" style="margin-bottom:8px;padding:12px"><div class="row" style="margin:0;justify-content:space-between;gap:8px"><b>'+esc(x.act||'')+'</b><span class="mut" style="direction:ltr">'+esc(dtTxt(x.at))+'</span></div><div class="mut">'+esc(x.byName||x.by||'')+(x.targetName?' · '+esc(x.targetName):'')+'</div>'+(x.det?'<div style="margin-top:6px;font-size:14px;line-height:1.7">'+esc(x.det)+'</div>':'')+'</div>'}).join('');
+ return'<div class="card"><h3>سجل التدقيق</h3><div class="mut">كل تعديل يدوي على البصمة أو المرتب أو قرار إجازة بيتسجل هنا بوقت السيرفر واسم اللي عمله. السجل للقراءة بس: مفيش تعديل ولا حذف من التطبيق.</div></div>'+
+ (h||'<div class="card mut">لا توجد عمليات مسجّلة بعد.</div>')+(AUD.length>300?'<div class="mut">بيظهر آخر 300 عملية من '+AUD.length+'.</div>':'')};
+V.acct=function(){var u=U(real)||{};
+ return'<div class="card"><h3>بياناتي</h3><div class="row"><label style="min-width:70px">الاسم</label><input id="ac_n" value="'+esc(u.name)+'" style="flex:1"><button class="sm pri" onclick="nameSave()">حفظ</button></div><div class="mut" dir="ltr" style="text-align:right">'+esc((authUser&&authUser.email)||u.email||'')+'</div></div>'+
+ '<div class="card"><h3>تغيير كلمة السر</h3><input id="pw0" type="password" dir="ltr" placeholder="كلمة السر الحالية" style="width:100%;margin:4px 0"><input id="pw1" type="password" dir="ltr" placeholder="كلمة السر الجديدة (6 أحرف على الأقل)" style="width:100%;margin:4px 0"><button class="pri" onclick="pwChange()">تغيير كلمة السر</button>'+
+ '<div class="mut" style="margin-top:8px">نسيت كلمة السر الحالية؟ <button class="lnk" onclick="pwMail()">ابعتلي رابط استرداد على بريدي</button></div></div>'+
+ '<div class="card"><button class="no" onclick="logout()">تسجيل الخروج</button></div>'};
+async function nameSave(){var n=document.getElementById('ac_n').value.trim();if(!n){toast('اكتب الاسم');return}try{await W('users/'+real,{name:n,email:((authUser&&authUser.email)||'').toLowerCase()},true);toast('تم الحفظ')}catch(e){toast('تعذّر الحفظ')}}
+async function pwChange(){var c=document.getElementById('pw0').value,n=document.getElementById('pw1').value;if(!c||!n){toast('اكتب كلمة السر الحالية والجديدة');return}if(n.length<6){toast('كلمة السر الجديدة قصيرة (6 أحرف على الأقل)');return}
+ try{var cr=fb.A.EmailAuthProvider.credential(authUser.email,c);await fb.A.reauthenticateWithCredential(authUser,cr);await fb.A.updatePassword(authUser,n);toast('تم تغيير كلمة السر');W('users/'+real,{pwv:1},true).catch(function(){});document.getElementById('pw0').value='';document.getElementById('pw1').value=''}catch(e){toast(aerr(e))}}
+async function pwMail(){try{await fb.A.sendPasswordResetEmail(fb.auth,authUser.email);toast('تم إرسال رابط الاسترداد على '+authUser.email)}catch(e){toast(aerr(e))}}
+async function pwSend(uid){var u=U(uid);if(!u||!u.email){toast('مفيش بريد محفوظ للموظف ده. لازم يدخل التطبيق مرة بنسخة v4 أو يستخدم «نسيت كلمة السر» من شاشة الدخول');return}
+ if(!confirm('نبعت رابط تغيير كلمة السر على '+u.email+' ؟'))return;try{await fb.A.sendPasswordResetEmail(fb.auth,u.email);toast('تم إرسال الرابط للموظف')}catch(e){toast(aerr(e))}}
+/* ---------- وردية إضافية (للمشرف/المدير) ---------- */
+var _sc=V.sc;V.sc=function(){return _sc()+xCard()};
+function xCard(){var us=team().filter(function(x){return x.id!=real||true}),L=[];
+ Object.keys(S.extra).forEach(function(u){Object.keys(S.extra[u]).forEach(function(d){if(d>=addD(today,-3))L.push({u:u,d:d,x:S.extra[u][d]})})});L.sort(function(a,b){return a.d<b.d?-1:1});
+ var rows=L.map(function(o){var a=((S.xatt[o.u]||{})[o.d])||{};return'<tr><td>'+esc(nm(o.u))+'</td><td>'+o.d+'</td><td>'+esc(o.x.s)+' – '+esc(o.x.e)+'</td><td>'+(a.in||'—')+' / '+(a.out||'—')+'</td><td>'+esc(o.x.note||'')+'</td><td><button class="sm no" onclick="xDel(\''+o.u+'\',\''+o.d+'\')">حذف</button></td></tr>'}).join('');
+ return'<div class="card"><h3>وردية عمل إضافي</h3><div class="row">'+sel('xs_u',us.map(function(u){return[u.id,u.name]}),us[0]&&us[0].id)+'<input type="date" value="'+dv('xs_d',today)+'" oninput="DR.xs_d=this.value"></div><div class="row"><label class="mut">من</label><input type="time" value="'+dv('xs_s','17:00')+'" oninput="DR.xs_s=this.value"><label class="mut">إلى</label><input type="time" value="'+dv('xs_e','21:00')+'" oninput="DR.xs_e=this.value"></div><div class="row">'+ti('xs_n','','placeholder="ملاحظة (اختياري)" style="flex:1"')+'<button class="pri" onclick="xAdd()">إضافة الوردية</button></div>'+
+ '<div class="mut">الموظف يبصم عليها من شاشة «اليوم» بزر منفصل، وبتتحسب بسعر الإضافي (معامل الإضافي من الإعدادات) وتظهر في كشف المرتب.</div>'+(rows?'<div class="sc"><table><tr><th>الموظف</th><th>التاريخ</th><th>الوردية</th><th>حضور / انصراف</th><th>ملاحظة</th><th></th></tr>'+rows+'</table></div>':'')+'</div>'}
+function xAdd(){var u=dv('xs_u',''),d=dv('xs_d',today),s=dv('xs_s','17:00'),e=dv('xs_e','21:00');if(!u){var us=team();u=us[0]&&us[0].id}if(!u||!d||!s||!e){toast('اكمل البيانات');return}if(S.closed[d.slice(0,7)]){toast('هذا الشهر مقفل');return}
+ W('extra/'+u+'_'+d,{uid:u,date:d,mon:d.slice(0,7),s:s,e:e,note:dv('xs_n',''),by:real}).then(function(){aud('وردية إضافية',u,nm(u),d+' '+s+'–'+e+' (إضافة)');toast('تمت إضافة الوردية')}).catch(function(){toast('تعذّر الحفظ')})}
+function xDel(u,d){if(!confirm('حذف الوردية؟'))return;if(S.closed[d.slice(0,7)]){toast('هذا الشهر مقفل');return}fb.F.deleteDoc(D_('extra/'+u+'_'+d)).then(function(){aud('وردية إضافية',u,nm(u),d+' (حذف)');toast('تم الحذف')}).catch(function(){toast('تعذّر الحذف')})}
+/* ---------- المهام ---------- */
+function tkRow(t,canDone,canDel){var by=t.kind=='assigned'?'<span class="tag t-warn">مكلّف من '+esc(nm(t.by))+'</span>':'<span class="tag">مهمتي</span>';
+ return'<div class="card" style="margin-bottom:8px"><div class="row" style="margin:0;justify-content:space-between"><b>'+esc(t.title)+'</b>'+(t.status=='done'?'<span class="tag t-ok">تمت</span>':'<span class="tag t-warn">مفتوحة</span>')+'</div>'+
+ (t.desc?'<div class="mut">'+esc(t.desc)+'</div>':'')+'<div class="row" style="margin:6px 0 0">'+by+'<span class="mut">'+esc(t.date)+'</span></div>'+
+ (t.note?'<div class="mut">ملاحظة الموظف: '+esc(t.note)+'</div>':'')+
+ (t.rate?'<div>'+stars(t.rate)+(t.rnote?' <span class="mut">'+esc(t.rnote)+'</span>':'')+'</div>':'')+
+ (canDone&&t.status!='done'?'<div class="row"><input id="tn_'+t.id+'" placeholder="ملاحظة عند الإنهاء (اختياري)" style="flex:1"><button class="sm pri" onclick="tkDone(\''+t.id+'\')">تمت</button></div>':'')+
+ (canDel?'<button class="sm no" onclick="tkDel(\''+t.id+'\')">حذف</button>':'')+'</div>'}
+function tkEmp(uid){var all=S.tasks.filter(function(t){return t.uid==uid}),td=all.filter(function(t){return t.date==today}),late=all.filter(function(t){return t.date<today&&t.status!='done'}),rec=all.filter(function(t){return t.date<today&&t.status=='done'&&t.date>=addD(today,-7)});
+ var mine=uid==real;
+ return(mine?'<div class="card"><h3>سجّل مهمة اشتغلت عليها</h3><input id="tk_t" placeholder="عنوان المهمة" style="width:100%;margin:4px 0" value="'+esc(dv('tk_t',''))+'" oninput="DR.tk_t=this.value"><textarea id="tk_d" rows="2" placeholder="تفاصيل (اختياري)" oninput="DR.tk_d=this.value">'+esc(dv('tk_d',''))+'</textarea><div class="row"><button class="pri" onclick="tkAdd()">إضافة للمهام</button></div></div>':'')+
+ '<div class="card"><h3>مهام اليوم</h3>'+(td.length?td.map(function(t){return tkRow(t,mine,mine&&t.kind=='self'&&!t.rate&&t.status!='done')}).join(''):'<div class="mut">لا توجد مهام لليوم</div>')+'</div>'+
+ (late.length?'<div class="card warnc"><h3>مهام متأخرة لسه مفتوحة</h3>'+late.map(function(t){return tkRow(t,mine,false)}).join('')+'</div>':'')+
+ (rec.length?'<div class="card"><h3>آخر 7 أيام (المنجزة)</h3>'+rec.map(function(t){return tkRow(t,false,false)}).join('')+'</div>':'')}
+function tkAdd(){var t=dv('tk_t','').trim();if(!t){toast('اكتب عنوان المهمة');return}var id=newId('t');
+ W('tasks/'+id,{id:id,uid:real,date:today,mon:today.slice(0,7),title:t.slice(0,120),desc:dv('tk_d','').slice(0,500),kind:'self',by:real,status:'open',created:Date.now()}).then(function(){DR.tk_t='';DR.tk_d='';toast('تمت الإضافة');render()}).catch(function(){toast('تعذّر الحفظ')})}
+function tkDone(id){var e=document.getElementById('tn_'+id);W('tasks/'+id,{status:'done',note:e?e.value.trim().slice(0,300):'',doneAt:Date.now()},true).then(function(){toast('تم تسجيل إنجاز المهمة')}).catch(function(){toast('تعذّر الحفظ')})}
+function tkDel(id){if(!confirm('حذف المهمة؟'))return;fb.F.deleteDoc(D_('tasks/'+id)).then(function(){toast('تم الحذف')}).catch(function(){toast('لا تملك صلاحية الحذف')})}
+function tkAssign(){var us=dv('ta_u','all'),t=dv('ta_t','').trim(),d=dv('ta_d',today);if(!t){toast('اكتب عنوان المهمة');return}
+ var ids=us=='all'?team().filter(function(x){return x.id!=real}).map(function(x){return x.id}):[us];if(!ids.length){toast('اختر الموظف');return}
+ Promise.all(ids.map(function(u){var id=newId('t');return W('tasks/'+id,{id:id,uid:u,date:d,mon:d.slice(0,7),title:t.slice(0,120),desc:dv('ta_x','').slice(0,500),kind:'assigned',by:real,status:'open',created:Date.now()})})).then(function(){DR.ta_t='';DR.ta_x='';toast('تم تكليف '+ids.length+' موظف');render()}).catch(function(){toast('تعذّر الحفظ')})}
+function tkRate(id,n){var rn=document.getElementById('tr_'+id);W('tasks/'+id,{rate:n,rnote:rn?rn.value.trim().slice(0,200):'',rby:real},true).then(function(){toast('تم التقييم')}).catch(function(){toast('تعذّر الحفظ')})}
+function tkStaff(){var d=TKS.d,L=S.tasks.filter(function(t){return t.date==d&&t.uid!=real}),us=team().filter(function(x){return x.id!=real});
+ var opts=[['all','كل الفريق']].concat(us.map(function(u){return[u.id,u.name]}));
+ var asg='<div class="card"><h3>تكليف بمهمة إضافية</h3><div class="row">'+sel('ta_u',opts,'all')+'<input type="date" value="'+dv('ta_d',today)+'" oninput="DR.ta_d=this.value"></div><input placeholder="عنوان المهمة" style="width:100%;margin:4px 0" value="'+esc(dv('ta_t',''))+'" oninput="DR.ta_t=this.value"><textarea rows="2" placeholder="تفاصيل (اختياري)" oninput="DR.ta_x=this.value">'+esc(dv('ta_x',''))+'</textarea><div class="row"><button class="pri" onclick="tkAssign()">تكليف</button></div></div>';
+ var byU={};L.forEach(function(t){(byU[t.uid]=byU[t.uid]||[]).push(t)});
+ var tm='<div class="card"><h3>مهام الفريق</h3><div class="row"><input type="date" value="'+d+'" onchange="TKS.d=this.value||today;render()"><span class="mut">آخر 7 أيام فقط هنا، والأقدم من «التقارير ← المهام اليومية»</span></div>'+
+  (Object.keys(byU).length?Object.keys(byU).map(function(u){var l=byU[u];return'<div class="card" style="background:var(--bg)"><div class="row" style="justify-content:space-between;margin:0"><b>'+esc(nm(u))+'</b><span class="mut">'+l.filter(function(t){return t.status=='done'}).length+'/'+l.length+' تمت'+(tkAvg(l)?' · تقييم '+tkAvg(l)+'/5':'')+'</span></div>'+l.map(function(t){return'<div style="border-top:1px solid var(--bd);padding:8px 0"><div class="row" style="margin:0;justify-content:space-between"><b>'+esc(t.title)+'</b>'+(t.status=='done'?'<span class="tag t-ok">تمت</span>':'<span class="tag t-warn">مفتوحة</span>')+'</div>'+(t.desc?'<div class="mut">'+esc(t.desc)+'</div>':'')+(t.note?'<div class="mut">ملاحظة الموظف: '+esc(t.note)+'</div>':'')+'<div class="mut">'+(t.kind=='assigned'?'مكلّف من '+esc(nm(t.by)):'سجّلها الموظف')+'</div><div>'+stars(t.rate||0,'tkRate(\''+t.id+'\',')+'</div><div class="row" style="margin:0"><input id="tr_'+t.id+'" placeholder="تعليق على التقييم" value="'+esc(t.rnote||'')+'" style="flex:1"><button class="sm no" onclick="tkDel(\''+t.id+'\')">حذف</button></div></div>'}).join('')+'</div>'}).join(''):'<div class="mut">لا توجد مهام في اليوم ده</div>')+'</div>';
+ return asg+tm+'<div class="card"><h3>مهامي أنا</h3></div>'+tkEmp(real)}
+V.tk=function(){return(isStaffU()&&me==real)?tkStaff():tkEmp(me)};
+/* تقييم المهام: نجمة = دالة مستقلة لأن الزر يمرر الرقم */
+function dayTasks(d){if(d>=addD(today,-7))return S.tasks.filter(function(t){return t.date==d});
+ var v=lazy('tkd:'+d,async function(){var F=fb.F,s=await F.getDocs(F.query(F.collection(fb.db,'tasks'),F.where('date','==',d)));return s.docs.map(function(x){var o=x.data();o.id=x.id;return o})},60000,[]);return v}
+function rpTk(){var d=dv('rt_d',today),L=dayTasks(d);
+ var f='<div class="row"><label class="mut">اليوم</label><input type="date" value="'+d+'" onchange="DR.rt_d=this.value;render()"></div>';
+ if(L===undefined)return'<div class="card">'+f+'جاري التحميل…</div>';
+ var us=payUsers(),rows=us.map(function(u){var l=L.filter(function(t){return t.uid==u.id});return[u.name,l.length,l.filter(function(t){return t.status=='done'}).length,l.filter(function(t){return t.status!='done'}).length,l.filter(function(t){return t.kind=='assigned'}).length,tkAvg(l)==null?'—':tkAvg(l)]});
+ var det=L.slice().sort(function(a,b){return nm(a.uid)<nm(b.uid)?-1:1}).map(function(t){return[nm(t.uid),t.title,t.kind=='assigned'?'مكلّف من '+nm(t.by):'ذاتية',t.status=='done'?'تمت':'مفتوحة',t.note||'',t.rate||'—',t.rnote||'']});
+ var hd=['الموظف','عدد المهام','تمت','مفتوحة','مكلّف بها','متوسط التقييم /5'],hx=['الموظف','المهمة','النوع','الحالة','ملاحظة الموظف','التقييم','تعليق المقيّم'];
+ window.__rpx=function(){xl('مهام-'+d,[['ملخص',[hd].concat(rows)],['تفاصيل',[hx].concat(det)]])};
+ return'<div class="card">'+f+'<h3>التقرير اليومي للمهام — '+d+'</h3>'+tbl(hd,rows)+'<div class="row"><button onclick="__rpx()">تصدير Excel</button></div></div><div class="card"><h3>تفاصيل</h3>'+tbl(hx,det)+'</div>'}
+V.rp=function(){var t=[['att','ملخص الحضور'],['tk','المهام اليومية'],['ln','السلف'],['ad','الجزاءات والمكافآت'],['ev','التقييمات'],['dc','المستندات']];
+ return'<div class="row">'+t.map(function(x){return'<button class="sm'+(x[0]==RPV?' on':'')+'" onclick="RPV=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join('')+'</div>'+({att:V.rpAtt,tk:rpTk,ln:rpLn,ad:rpAd,ev:rpEv,dc:rpDc})[RPV]()};
+/* ---------- استيراد البصمة ---------- */
+function nrm(s){return String(s==null?'':s).replace(/[\u064B-\u065F\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776}).replace(/\s+/g,' ').trim().toLowerCase()}
+function p2(n){return String(n).padStart(2,'0')}
+function pDT(v){ // -> {d,t} أو null
+ if(v==null||v==='')return null;
+ if(v instanceof Date&&!isNaN(v))return{d:v.getFullYear()+'-'+p2(v.getMonth()+1)+'-'+p2(v.getDate()),t:p2(v.getHours())+':'+p2(v.getMinutes())};
+ if(typeof v=='number'){if(v>=20000&&v<80000){var ms=Math.round((v-25569)*864e5),dt=new Date(ms),fr=v-Math.floor(v),mm=Math.round(fr*1440);var base=new Date(Math.floor(v-25569)*864e5);var d0=base.getUTCFullYear()+'-'+p2(base.getUTCMonth()+1)+'-'+p2(base.getUTCDate());return{d:d0,t:fr>0?p2(Math.floor(mm/60)%24)+':'+p2(mm%60):null}}
+  if(v>=0&&v<1){var m2=Math.round(v*1440);return{d:null,t:p2(Math.floor(m2/60)%24)+':'+p2(m2%60)}}return null}
+ var s=nrm(v).replace(/[.]/g,'/'),d=null,t=null,m;
+ if(m=s.match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/))d=m[1]+'-'+p2(m[2])+'-'+p2(m[3]);
+ else if(m=s.match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4}|\d{2})\b/)){var y=m[3].length==2?'20'+m[3]:m[3];d=y+'-'+p2(m[2])+'-'+p2(m[1])}
+ var tm=s.replace(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/,' ').replace(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4}|\d{2})/,' ');
+ if(m=tm.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm|ص|م)?/)){var h=+m[1];if(m[3]&&/pm|م/.test(m[3])&&h<12)h+=12;if(m[3]&&/am|ص/.test(m[3])&&h==12)h=0;if(h<24&&+m[2]<60)t=p2(h)+':'+m[2]}
+ return(d||t)?{d:d,t:t}:null}
+function parseCSV(txt){var dl=[',',';','\t','|'].map(function(c){return[c,(txt.split('\n')[0]||'').split(c).length]}).sort(function(a,b){return b[1]-a[1]})[0][0],rows=[],row=[],f='',q=false;
+ for(var i=0;i<txt.length;i++){var c=txt[i];if(q){if(c=='"'){if(txt[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==dl){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&txt[i+1]=='\n')i++;row.push(f);f='';if(row.some(function(x){return x!==''}))rows.push(row);row=[]}else f+=c}
+ row.push(f);if(row.some(function(x){return x!==''}))rows.push(row);return rows}
+async function imPick(inp){var f=inp.files&&inp.files[0];if(!f)return;
+ try{var rows;if(/\.(xlsx|xls)$/i.test(f.name)){var X=await loadX(),wb=X.read(await f.arrayBuffer(),{type:'array',cellDates:false}),ws=wb.Sheets[wb.SheetNames[0]];rows=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:''})}
+  else{var buf=await f.arrayBuffer(),txt=new TextDecoder('utf-8').decode(buf);if(txt.indexOf('\ufffd')>-1)try{txt=new TextDecoder('windows-1256').decode(buf)}catch(e){}rows=parseCSV(txt.replace(/^\ufeff/,''))}
+  rows=rows.filter(function(r){return r.some(function(x){return x!==''&&x!=null})});if(rows.length<2){toast('الملف فاضي أو غير مفهوم');return}
+  IM.rows=rows;IM.name=f.name;IM.prev=null;imGuess();render()}catch(e){toast('تعذّر قراءة الملف: '+(e.message||''))}}
+function imGuess(){var h=IM.rows[0].map(nrm),find=function(re){for(var i=0;i<h.length;i++)if(re.test(h[i]))return i;return-1};
+ IM.hdr=h.some(function(x){return x&&isNaN(+x)});
+ var hh=IM.hdr?h:[];var fo=function(re){var i=hh.map(function(x){return re.test(x)}).indexOf(true);return i};
+ IM.map={emp:Math.max(0,fo(/كود|رقم|id|code|no\b|اسم|name|employee|موظف/)),dt:Math.max(0,fo(/تاريخ|date|وقت|time/)),tm:fo(/^(الوقت|time)$/),out:fo(/انصراف|خروج|out|checkout/)};
+ var inn=fo(/حضور|دخول|in\b|checkin/);if(inn>-1&&IM.map.out>-1){IM.mode='day';IM.map.tm=inn}else IM.mode='punch'}
+function imUsers(){var byFp={},byNm={};payUsers().forEach(function(u){var f=((S.hr[u.id]||{}).fp||'').toString().trim();if(f)byFp[f.replace(/^0+/,'')||'0']=u.id;byNm[nrm(u.name)]=u.id;var fn=nrm((S.hr[u.id]||{}).fn||'');if(fn)byNm[fn]=u.id});return{fp:byFp,nm:byNm}}
+function imBuild(){var rows=IM.rows.slice(IM.hdr?1:0),M=IM.map,mp=imUsers(),g={},un={},bad=0,closed=0;
+ rows.forEach(function(r){var raw=r[M.emp],key=String(raw==null?'':raw).trim();if(!key){return}var uid=mp.fp[key.replace(/^0+/,'')||'0']||mp.nm[nrm(key)];
+  var a=pDT(r[M.dt]),b=M.tm>-1&&M.tm!=M.dt?pDT(r[M.tm]):null,d=(a&&a.d)||(b&&b.d),t1=(b&&b.t)||(a&&a.t),t2=null;
+  if(IM.mode=='day'&&M.out>-1){var c=pDT(r[M.out]);t2=c&&c.t}
+  if(!d||(!t1&&!t2)){bad++;return}
+  if(!uid){un[key]=(un[key]||0)+1;return}
+  var k=uid+'_'+d,o=g[k]=g[k]||{uid:uid,date:d,ts:[]};if(t1)o.ts.push(t1);if(t2)o.ts.push(t2)});
+ var out=[];Object.keys(g).forEach(function(k){var o=g[k];o.ts.sort();var tin=o.ts[0],tout=o.ts.length>1&&o.ts[o.ts.length-1]!=tin&&tmin(o.ts[o.ts.length-1])-tmin(tin)>=1?o.ts[o.ts.length-1]:null;
+  var ex=A(o.uid,o.date),st=S.closed[o.date.slice(0,7)]?'closed':(ex.in||ex.out?'over':'new');if(st=='closed')closed++;out.push({k:k,uid:o.uid,date:o.date,tin:tin,tout:tout,st:st})});
+ out.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(nm(a.uid)<nm(b.uid)?-1:1)});IM.prev={list:out,un:un,bad:bad,closed:closed}}
+async function imGo(){var L=IM.prev.list.filter(function(x){return x.st!='closed'});if(!L.length){toast('مفيش سجلات للاستيراد');return}
+ if(!confirm('هنستورد '+L.length+' يوم حضور وتقفّلهم. السجلات الموجودة لنفس اليوم هتتبدّل. متأكد؟'))return;
+ var id=newId('i');IM.busy=1;render();var done=0;
+ try{for(var i=0;i<L.length;i+=15){await Promise.all(L.slice(i,i+15).map(function(x){return W('att/'+x.k,{uid:x.uid,date:x.date,mon:x.date.slice(0,7),tin:x.tin||null,tout:x.tout||null,imp:true,lock:true,impId:id},true)}));done=Math.min(L.length,i+15)}
+  await W('imps/'+id,{id:id,at:Date.now(),by:real,file:IM.name,count:L.length,from:L[0].date,to:L[L.length-1].date,keys:L.map(function(x){return x.k})});
+  toast('تم استيراد '+L.length+' يوم وتقفيلهم');IM.rows=null;IM.prev=null}catch(e){toast('توقف الاستيراد بعد '+done+' سجل: '+(e.code||'')+' — راجع «الاستيرادات السابقة»')}
+ IM.busy=0;render()}
+async function imUndo(id){var o=S.imps.find(function(x){return x.id==id});if(!o||!confirm('حذف '+o.count+' سجل حضور تم استيرادهم من «'+o.file+'»؟ (الأيام في الأشهر المقفولة لن تُحذف)'))return;
+ var n=0;try{for(var i=0;i<o.keys.length;i++){var k=o.keys[i],d=k.split('_').pop();if(S.closed[d.slice(0,7)])continue;await fb.F.deleteDoc(D_('att/'+k));n++}await fb.F.deleteDoc(D_('imps/'+id));toast('تم حذف '+n+' سجل')}catch(e){toast('تعذّر الحذف: '+(e.code||''))}}
+V.im=function(){var h='<div class="card"><h3>استيراد بصمة من جهاز البصمة</h3><div class="mut">ارفع ملف Excel أو CSV مُصدَّر من جهاز البصمة. كل يوم بيتستورد بيتقفّل: الموظف ما يقدرش يبصم عليه من التطبيق، وتقدر تعدّله من «تعديل بصمة».<br>ربط الموظفين بيتم بـ«كود الموظف في جهاز البصمة» (من «ملفات الموظفين») أو بالاسم.</div><input type="file" accept=".csv,.txt,.xlsx,.xls" onchange="imPick(this)" style="margin-top:8px;width:100%"></div>';
+ if(IM.busy)return h+'<div class="card">جاري الاستيراد… لا تغلق الصفحة</div>';
+ if(IM.rows){var hd=IM.rows[0],co=function(k,lab,none){return'<div class="row"><label style="min-width:130px">'+lab+'</label><select onchange="IM.map.'+k+'=+this.value;IM.prev=null;render()">'+(none?'<option value="-1"'+(IM.map[k]<0?' selected':'')+'>— غير موجود —</option>':'')+hd.map(function(x,i){return'<option value="'+i+'"'+(IM.map[k]==i?' selected':'')+'>'+(i+1)+'. '+esc(IM.hdr?x:'عمود '+(i+1))+'</option>'}).join('')+'</select></div>'};
+  h+='<div class="card"><h3>ربط الأعمدة — '+esc(IM.name)+'</h3><div class="mut">'+(IM.rows.length-(IM.hdr?1:0))+' صف. عيّنة: '+esc(IM.rows[IM.hdr?1:0].slice(0,5).join(' | '))+'</div>'+
+  '<div class="row"><label style="min-width:130px">شكل الملف</label><select onchange="IM.mode=this.value;IM.prev=null;render()"><option value="punch"'+(IM.mode=='punch'?' selected':'')+'>كل صف = بصمة واحدة (أول وآخر بصمة في اليوم)</option><option value="day"'+(IM.mode=='day'?' selected':'')+'>كل صف = يوم (عمود حضور وعمود انصراف)</option></select></div>'+
+  co('emp','كود/اسم الموظف')+co('dt','التاريخ (أو التاريخ والوقت)')+co('tm',IM.mode=='day'?'وقت الحضور':'عمود الوقت (لو منفصل)',1)+(IM.mode=='day'?co('out','وقت الانصراف',1):'')+
+  '<div class="row"><button class="pri" onclick="imBuild();render()">معاينة</button></div></div>'}
+ if(IM.prev){var P=IM.prev,nw=P.list.filter(function(x){return x.st=='new'}).length,ov=P.list.filter(function(x){return x.st=='over'}).length;
+  h+='<div class="card"><h3>المعاينة</h3><div class="stat"><div>جديد<b>'+nw+'</b></div><div>هيتبدّل<b>'+ov+'</b></div><div>شهر مقفل<b>'+P.closed+'</b></div></div>'+
+  (Object.keys(P.un).length?'<div class="card warnc">موظفين غير مطابقين (اضبط «كود جهاز البصمة» لهم): '+Object.keys(P.un).slice(0,15).map(function(k){return esc(k)+' ('+P.un[k]+')'}).join('، ')+'</div>':'')+(P.bad?'<div class="mut">'+P.bad+' صف تاريخه أو وقته غير مفهوم تم تجاهله.</div>':'')+
+  tbl(['الموظف','التاريخ','حضور','انصراف','الحالة'],P.list.slice(0,60).map(function(x){return[nm(x.uid),x.date,x.tin||'—',x.tout||'—',x.st=='new'?'جديد':x.st=='over'?'هيتبدّل':'شهر مقفل']}))+(P.list.length>60?'<div class="mut">… و'+(P.list.length-60)+' سجل آخرين</div>':'')+
+  '<div class="row"><button class="pri" onclick="imGo()"'+(P.list.length-P.closed?'':' disabled')+'>استيراد وتقفيل '+(P.list.length-P.closed)+' يوم</button></div></div>'}
+ if(S.imps.length)h+='<div class="card"><h3>الاستيرادات السابقة</h3>'+tbl(['الملف','الفترة','عدد الأيام','التاريخ',''],S.imps.slice().sort(function(a,b){return b.at-a.at}).map(function(o){return[o.file,o.from+' → '+o.to,o.count,new Date(o.at).toLocaleDateString('en-GB'),{h:'<button class="sm no" onclick="imUndo(\''+o.id+'\')">حذف الاستيراد</button>',t:''}]}))+'</div>';
+ return h};
+/* ---------- المساعد المحلي ---------- */
+function firstName(n){var p=String(n||'').replace(/\(.*?\)/g,'').trim().split(/\s+/).filter(function(x){return x&&x.replace(/[.·]/g,'').length>1});return p[0]||'بيك'}
+function asOpen(){vwShow('<div class="row" style="justify-content:space-between;margin:0 0 6px"><h3 style="margin:0">💬 المساعد</h3><button class="sm" onclick="vwHide()">إغلاق</button></div><div class="chat" id="chat"></div><div class="chips" id="chips"></div><div class="row" style="flex-wrap:nowrap"><input id="asq" placeholder="اسأل أي سؤال…" style="flex:1;min-width:0" onkeydown="if(event.key==\'Enter\')asSend()"><button class="pri" onclick="asSend()">إرسال</button></div>');
+ if(!AS.msgs.length)AS.msgs.push(['b','أهلاً '+esc(firstName((U(real)||{}).name))+'! أنا مساعد التطبيق، بجاوب من بياناتك: رصيد إجازاتك، مرتبك، سلفك، شيفتك، حضورك ومهامك. اختار سؤال أو اكتب سؤالك.']);asDraw()}
+function asDraw(){var c=document.getElementById('chat');if(!c)return;c.innerHTML=AS.msgs.map(function(m){return'<div class="bub '+m[0]+'">'+(m[0]=='u'?esc(m[1]):m[1])+'</div>'}).join('');c.scrollTop=c.scrollHeight;
+ var q=['رصيد إجازاتي','مرتبي','سلفي','شيفتي النهارده','حضوري وتأخيري','مهامي','إزاي أبصم','إزاي أطلب إجازة','مستنداتي الناقصة','فروع الشركة','نسيت كلمة السر'];if(adm&&me==real)q=['مين اتأخر النهارده','مين غايب النهارده','مين لسه ما بصمش','طلبات معلقة'].concat(q.slice(0,5));
+ document.getElementById('chips').innerHTML=q.map(function(x){return'<button onclick="asSend(\''+x+'\')">'+x+'</button>'}).join('')}
+async function asSend(q){var e=document.getElementById('asq');q=q||(e&&e.value.trim());if(!q)return;if(e)e.value='';AS.msgs.push(['u',q]);AS.msgs.push(['b','…']);asDraw();var a;try{a=await asAnswer(q)}catch(x){a='حصلت مشكلة وأنا بدور على الإجابة، جرّب تاني.'}AS.msgs[AS.msgs.length-1]=['b',a];asDraw()}
+function cntAtt(uid,n){var c={'حاضر':0,'متأخر':0,'غياب':0,'إجازة':0};for(var i=0;i<n;i++){var d=addD(today,-i);if(d<S.start)break;var s=status(uid,d)[0];if(c[s]!==undefined)c[s]++}return c}
+function has(q,a){return a.some(function(w){return q.indexOf(nrm(w))>-1})}
+async function asAnswer(raw){var q=nrm(raw),u=U(me)||{},mgr=adm&&me==real,esc_=esc;
+ if(mgr){var tm=team().filter(function(x){return x.id!=real});
+  if(has(q,['اتاخر','متاخر','تاخير'])&&has(q,['مين','مين اتاخر','النهارده','انهارده','اليوم'])){var l=tm.filter(function(x){return status(x.id,today)[0]=='متأخر'}).map(function(x){return x.name});return l.length?'المتأخرين النهارده: '+l.join('، '):'مفيش حد متأخر النهارده 👍'}
+  if(has(q,['غايب','غياب'])&&has(q,['مين','النهارده','انهارده','اليوم'])){var l2=tm.filter(function(x){return status(x.id,today)[0]=='غياب'}).map(function(x){return x.name});return l2.length?'الغايبين النهارده: '+l2.join('، '):'مفيش غياب مسجّل النهارده'}
+  if(has(q,['ما بصمش','لسه','مبصمش','ماحضرش'])){var l3=tm.filter(function(x){var s=status(x.id,today)[0];return s!='حاضر'&&s!='متأخر'&&s!='إجازة'&&shiftOf(x.id,today)!='off'}).map(function(x){return x.name});return l3.length?'لسه ما بصموش: '+l3.join('، '):'الكل بصم أو في إجازة/راحة'}
+  if(has(q,['طلبات','معلق','معلقه'])){var p=S.leaves.filter(function(l){return l.status=='pending'}).length,pl=S.loans.filter(function(l){return l.status=='pending'}).length;return'طلبات إجازات معلقة: '+p+'\nطلبات سلف معلقة: '+pl+'\nحسابات بانتظار الموافقة: '+pend()}}
+ if(has(q,['رصيد','اجازات','اجازه','اجازتي'])&&!has(q,['ازاي','اطلب','طلب'])){return'رصيد إجازاتك: '+f2(+u.lvbal||0)+' يوم (آخر رصيد مرحّل من التقفيل الشهري). الاستحقاق السنوي: '+(u.lvq==null?21:u.lvq)+' يوم.'}
+ if(has(q,['ازاي','كيف'])&&has(q,['اطلب اجازه','اجازه','اجازة'])||has(q,['طلب اجازه'])){return'من «إجازاتي» اختار النوع والتاريخ ثم «إرسال الطلب». المشرف أو المدير هيرد عليه، وتشوف حالته في نفس الشاشة.'}
+ if(has(q,['ازاي','كيف'])&&has(q,['ابصم','بصمه','اسجل حضور','حضور'])||has(q,['ابصم'])){return'من شاشة «اليوم» اضغط «بصمة حضور» وإنت جوه نطاق أي فرع من فروع الشركة، واسمح للتطبيق بالموقع. وفي آخر اليوم «بصمة انصراف». لو برا النطاق هتظهر لك المسافة لأقرب فرع.'}
+ if(has(q,['فرع','فروع','موقع','مكان'])){return'فروع الشركة: '+S.sites.map(function(s){return s.name+' (نطاق '+s.r+' م)'}).join('، ')+'. تقدر تبصم من أي فرع منهم.'}
+ if(has(q,['شيفت','دوام','ميعاد','مواعيد','وردي'])){var t=shiftOf(me,today),t2=shiftOf(me,addD(today,1)),xs=(S.extra[me]||{})[today];return'شيفت النهارده: '+(onLeave(me,today)?'إجازة':shl(t))+'\nشيفت بكرة: '+(onLeave(me,addD(today,1))?'إجازة':shl(t2))+(xs?'\nوردية إضافية النهارده: '+xs.s+' – '+xs.e:'')}
+ if(has(q,['مرتب','راتب','كشف','صافي','استقطاع','خصم'])){if(!SL[me])await loadSlips(me);var ks=Object.keys(SL[me]||{}).sort().reverse();if(!ks.length)return'مفيش كشف مرتب مقفول لحد دلوقتي. الكشوف بتظهر بعد التقفيل الشهري في «كشف المرتب».';var s=SL[me][ks[0]];return'آخر كشف ('+ks[0]+'):\nالصافي: '+f2(s.net)+'\nأيام الحضور: '+s.pres+' · غياب: '+s.abs+' · تأخير: '+s.late+' مرة\nتأمينات: '+f2(s.ins||0)+' · ضرائب: '+f2(s.tax||0)+' · تليفون: '+f2(s.phone||0)+'\nالتفاصيل الكاملة في «كشف المرتب».'}
+ if(has(q,['سلف'])){var L=S.loans.filter(function(l){return l.uid==me}),due=loanDue(me,today.slice(0,7));if(!L.length)return'مفيش سلف مسجلة عليك. تقدر تطلب سلفة من «السلف».';return'سلفك: '+L.map(function(l){return f2(l.amt)+' ('+(l.kind=='inst'?l.months+' أشهر':'دفعة واحدة')+') — '+({pending:'قيد المراجعة',approved:'معتمدة',rejected:'مرفوضة'})[l.status]}).join('، ')+(due.length?'\nالمستحق خصمه هذا الشهر: '+f2(due.reduce(function(a,x){return a+x.amt},0)):'')}
+ if(has(q,['حضور','تاخير','غياب','حضوري','التزام'])){var c=cntAtt(me,30);return'آخر 30 يوم: حضور '+c['حاضر']+' · تأخير '+c['متأخر']+' · غياب '+c['غياب']+' · إجازات '+c['إجازة']}
+ if(has(q,['مهام','مهمه','شغل'])){var mt=S.tasks.filter(function(t){return t.uid==me&&t.date==today});var op=S.tasks.filter(function(t){return t.uid==me&&t.status!='done'}).length;return'مهام النهارده: '+mt.length+' ('+mt.filter(function(t){return t.status=='done'}).length+' تمت). مفتوحة إجمالاً: '+op+'. سجّل مهامك وأنجزها من «المهام».'}
+ if(has(q,['مستند','ورق','اوراق','ناقص'])){var rq=reqDocs(),have=S.docs.filter(function(d){return d.uid==me}).map(function(d){return d.kind}),miss=rq.filter(function(k){return have.indexOf(k)<0});return miss.length?'مستندات ناقصة: '+miss.join('، ')+'. ارفعها من «مستنداتي».':'كل المستندات المطلوبة مرفوعة ✅'}
+ if(has(q,['كلمه السر','باسورد','password','نسيت','تغيير'])){return'تغيير كلمة السر: «المزيد ← حسابي ← تغيير كلمة السر». ولو نسيتها خالص: من شاشة الدخول اضغط «نسيت كلمة السر» وهيجيلك رابط على بريدك.'}
+ if(has(q,['سلفه','طلب سلفه'])||has(q,['اطلب سلفه'])){return'من «السلف» اكتب المبلغ واختار دفعة واحدة أو مقسطة، والمدير هيراجع الطلب.'}
+ if(has(q,['اهلا','سلام','مرحبا','هاي','صباح','مساء']))return'أهلاً بيك! اسألني عن رصيد إجازاتك، مرتبك، سلفك، شيفتك أو حضورك.';
+ return'مش متأكد فهمت سؤالك 🤔 جرّب تسأل عن: رصيد الإجازات، المرتب، السلف، الشيفت، الحضور، المهام، المستندات، أو إزاي تبصم. وللأمور الأخرى كلّم المدير.'}
+
+/* ================= v4b: لائحة الشركة (سياسات + جزاءات + مكافآت) ================= */
+var RGU={days:'يوم من الأجر',amt:'جنيه',txt:'نص'};
+function regD(){S.reg=S.reg||{};S.reg.pol=S.reg.pol||[];S.reg.pen=S.reg.pen||[];S.reg.rew=S.reg.rew||[];return S.reg}
+function regEd(k,id,f,v){var L=regD()[k],o=L.find(function(x){return x.id==id});if(!o)return;o[f]=v;save();toast('تم الحفظ')}
+function regAdd(k){var o={id:newId('r')};if(k=='pol'){o.t='بند جديد';o.x=''}else if(k=='pen'){o.n='مخالفة جديدة';o.u='txt';o.v1='لفت نظر';o.v2='إنذار';o.v3='خصم'}else{o.n='مكافأة جديدة';o.u='amt';o.v='';o.note=''}regD()[k].push(o);save();render()}
+function regDel(k,id){if(!confirm('حذف البند؟'))return;S.reg[k]=S.reg[k].filter(function(x){return x.id!=id});save();render()}
+function regTpl(){var g=regD();if(g.pol.length+g.pen.length+g.rew.length&&!confirm('هيتضاف النموذج المقترح لجانب البنود الموجودة. نكمل؟'))return;
+ var P=[['مواعيد العمل','الموظف ملتزم بالحضور والانصراف في مواعيد شيفته المحددة، والبصمة من التطبيق داخل نطاق أحد فروع الشركة. فترة السماح حسب إعدادات الشركة.'],['الإجازات','تُطلب الإجازات من التطبيق قبل موعدها بوقت كافٍ، ولا تُعتبر معتمدة إلا بموافقة المشرف أو المدير.'],['الزي والنظافة الشخصية','الالتزام بزي العمل الرسمي والنظافة الشخصية أثناء ساعات العمل.'],['السلوك والتعامل','الالتزام بحسن التعامل مع الزملاء والعملاء، ويُحظر أي سلوك مسيء أو عنيف.'],['استخدام التليفون','يُمنع استخدام الهاتف الشخصي أثناء العمل إلا للضرورة.'],['سرية العمل وممتلكات الشركة','الحفاظ على أسرار العمل وعلى أصول الشركة وعدم إساءة استخدامها.']];
+ P.forEach(function(p){g.pol.push({id:newId('r'),t:p[0],x:p[1]})});
+ [['التأخير عن موعد الحضور','txt','لفت نظر','إنذار شفهي','خصم ربع يوم'],['الغياب بدون إذن','days','1','2','3'],['عدم الالتزام بالزي أو النظافة','txt','لفت نظر','إنذار كتابي','خصم نصف يوم'],['ترك العمل قبل الميعاد بدون إذن','days','0.5','1','2'],['استخدام الهاتف أثناء العمل','txt','لفت نظر','إنذار كتابي','خصم نصف يوم']].forEach(function(p){g.pen.push({id:newId('r'),n:p[0],u:p[1],v1:p[2],v2:p[3],v3:p[4]})});
+ [['الالتزام الكامل بالمواعيد طوال الشهر','amt','200','حافز شهري'],['موظف الشهر','amt','300','حسب التقييم الشهري'],['إنجاز مهمة استثنائية','amt','150','']].forEach(function(p){g.rew.push({id:newId('r'),n:p[0],u:p[1],v:p[2],note:p[3]})});
+ save();render()}
+function regVal(u,v){return u=='days'?v+' يوم':u=='amt'?v+' جنيه':esc(v)}
+V.rg=function(){var g=regD(),ed=adm&&me==real,i=function(k,id,f,v,ph,w){return'<input value="'+esc(v==null?'':v)+'" placeholder="'+(ph||'')+'" style="'+(w||'width:100%')+'" onchange="regEd(\''+k+'\',\''+id+'\',\''+f+'\',this.value)">'};
+ var un=function(k,o){return'<select onchange="regEd(\'pen\',\''+o.id+'\',\'u\',this.value);render()">'+Object.keys(RGU).map(function(x){return'<option value="'+x+'"'+(o.u==x?' selected':'')+'>'+RGU[x]+'</option>'}).join('')+'</select>'};
+ if(!ed){if(!g.pol.length&&!g.pen.length&&!g.rew.length)return'<div class="card"><div class="mut">لم تُنشر لائحة الشركة بعد.</div></div>';
+  return(g.pol.length?'<div class="card"><h3>بنود وسياسات العمل</h3>'+g.pol.map(function(p,n){return'<div style="margin-bottom:10px"><b>'+(n+1)+'. '+esc(p.t)+'</b><div class="mut" style="white-space:pre-wrap">'+esc(p.x)+'</div></div>'}).join('')+'</div>':'')+
+  (g.pen.length?'<div class="card"><h3>لائحة الجزاءات</h3>'+tbl(['المخالفة','المرة الأولى','الثانية','الثالثة فأكثر'],g.pen.map(function(o){return[o.n,{h:regVal(o.u,o.v1),t:''},{h:regVal(o.u,o.v2),t:''},{h:regVal(o.u,o.v3),t:''}]}))+'</div>':'')+
+  (g.rew.length?'<div class="card"><h3>المكافآت والحوافز</h3>'+tbl(['البند','القيمة','ملاحظة'],g.rew.map(function(o){return[o.n,{h:regVal(o.u,o.v),t:''},o.note||'']}))+'</div>':'')};
+ return'<div class="card"><h3>لائحة الشركة</h3><div class="mut">اكتب بنود السياسات وجدول الجزاءات والمكافآت. الموظفين بيشوفوها (قراءة فقط) من «المزيد ← لائحة الشركة»، وبتتاح عند إضافة جزاء أو مكافأة في «التقفيل الشهري» عشان تتسجل بقيمتها تلقائياً.</div><div class="row"><button class="pri" onclick="regTpl()">+ تحميل نموذج مقترح</button></div>'+
+ '<div class="mut">⚠️ النموذج مجرد اقتراح. حدود الخصم وإجراءات الجزاء وإعلان اللائحة للعاملين واعتمادها محكومة بقانون العمل (14 لسنة 2025)، فراجعها مع مستشار قانوني أو مكتب العمل قبل التطبيق.</div></div>'+
+ '<div class="card"><h3>بنود وسياسات العمل</h3>'+g.pol.map(function(p){return'<div style="margin-bottom:10px;border-bottom:1px solid var(--bd);padding-bottom:8px">'+i('pol',p.id,'t',p.t,'عنوان البند')+'<textarea rows="3" style="margin-top:4px" onchange="regEd(\'pol\',\''+p.id+'\',\'x\',this.value)">'+esc(p.x)+'</textarea><button class="sm no" onclick="regDel(\'pol\',\''+p.id+'\')">حذف</button></div>'}).join('')+'<button class="sm pri" onclick="regAdd(\'pol\')">+ بند</button></div>'+
+ '<div class="card"><h3>جدول الجزاءات</h3><div class="mut">اختار وحدة الجزاء: «يوم من الأجر» أو «جنيه» (بيتحسبوا تلقائياً عند التسجيل)، أو «نص» لجزاءات وصفية (لفت نظر، إنذار…). القيم للمرة الأولى والثانية والثالثة فأكثر.</div>'+g.pen.map(function(o){return'<div style="margin:10px 0;border-bottom:1px solid var(--bd);padding-bottom:8px">'+i('pen',o.id,'n',o.n,'المخالفة')+'<div class="row">'+un('pen',o)+'</div><div class="row">'+i('pen',o.id,'v1',o.v1,'أولى','width:30%')+i('pen',o.id,'v2',o.v2,'ثانية','width:30%')+i('pen',o.id,'v3',o.v3,'ثالثة','width:30%')+'</div><button class="sm no" onclick="regDel(\'pen\',\''+o.id+'\')">حذف</button></div>'}).join('')+'<button class="sm pri" onclick="regAdd(\'pen\')">+ مخالفة</button></div>'+
+ '<div class="card"><h3>المكافآت والحوافز</h3>'+g.rew.map(function(o){return'<div style="margin:10px 0;border-bottom:1px solid var(--bd);padding-bottom:8px">'+i('rew',o.id,'n',o.n,'البند')+'<div class="row"><select onchange="regEd(\'rew\',\''+o.id+'\',\'u\',this.value);render()">'+['amt','days','txt'].map(function(x){return'<option value="'+x+'"'+(o.u==x?' selected':'')+'>'+RGU[x]+'</option>'}).join('')+'</select>'+i('rew',o.id,'v',o.v,'القيمة','width:30%')+i('rew',o.id,'note',o.note,'ملاحظة','flex:1')+'</div><button class="sm no" onclick="regDel(\'rew\',\''+o.id+'\')">حذف</button></div>'}).join('')+'<button class="sm pri" onclick="regAdd(\'rew\')">+ مكافأة</button></div>'};
+/* اختيار من اللائحة عند تسجيل جزاء/مكافأة */
+function regOpts(){var g=regD(),h='<option value="">— من اللائحة (اختياري) —</option>';
+ g.pen.forEach(function(o){h+='<option value="p:'+o.id+'">جزاء: '+esc(o.n)+'</option>'});g.rew.forEach(function(o){h+='<option value="r:'+o.id+'">مكافأة: '+esc(o.n)+'</option>'});return h}
+function regPick(){var v=document.getElementById('aj_rg').value;if(!v)return;var k=v.charAt(0),id=v.slice(2),g=regD(),uid=document.getElementById('aj_u').value,oc=+document.getElementById('aj_oc').value||1,t=document.getElementById('aj_t'),a=document.getElementById('aj_a'),n=document.getElementById('aj_n');
+ var p=PAY[uid]||{},rl=R(),basis=rl.dedBase=='base'?(+p.base||0):(+p.base||0)+(+p.allow||0),rate=basis/rl.monthDays;
+ var o=(k=='p'?g.pen:g.rew).find(function(x){return x.id==id});if(!o)return;
+ var val=k=='p'?(oc==1?o.v1:oc==2?o.v2:o.v3):o.v;t.value=k=='p'?'penalty':'bonus';
+ var amt=o.u=='days'?r2((+val||0)*rate):o.u=='amt'?(+val||0):0;a.value=amt||'';
+ n.value=o.n+(k=='p'?' (المرة '+oc+(o.u=='txt'?' — '+val:'')+')':'')+(o.u=='days'?' — '+val+' يوم':'');
+ if(o.u=='days'&&!basis)toast('راتب الموظف غير محدد، اكتب المبلغ يدوياً');else if(o.u=='txt')toast('الجزاء وصفي («'+val+'»). اكتب المبلغ لو فيه خصم')}
+(function(){var _cl=V.cl;V.cl=function(){var h=_cl();return h.replace('<div class="row"><select id="aj_u">','<div class="row"><select id="aj_rg" onchange="regPick()" style="max-width:100%">'+regOpts()+'</select><select id="aj_oc" onchange="regPick()"><option value="1">المرة 1</option><option value="2">المرة 2</option><option value="3">المرة 3+</option></select></div><div class="row"><select id="aj_u" onchange="regPick()">')}})();
+var _as2=asAnswer;asAnswer=async function(raw){var q=nrm(raw),g=regD();
+ if(has(q,['لايحه','جزاء','جزاءات','عقوبه','عقوبات','سياسه','سياسات','مكافاه','مكافات','حوافز','مخالفه'])){
+  if(!g.pol.length&&!g.pen.length&&!g.rew.length)return'لائحة الشركة لسه ما اتنشرتش. اسأل المدير.';
+  var o='';if(has(q,['مكافاه','مكافات','حوافز']))o=g.rew.map(function(x){return'• '+x.n+': '+regVal(x.u,x.v).replace(/<[^>]*>/g,'')}).join('\n');
+  else if(has(q,['سياسه','سياسات']))o=g.pol.map(function(x){return'• '+x.t}).join('\n');
+  else o=g.pen.map(function(x){return'• '+x.n+': '+[x.v1,x.v2,x.v3].map(function(v){return regVal(x.u,v)}).join(' ← ')}).join('\n');
+  return(o||'مفيش بيانات في القسم ده')+'\n\nالتفاصيل الكاملة في «المزيد ← لائحة الشركة».'}
+ return _as2(raw)};
+
+/* ================= v4c: قاعدة معرفة المساعد (شرح التطبيق) ================= */
+var KB=[
+ {k:['نسيت ابصم','نسيت البصمه','نسيت اسجل انصراف','نسيت انصراف','مبصمتش انصراف','البصمه ماتسجلتش','بصمه ناقصه'],a:'لو نسيت بصمة الانصراف أو الحضور: كلّم المشرف أو المدير، هم اللي يقدروا يعدّلوا البصمة من «تعديل بصمة». ولو نسيت انصراف أمس هتظهر لك تنبيه في شاشة «اليوم». ولو الشيفت بيعدّي منتصف الليل تقدر تبصم انصراف تاني يوم عادي.'},
+ {k:['خارج النطاق','خارج نطاق','الموقع','gps','جي بي اس','تحديد الموقع','دقه الموقع','مش راضي يبصم','مش بيبصم','مبيبصمش','مش عارف ابصم'],a:'مشاكل البصمة غالباً من:\n١) الموقع مقفول: من إعدادات الموبايل اسمح للتطبيق (أو Safari) بالوصول للموقع واختار «دقيق».\n٢) إنت برا نطاق الفرع: الرسالة بتقولك المسافة لأقرب فرع. قرّب من مكان العمل.\n٣) دقة الموقع ضعيفة: اقف في مكان مكشوف جرّب تاني.\n٤) النت ضعيف: التطبيق محتاج إنترنت وقت البصمة.\nولو فضلت المشكلة كلّم المشرف يعدّل بصمتك.'},
+ {k:['طلب اجازه','اطلب اجازه','اجازه اعتياديه','اجازه عارضه','اجازه مرضيه','اجازه بدون مرتب','انواع الاجازات','الغي اجازه','حاله الاجازه','اتوافق على اجازتي'],a:'طلب إجازة: «إجازاتي» ← اختار النوع (اعتيادية، عارضة، مرضية، بدون مرتب…) والتواريخ ← «إرسال الطلب». المشرف أو المدير بيوافق أو يرفض، وتشوف حالة الطلب في نفس الشاشة. الاعتيادية والعارضة بتتخصم من رصيدك، والبدون مرتب بتتخصم من المرتب.'},
+ {k:['اطلب سلفه','سلفه مقسطه','تقسيط','قسط','المبلغ المناسب للسلفه','سلفه جديده','سلفه شهريه','طلب سلفه','ازاي اسلف'],a:'طلب سلفة: «السلف» ← اختار «دفعة واحدة» (بتتخصم من مرتب شهر واحد) أو «مقسطة» (بتتوزع على شهور) ← اكتب المبلغ وعدد الأشهر والسبب ← «إرسال الطلب». المدير بيشوف مؤشر مدى مناسبة المبلغ لأيام عملك الفعلية، وبيوافق أو يرفض. الأقساط بتتخصم تلقائياً من كشف المرتب عند التقفيل الشهري، وبتشوف المتبقي في نفس الشاشة.'},
+ {k:['كشف المرتب','اشوف مرتبي','تفاصيل المرتب','اطبع كشف','اطبع المرتب','حفظ pdf','كشف الراتب','مرتبي ازاي'],a:'كشف المرتب: «كشف المرتب» ← اختار الشهر ← «عرض الكشف». فيه الاستحقاقات (أساسي وبدلات وإضافي ومكافآت) والاستقطاعات (غياب وتأخير وتأمينات وضرائب وتليفون وأقساط). زر «طباعة / حفظ PDF» بيحفظه على موبايلك. الكشف بيظهر بعد ما المدير يقفل الشهر.'},
+ {k:['ارفع مستند','رفع مستند','اضافه مستند','صوره البطاقه','ارفع صوره','اوراقي','رفع الاوراق','مستنداتي ازاي'],a:'رفع مستند: «مستنداتي» ← اختار نوع المستند ← اختار صورة من الموبايل (بتتضغط تلقائياً) ← اكتب الرقم وتاريخ الانتهاء لو فيه ← «حفظ». المدير بيشوف المستندات الناقصة والمنتهية.'},
+ {k:['اضيف مهمه','سجل مهمه','انجزت مهمه','خلصت مهمه','المهام ازاي','ازاي اسجل مهامي','مهمه اضافيه','مهمه مكلف','تقييم المهام','نجوم'],a:'المهام: «المهام» ← اكتب عنوان مهمة اشتغلت عليها ← «إضافة للمهام». لما تخلصها اكتب ملاحظة (اختياري) واضغط «تمت». المهام اللي المشرف أو المدير كلّفك بيها بتظهر تحت «مكلّف من…» وإنت بتنهيها بنفس الطريقة. المشرف بيقيّم كل مهمة بالنجوم (من ١ لـ٥) وبتشوف تقييمك تحت المهمة. المهام المتأخرة بتفضل ظاهرة لحد ما تنهيها.'},
+ {k:['وردي اضافيه','شيفت اضافي','عمل اضافي','ساعات اضافيه','بصمه الاضافي','حضور الاضافي'],a:'الوردية الإضافية بيحددها المشرف أو المدير لك. لما يوصل وقتها هتلاقي في شاشة «اليوم» كارت «وردية عمل إضافي» فيه زرّين مستقلين: «حضور الإضافي» و«انصراف الإضافي». بتتحسب بمعامل الإضافي وبتظهر في كشف مرتبك كبند منفصل.'},
+ {k:['كلمه السر','باسورد','نسيت الباسورد','نسيت كلمه السر','غير كلمه السر','تغيير كلمه السر','استرداد'],a:'تغيير كلمة السر: «المزيد ← حسابي ← تغيير كلمة السر» (محتاج كلمة السر الحالية). ولو نسيتها: من شاشة الدخول اضغط «نسيت كلمة السر» واكتب بريدك هيجيلك رابط. ولو بريدك مش شغال كلّم المدير.'},
+ {k:['اثبت التطبيق','نزل التطبيق','ضيف على الشاشه','ايقونه','home screen','اضافه للشاشه الرئيسيه','تطبيق على الموبايل','شاشه الموبايل الرئيسيه'],a:'تثبيت التطبيق على الآيفون: افتح الرابط في Safari ← زر المشاركة (المربع والسهم) ← «إضافة إلى الشاشة الرئيسية» ← «إضافة». على أندرويد: من قائمة Chrome ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».'},
+ {k:['غير اسمي','تعديل اسمي','بياناتي','حسابي','تغيير الاسم'],a:'«المزيد ← حسابي»: تعدّل اسمك وتغيّر كلمة السر وتخرج من الحساب.'},
+ {k:['تقييمي','تقييم الاداء','تقييم شهري','ايه التقييم'],a:'التقييم الشهري (من ١٠) بيعمله المشرف أو المدير على ٦ معايير: الالتزام بالمواعيد، أداء العمل اليومي، الأداء الشهري، زي العمل، النظافة الشخصية، جودة العمل. المتوسط بيظهر في تقارير الإدارة.'},
+ {k:['عقد العمل','العقد','عقدي'],a:'عقد العمل بيجهّزه المدير من «ملفات الموظفين» حسب قانون العمل المصري، وبيطبعه للتوقيع. لو عايز نسخة اطلبها من المدير.'},
+ {k:['اللغه','بيتغير الوقت','وقت البصمه','الوقت غلط','الساعه غلط'],a:'وقت البصمة بيتسجل من الخادم (مش من ساعة الموبايل)، فتغيير ساعة الموبايل ما بيأثرش. لو الوقت بيظهر غريب كلّم المدير.'},
+ // ---- للمدير/المشرف
+ {k:['اوافق على اجازه','طلبات الاجازات','رفض اجازه','قبول اجازه','موافقه على اجازه'],a:'طلبات الإجازات: «الطلبات» ← «موافقة» أو «رفض» لكل طلب. المشرف يوافق على طلبات الموظفين، وطلبات المشرفين بيوافق عليها المدير.',m:1},
+ {k:['كلف موظف','كلف بمهمه','اكلف','قيم مهمه','قيم موظف مهام','تقرير المهام','مهام الفريق','تقرير يومي'],a:'تكليف مهمة: «المهام» ← «تكليف بمهمة إضافية» ← اختار موظف أو «كل الفريق» والتاريخ والعنوان ← «تكليف». التقييم: تحت كل مهمة منجزة اضغط النجوم (١–٥) واكتب تعليق. التقرير اليومي (للمدير): «التقارير ← المهام اليومية» ← اختار اليوم ← «تصدير Excel».',m:1,s:1},
+ {k:['جدول الشيفتات','غير الشيفت','حدد الراحه','جدول الاسبوع','وردي اضافيه للموظف','اضيف وردي','حدد وردي اضافيه'],a:'الجدول: «الجدول والشيفتات» ← غيّر شيفت أي موظف في أي يوم (أو «راحة»). وتحتها كارت «وردية عمل إضافي»: اختار الموظف والتاريخ والمدة ← «إضافة الوردية». الموظف هيبصم عليها من شاشة «اليوم».',m:1,s:1},
+ {k:['استيراد البصمه','استورد بصمه','جهاز البصمه','ملف البصمه','ملف excel بصمه','اقفل ايام البصمه','كود البصمه'],a:'استيراد البصمة (للمدير): ١) من «ملفات الموظفين» اكتب «كود الموظف في جهاز البصمة» لكل موظف (أو خلي الأسماء مطابقة). ٢) «المزيد ← استيراد البصمة» ← ارفع ملف Excel أو CSV. ٣) راجع ربط الأعمدة (الموظف، التاريخ، الوقت) واضغط «معاينة». ٤) «استيراد وتقفيل». الأيام المستوردة بتتقفل ومحدش يبصم عليها. لو غلطت: «الاستيرادات السابقة ← حذف الاستيراد».',m:1},
+ {k:['عدل بصمه','تعديل بصمه','اعدل حضور','صحح بصمه','عدل انصراف'],a:'تعديل البصمة (للمدير): «المزيد ← تعديل بصمة» ← اختار الموظف والتاريخ واكتب الحضور والانصراف ← «حفظ». لو اليوم مستورد من جهاز البصمة بيسألك تأكيد. الأشهر المقفولة ما بتتعدلش إلا بإعادة فتح الشهر.',m:1},
+ {k:['اقفل الشهر','تقفيل','التقفيل الشهري','اعاده فتح','قفل شهر','كشوف المرتبات'],a:'التقفيل الشهري (للمدير): «التقفيل الشهري» ← اختار الشهر ← «عرض الشهر» ← راجع الجدول وضيف مكافآت/جزاءات ← «تقفيل الشهر». بيتجمّد كشف كل موظف ويترحّل رصيد الإجازات وتتخصم الأقساط. بتقدر تصدّر Excel وتطبع الكشوف، وتعيد فتح الشهر لو احتجت تعدّل.',m:1},
+ {k:['ضبط الرواتب','اعداد الرواتب','تامينات','ضرائب','تليفونات','استقطاعات','حدد راتب','الراتب الاساسي','بدلات'],a:'إعداد الرواتب (للمدير): «إعداد الرواتب» ← لكل موظف اكتب الأساسي والبدلات والتأمينات والضرائب والتليفون وأي استقطاعات ثابتة أخرى (شهرياً)، وأيام الإجازة السنوية والرصيد. بتظهر في الكشف تلقائياً.',m:1},
+ {k:['اضيف مكافاه','اضيف جزاء','سجل جزاء','سجل مكافاه','خصم موظف','جزاء من اللايحه','اطبق اللايحه'],a:'تسجيل جزاء/مكافأة (للمدير): «التقفيل الشهري» ← «عرض الشهر» ← كارت «مكافآت وجزاءات»: اختار البند من «من اللائحة» ورقم المرة والموظف، والمبلغ والسبب بيتملّوا تلقائياً (الجزاء بالأيام بيتحسب من أجر الموظف) ← «إضافة».',m:1},
+ {k:['اضيف لايحه','عدل اللايحه','لايحه الشركه ازاي','سياسات الشركه ازاي'],a:'لائحة الشركة (للمدير): «المزيد ← لائحة الشركة» ← «تحميل نموذج مقترح» أو أضف بنودك: سياسات العمل، جدول الجزاءات (لكل مخالفة المرة الأولى/الثانية/الثالثة)، والمكافآت. الموظفين بيشوفوها قراءة فقط.',m:1},
+ {k:['وافق على حساب','حساب جديد','موظف جديد','اضيف موظف','تفعيل حساب','ايقاف موظف','وقف موظف','غير صلاحيه','ترقيه'],a:'إضافة موظف: بيسجّل حساب بنفسه من «حساب جديد» ← يظهر عندك في «الإعدادات ← حسابات بانتظار الموافقة» ← «موافقة». من نفس الشاشة تحدد صلاحيته (موظف/مشرف/مدير) وشيفته وفرعه، وتوقفه لو سيب الشغل.',m:1},
+ {k:['فرع جديد','اضيف فرع','مواقع العمل','نطاق الفرع','اضبط الموقع','موقعي الحالي'],a:'الفروع (للمدير): «الإعدادات ← مواقع العمل» ← «+ موقع جديد»، وإنت واقف في الفرع اضغط «موقعي الحالي» عشان تضبط الإحداثيات، وحدد النطاق بالمتر. الموظف يقدر يبصم من أي فرع، والتطبيق بيسجّل الفرع اللي بصم منه.',m:1},
+ {k:['ارسل رابط كلمه السر','موظف نسي كلمه السر','موظف نسي الباسورد','استرداد كلمه سر موظف','غير باسورد موظف'],a:'لو موظف نسي كلمة السر: «الإعدادات» ← جدول الحسابات ← «إرسال رابط استرداد» قدّامه، فيوصله رابط على بريده يغيّر منه. أو هو يضغط «نسيت كلمة السر» من شاشة الدخول. ملحوظة: ما أقدرش أحط له كلمة سر من عندي، الرابط هو الطريق.',m:1},
+ {k:['قرر سلفه','موافقه على سلفه','سلف الموظفين','تقرير السلف','سلفه مباشره'],a:'السلف (للمدير): «السلف» ← الطلبات المعلقة فيها مؤشر مناسبة المبلغ لأيام عمل الموظف ← اعتماد أو رفض، وتحدد شهر البداية. تقدر تسجّل سلفة مباشرة لموظف. تقرير السلف من «التقارير ← السلف» (المسحوب والمسدد والمتبقي).',m:1},
+ {k:['ملفات الموظفين','بيانات العقد','اعمل عقد','رقم قومي','فترة الاختبار'],a:'ملفات الموظفين (للمدير): «ملفات الموظفين» ← اختار الموظف واكتب بياناته (الرقم القومي، المسمى، تاريخ التعيين، نوع العقد…) ← «عرض العقد» لطباعته حسب قانون العمل. وفيه خانة «كود جهاز البصمة».',m:1},
+ {k:['تقارير','احصائيات','تقرير الحضور','تقرير الجزاءات','تقرير التقييم','تقرير المستندات','نواقص'],a:'التقارير (للمدير): «التقارير» وفيها: ملخص الحضور، المهام اليومية، السلف، الجزاءات والمكافآت، التقييمات، والمستندات الناقصة والمنتهية. أغلبها بيتصدّر Excel.',m:1}
+];
+function kbFind(q,mgr,staff){var best=null,bs=0;KB.forEach(function(t){var sc=0;t.k.forEach(function(w){var n=nrm(w);if(q.indexOf(n)>-1)sc+=n.length>6?2:1;else{var ws=n.split(' ').filter(function(x){return x.length>3});if(ws.length>1&&ws.every(function(x){return q.indexOf(x)>-1}))sc+=1}});if(sc>0&&mgr&&t.m)sc+=2;if(sc>bs){bs=sc;best=t}});
+ if(!best||bs<1)return null;if(best.m&&!mgr&&!(best.s&&staff))return'الخطوة دي من صلاحية المدير. اطلب منه، أو اسأله إنه يعملها لك.';return best.a}
+var _as3=asAnswer;asAnswer=async function(raw){var q=nrm(raw),mgr=adm&&me==real,staff=isStaffU();
+ var how=has(q,['ازاي','كيف','طريقه','اعمل ايه','فين','شرح','اشرح','مشكله','مش عارف','مبيشتغلش','مش شغال','نسيت','مش راضي','مش بيبصم','مبيبصمش','عطل','مش بيفتح','معلق']);
+ if(has(q,['اقدر اعمل','بتعمل ايه','ايه الميزات','ايه اللي في','مساعده','ساعدني','تعليمات'])){return mgr?'أقدر أساعدك في: البصمة ومشاكلها، الإجازات، السلف، المهام والتقييم، الوردية الإضافية، استيراد البصمة، التقفيل الشهري، إعداد الرواتب، الجزاءات واللائحة، إضافة الموظفين والفروع، التقارير. اسألني مثلاً «إزاي أقفل الشهر؟» أو «مين اتأخر النهارده؟».':'أقدر أساعدك في: رصيد إجازاتك، مرتبك، سلفك، شيفتك، حضورك، مهامك، مستنداتك، لائحة الشركة، وإزاي تبصم أو تطلب إجازة أو سلفة أو تغيّر كلمة السر. اسألني بأي صيغة!'}
+ if(how){var k=kbFind(q,mgr,staff);if(k)return k}
+ var r=await _as3(raw);if(r.indexOf('مش متأكد')==0){var k2=kbFind(q,mgr,staff);if(k2)return k2}return r};
+
+/* ================= v7: أوفلاين + كاش + حسابات جماعية + صلاحيات العرض + مهام + صور ================= */
+
+/* ---------- 1) طابور البصمة أوفلاين (localStorage) ---------- */
+var QK='attq_v7',QERRK='attqerr_v7',QBUSY=false;
+function qRead(k){try{var a=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+var Q=qRead(QK),QERR=qRead(QERRK);
+function qSave(){try{localStorage.setItem(QK,JSON.stringify(Q))}catch(e){}}
+function qPut(it){var i=-1;Q.forEach(function(x,j){if(x.path==it.path&&x.type==it.type)i=j});if(i>-1)Q[i]=it;else Q.push(it);qSave();refresh()}
+function qDrop(p,t){Q=Q.filter(function(x){return!(x.path==p&&x.type==t)});qSave()}
+function qPend(uid,d){var r=null;Q.forEach(function(x){if(x.uid!=uid||x.date!=d)return;r=r||{};if(x.type=='in'){r.in=x.t;r.pend=1}if(x.type=='out'){r.out=x.t;r.pend=1}});return r}
+function qMine(){return Q.filter(function(x){return x.uid==real})}
+function qErr(m){QERR=[{m:m,ts:Date.now()}].concat(QERR).slice(0,10);try{localStorage.setItem(QERRK,JSON.stringify(QERR))}catch(e){}refresh()}
+function sendPunch(coll,uid,d,pl,type,t,site,restDay,img){
+ var data={},srv={};
+ Object.keys(pl).forEach(function(k){if(k=='sin'||k=='sout')srv[k]=1;else data[k]=pl[k]});
+ qPut({path:coll+'/'+uid+'_'+d,coll:coll,uid:uid,date:d,type:type,t:t,ts:Date.now(),site:site?site.name:'',data:data,srv:srv,img:img||'',rest:restDay?1:0});
+ flushQ();
+}
+function flushQ(){
+ if(QBUSY||!fb.db||!real)return;
+ if(navigator.onLine===false){refresh();return}
+ if(!Q.length)return;
+ QBUSY=true;
+ var list=Q.filter(function(x){return x.uid==real}),i=0;
+ (function step(){
+  if(i>=list.length){QBUSY=false;refresh();return}
+  var it=list[i],data={};
+  Object.keys(it.data||{}).forEach(function(k){data[k]=it.data[k]});
+  if(it.srv&&it.srv.sin)data.sin=fb.F.serverTimestamp();
+  if(it.srv&&it.srv.sout)data.sout=fb.F.serverTimestamp();
+  var dly=Math.round((Date.now()-(it.ts||Date.now()))/60000);
+  if(dly>=3){data.off=true;data.dly=dly}
+  W(it.path,data,true).then(function(){
+   if(it.img&&it.coll=='att')W('attimg/'+it.uid+'_'+it.date+'_'+it.type,{uid:it.uid,date:it.date,t:it.type,img:it.img},true).catch(function(){});
+   qDrop(it.path,it.type);i++;
+   toast(it.rest?('اتسجلت بصمتك ('+it.t+') — يوم راحة، مش هتتحسب في المرتب'):((it.type=='in'?'تم تسجيل الحضور ':'تم تسجيل الانصراف ')+it.t+(it.site?' — '+it.site:'')));
+   refresh();step();
+  },function(e){
+   var c=(e&&e.code)||'';
+   if(/permission-denied|invalid-argument|failed-precondition|not-found/.test(c)){qDrop(it.path,it.type);qErr('بصمة '+it.t+' ('+it.date+') ما اترفعتش: '+c);i++;step()}
+   else{QBUSY=false;toast('النت لسه واقف — البصمة محفوظة وهتترفع لوحدها');refresh()}
+  });
+ })();
+}
+var _start7=start;
+start=function(){_start7.apply(null,arguments);setTimeout(function(){if(real&&fb.db)flushQ()},3000)};
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&real&&fb.db&&Q.length)flushQ()});
+window.addEventListener('online',function(){if(Q.length){toast('النت رجع — جاري رفع البصمات المحفوظة');flushQ()}});
+window.addEventListener('offline',function(){toast('مفيش نت — البصمات هتتحفظ على الموبايل وترفع لوحدها')});
+
+/* ---------- 2) صور البصمة (سيلفي مضغوط) ---------- */
+function camOn(){var v=(S.vis||{}).photo;return v==null?true:!!v}
+function snap(){
+ return new Promise(function(ok){
+  if(!camOn()||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ok('');return}
+  var v=document.createElement('video');v.setAttribute('playsinline','');v.muted=true;
+  v.style.cssText='position:fixed;left:-9999px;top:0;width:120px;height:120px';
+  document.body.appendChild(v);var fin=false;
+  var done=function(out){if(fin)return;fin=true;try{if(v.srcObject)v.srcObject.getTracks().forEach(function(t){t.stop()})}catch(e){}try{v.remove()}catch(e){}ok(out)};
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:480}},audio:false}).then(function(st){
+   v.srcObject=st;
+   v.onloadedmetadata=function(){v.play().catch(function(){});setTimeout(function(){
+    try{var n=220,c=document.createElement('canvas');c.width=n;c.height=n;var g=c.getContext('2d');
+     var w=v.videoWidth||n,h=v.videoHeight||n,s=Math.min(w,h);
+     g.drawImage(v,(w-s)/2,(h-s)/2,s,s,0,0,n,n);done(c.toDataURL('image/jpeg',0.4));
+    }catch(e){done('')}},800)};
+   setTimeout(function(){if(!v.videoWidth)done('')},7000);
+  }).catch(function(){done('')});
+ });
+}
+function phOpen(uid,d){
+ var F=fb.F,h='';
+ (async function(){for(var i=0;i<2;i++){var t=i?'out':'in';
+   try{var s=await F.getDoc(F.doc(fb.db,'attimg/'+uid+'_'+d+'_'+t));if(s.exists()&&s.data().img)h+='<div class="card"><h3>'+(t=='in'?'صورة الحضور':'صورة الانصراف')+'</h3><img src="'+s.data().img+'" style="width:100%;border-radius:10px"></div>'}catch(e){}}
+  vwShow('<div class="card"><h3>'+esc(nm(uid))+' — '+esc(d)+'</h3><button class="sm" onclick="vwHide()">إغلاق</button></div>'+(h||'<div class="card mut">مفيش صور محفوظة لليوم ده.</div>'));
+ })();
+}
+
+/* ---------- 3) قراءة/عرض البصمة مع حالة الإرسال ---------- */
+function attOf(x){var si=ms(x.sin),so=ms(x.sout),lk=!!x.lock,off=!!x.off;
+ return{in:(lk||!si||off)?(x.tin||undefined):hhms(si),out:(lk||!so||off)?(x.tout||undefined):hhms(so),
+  clin:x.tin||undefined,clout:x.tout||undefined,off:off,dly:+x.dly||0,
+  gin:x.gin,gout:x.gout,sin:si,sout:so,sid:x.sid,sido:x.sido,lock:lk}}
+function A(uid,d){var a=(S.att[uid]||{})[d];if(!a){var p=qPend(uid,d);if(p)return p;return{}}var p=qPend(uid,d);if(p)a=Object.assign({},a,p);return a}
+
+/* ---------- 4) refresh بتجميع (debounce) ---------- */
+var RF={t:null,last:0,dirty:0};
+function refresh(){var e=document.activeElement;
+ if(e&&/INPUT|SELECT|TEXTAREA/.test(e.tagName)&&document.getElementById('app').contains(e)){pending=true;return}
+ if(tab=='cl'||tab=='pr'){RF.dirty=1;return}
+ if(RF.t)return;
+ var w=Math.max(0,600-(Date.now()-RF.last));
+ RF.t=setTimeout(function(){RF.t=null;RF.last=Date.now();render()},w)}
+
+/* ---------- 5) بصمة: صورة ← موقع ← طابور ---------- */
+function punch(type,extra){snap().then(function(img){punchCore(type,extra,img)})}
+
+/* ---------- 6) صلاحيات العرض لكل دور ---------- */
+var VDEF={emp:{sal:1,hist:1,leave:1,loans:1,docs:1,tasks:1,reg:1},sup:{team:1,sched:1,req:1,eval:1,tasks:1,punch:1}};
+var VTAB={sl:'sal',hist:'hist',lv:'leave',ln:'loans',dc:'docs',tk:'tasks',rg:'reg',tm:'team',sc:'sched',rq:'req',ev:'eval',fx:'punch'};
+function visOf(r){var d=VDEF[r]||{},v=(S.vis||{})[r]||{},o={};
+ if(r=='mgr'){Object.keys(VDEF.emp).concat(Object.keys(VDEF.sup)).forEach(function(k){o[k]=1});return o}
+ Object.keys(d).forEach(function(k){o[k]=v[k]==null?d[k]:!!v[k]});return o}
+tabs=(function(f){return function(){var v=visOf(U(me).role);return f().filter(function(x){var k=VTAB[x[0]];return k?!!v[k]:true})}})(tabs);
+mainNav=(function(f){return function(){var a=f(),ok=tabs().map(function(x){return x[0]});return a.filter(function(x){return x=='more'||ok.indexOf(x)>-1})}})(mainNav);
+
+/* ---------- 7) المهام: تكليف + استلام + تأكيد الإنجاز + سجل يومي ---------- */
+function tkSt(t){if(t.status=='done')return'<span class="tag t-ok">تمت</span>';if(t.status=='ack')return'<span class="tag t-warn">مستلمة — جاري التنفيذ</span>';return'<span class="tag">مفتوحة — لسه ما استلمهاش</span>'}
+function tkPr(t){return t.prio=='high'?'<span class="tag t-bad">عاجلة</span>':t.prio=='mid'?'<span class="tag t-warn">مهمة</span>':''}
+function tkDue(t){if(!t.due)return'';var n=daysTo(t.due);
+ if(t.status!='done'&&n<0)return'<span class="tag t-bad">متأخرة '+(-n)+' يوم</span>';
+ if(t.status!='done'&&n==0)return'<span class="tag t-warn">تسليم اليوم</span>';
+ return'<span class="mut">تسليم '+esc(t.due)+'</span>'}
+function tkRow(t,canAck,canDone,canDel){var by=t.kind=='assigned'?'<span class="tag t-warn">مكلّف من '+esc(nm(t.by))+'</span>':'<span class="tag">مهمتي</span>';
+ return'<div class="card" style="margin-bottom:8px"><div class="row" style="margin:0;justify-content:space-between"><b>'+esc(t.title)+'</b>'+tkSt(t)+'</div>'+
+ (t.desc?'<div class="mut">'+esc(t.desc)+'</div>':'')+'<div class="row" style="margin:6px 0 0;flex-wrap:wrap;gap:6px">'+by+tkPr(t)+tkDue(t)+'<span class="mut">'+esc(t.date)+'</span></div>'+
+ (t.ackAt?'<div class="mut">استلمها: '+esc(dtTxt(t.ackAt))+'</div>':'')+
+ (t.note?'<div class="mut">ملاحظة الموظف: '+esc(t.note)+'</div>':'')+
+ (t.mins?'<div class="mut">الوقت المستغرق: '+t.mins+' دقيقة</div>':'')+
+ (t.rate?'<div>'+stars(t.rate)+(t.rnote?' <span class="mut">'+esc(t.rnote)+'</span>':'')+'</div>':'')+
+ (canAck&&t.status=='open'?'<div class="row"><button class="sm pri" onclick="tkAck(\''+t.id+'\')">استلمت المهمة</button></div>':'')+
+ (canDone&&t.status!='done'?'<div class="row"><input id="tn_'+t.id+'" placeholder="ملاحظة عند الإنهاء (اختياري)" style="flex:1"><input id="tm_'+t.id+'" type="number" min="0" placeholder="دقايق" style="width:80px"><button class="sm pri" onclick="tkDone(\''+t.id+'\')">تمت</button></div>':'')+
+ (canDel?'<button class="sm no" onclick="tkDel(\''+t.id+'\')">حذف</button>':'')+'</div>'}
+function tkAck(id){W('tasks/'+id,{status:'ack',ackAt:Date.now()},true).then(function(){toast('تم تأكيد استلام المهمة')}).catch(function(){toast('تعذّر الحفظ')})}
+function tkDone(id){var e=document.getElementById('tn_'+id),m=document.getElementById('tm_'+id);
+ if(!confirm('أكيد خلصت المهمة دي؟'))return;
+ var o={status:'done',note:e?e.value.trim().slice(0,300):'',doneAt:Date.now()};
+ if(m&&+m.value>0)o.mins=Math.round(+m.value);
+ W('tasks/'+id,o,true).then(function(){toast('تم تسجيل إنجاز المهمة')}).catch(function(){toast('تعذّر الحفظ')})}
+function tkEmp(uid){var all=S.tasks.filter(function(t){return t.uid==uid}),td=all.filter(function(t){return t.date==today}),
+ late=all.filter(function(t){return t.date<today&&t.status!='done'}),
+ rec=all.filter(function(t){return t.date<today&&t.status=='done'&&t.date>=addD(today,-7)});
+ var mine=uid==real,dn=td.filter(function(t){return t.status=='done'}),mins=dn.reduce(function(s,t){return s+(+t.mins||0)},0);
+ var log=dn.map(function(t){return'<div class="row" style="margin:0;justify-content:space-between"><span>'+esc(t.title)+(t.mins?' <span class="mut">('+t.mins+' د)</span>':'')+'</span><span class="mut">'+esc(t.note||'')+'</span></div>'}).join('');
+ return(mine?'<div class="card"><h3>سجّل مهمة خلّصتها</h3><input id="tk_t" placeholder="عنوان المهمة" style="width:100%;margin:4px 0" value="'+esc(dv('tk_t',''))+'" oninput="DR.tk_t=this.value"><textarea id="tk_d" rows="2" placeholder="تفاصيل (اختياري)" oninput="DR.tk_d=this.value">'+esc(dv('tk_d',''))+'</textarea><div class="row"><input id="tk_m" type="number" min="0" placeholder="دقايق (اختياري)" value="'+esc(dv('tk_m',''))+'" oninput="DR.tk_m=this.value" style="width:110px"><button class="pri" onclick="tkAdd()">إضافة للمهام</button></div></div>':'')+
+ '<div class="card"><h3>مهام اليوم</h3>'+(td.length?td.map(function(t){return tkRow(t,mine&&t.status=='open',mine,mine&&t.kind=='self'&&!t.rate&&t.status!='done')}).join(''):'<div class="mut">لا توجد مهام لليوم</div>')+'</div>'+
+ '<div class="card"><h3>سجل اليوم</h3><div>'+dn.length+' مهمة خلصتها'+(mins?' — إجمالي '+mins+' دقيقة':'')+'</div>'+(log||'<div class="mut">لسه مفيش مهام خلصتها النهاردة.</div>')+'</div>'+
+ (late.length?'<div class="card warnc"><h3>مهام متأخرة لسه مفتوحة</h3>'+late.map(function(t){return tkRow(t,mine&&t.status=='open',mine,false)}).join('')+'</div>':'')+
+ (rec.length?'<div class="card"><h3>آخر 7 أيام (المنجزة)</h3>'+rec.map(function(t){return tkRow(t,false,false,false)}).join('')+'</div>':'')}
+function tkAdd(){var t=dv('tk_t','').trim();if(!t){toast('اكتب عنوان المهمة');return}var id=newId('t'),o={id:id,uid:real,date:today,mon:today.slice(0,7),title:t.slice(0,120),desc:dv('tk_d','').slice(0,500),kind:'self',by:real,status:'open',created:Date.now()};
+ if(+dv('tk_m','')>0)o.mins=Math.round(+dv('tk_m',''));
+ W('tasks/'+id,o).then(function(){DR.tk_t='';DR.tk_d='';DR.tk_m='';toast('تمت الإضافة');render()}).catch(function(){toast('تعذّر الحفظ')})}
+function tkAssign(){var us=dv('ta_u','all'),t=dv('ta_t','').trim(),d=dv('ta_d',today),due=dv('ta_due',''),pr=dv('ta_p','');
+ if(!t){toast('اكتب عنوان المهمة');return}
+ var ids=us=='all'?team().filter(function(x){return x.id!=real}).map(function(x){return x.id}):[us];
+ if(!ids.length){toast('اختر الموظف');return}
+ Promise.all(ids.map(function(u){var id=newId('t'),o={id:id,uid:u,date:d,mon:d.slice(0,7),title:t.slice(0,120),desc:dv('ta_x','').slice(0,500),kind:'assigned',by:real,status:'open',created:Date.now()};
+  if(due)o.due=due;if(pr)o.prio=pr;return W('tasks/'+id,o)})).then(function(){DR.ta_t='';DR.ta_x='';toast('تم تكليف '+ids.length+' موظف');render()}).catch(function(){toast('تعذّر الحفظ')})}
+function tkStaff(){var d=TKS.d,L=S.tasks.filter(function(t){return t.date==d&&t.uid!=real}),us=team().filter(function(x){return x.id!=real});
+ var opts=[['all','كل الفريق']].concat(us.map(function(u){return[u.id,u.name]}));
+ var prO=[['','عادية'],['mid','مهمة'],['high','عاجلة']];
+ var asg='<div class="card"><h3>تكليف بمهمة إضافية</h3><div class="row">'+sel('ta_u',opts,'all')+'<input type="date" value="'+dv('ta_d',today)+'" oninput="DR.ta_d=this.value"></div>'+
+  '<input placeholder="عنوان المهمة" style="width:100%;margin:4px 0" value="'+esc(dv('ta_t',''))+'" oninput="DR.ta_t=this.value">'+
+  '<textarea rows="2" placeholder="تفاصيل (اختياري)" oninput="DR.ta_x=this.value">'+esc(dv('ta_x',''))+'</textarea>'+
+  '<div class="row"><label class="mut">آخر ميعاد</label><input type="date" value="'+dv('ta_due','')+'" oninput="DR.ta_due=this.value"><label class="mut">الأهمية</label>'+sel('ta_p',prO,'')+'</div>'+
+  '<div class="row"><button class="pri" onclick="tkAssign()">تكليف</button></div><div class="mut">الموظف بيدوس «استلمت المهمة» الأول، وبعد ما يخلص بيدوس «تمت» — فبتعرف مين استلم ومين لسه.</div></div>';
+ var byU={};L.forEach(function(t){(byU[t.uid]=byU[t.uid]||[]).push(t)});
+ var tm='<div class="card"><h3>مهام الفريق</h3><div class="row"><input type="date" value="'+d+'" onchange="TKS.d=this.value||today;render()"><span class="mut">آخر 7 أيام هنا، والأقدم من «التقارير ← المهام اليومية»</span></div>'+
+  (Object.keys(byU).length?Object.keys(byU).map(function(u){var l=byU[u],dd=l.filter(function(t){return t.status=='done'}).length,ak=l.filter(function(t){return t.status=='ack'}).length;
+   return'<div class="card" style="background:var(--bg)"><div class="row" style="justify-content:space-between;margin:0"><b>'+esc(nm(u))+'</b><span class="mut">'+dd+'/'+l.length+' تمت'+(ak?' · '+ak+' قيد التنفيذ':'')+(tkAvg(l)?' · تقييم '+tkAvg(l)+'/5':'')+'</span></div>'+
+   l.map(function(t){return'<div style="border-top:1px solid var(--bd);padding:8px 0"><div class="row" style="margin:0;justify-content:space-between"><b>'+esc(t.title)+'</b>'+tkSt(t)+'</div>'+(t.desc?'<div class="mut">'+esc(t.desc)+'</div>':'')+tkDue(t)+(t.note?'<div class="mut">ملاحظة الموظف: '+esc(t.note)+'</div>':'')+(t.mins?'<div class="mut">'+t.mins+' دقيقة</div>':'')+'<div class="mut">'+(t.kind=='assigned'?'مكلّف من '+esc(nm(t.by)):'سجّلها الموظف')+(t.ackAt?' · استلم '+dtTxt(t.ackAt):'')+'</div><div>'+stars(t.rate||0,'tkRate(\''+t.id+'\',')+'</div><div class="row" style="margin:0"><input id="tr_'+t.id+'" placeholder="تعليق على التقييم" value="'+esc(t.rnote||'')+'" style="flex:1"><button class="sm no" onclick="tkDel(\''+t.id+'\')">حذف</button></div></div>'}).join('')+'</div>'}).join(''):'<div class="mut">لا توجد مهام في اليوم ده</div>')+'</div>';
+ return asg+tm+'<div class="card"><h3>مهامي أنا</h3></div>'+tkEmp(real)}
+
+/* ---------- 8) بطاقات على شاشة اليوم: طابور + كلمة سر مؤقتة + أخطاء ---------- */
+V.today=(function(f){return function(){
+ var h='',qm=qMine();
+ if(qm.length)h+='<div class="card warnc"><h3>بصمة قيد الإرسال</h3>'+qm.map(function(x){return'<div>'+esc(x.date)+' — '+(x.type=='in'?'حضور':'انصراف')+' '+esc(x.t)+'</div>'}).join('')+'<div class="mut">محفوظة على الموبايل وهتترفع لوحدها أول ما النت يرجع.</div><button class="sm pri" onclick="flushQ()">جرّب الإرسال الآن</button></div>';
+ var u=U(real)||{};
+ if(u.pwv===0)h+='<div class="card warnc"><h3>غيّر كلمة السر المؤقتة</h3><div class="mut">كلمة السر دي جاية من المدير. اختار كلمة سر خاصة بيك.</div><button class="sm pri" onclick="tab=\'acct\';render()">تغيير كلمة السر</button></div>';
+ if(QERR.length)h+='<div class="card warnc"><h3>بصمات ما اترفعتش</h3>'+QERR.slice(0,4).map(function(e){return'<div class="mut">'+esc(e.m)+'</div>'}).join('')+'<div class="mut">كلّم المدير لو البصمة ناقصة في السجل.</div></div>';
+ return f()+h}})(V.today);
+
+/* ---------- 9) صور البصمة للمدير/المشرف ---------- */
+V.tm=(function(f){return function(){var d=today,L=team().filter(function(u){var a=A(u.id,d);return a.in||a.out});
+ var h=L.length?'<div class="card"><h3>صور البصمة اليوم</h3>'+L.map(function(u){var a=A(u.id,d);return'<div class="row" style="justify-content:space-between;margin:0"><span>'+esc(u.name)+'</span><span class="mut">'+(a.in||'—')+' / '+(a.out||'—')+(a.pend?' · قيد الإرسال':'')+'</span><button class="sm" onclick="phOpen(\''+u.id+'\',\''+d+'\')">📷 عرض</button></div>'}).join('')+'</div>':'';
+ return f()+h}})(V.tm);
+
+/* ---------- 10) سجل التدقيق: آخر 30 يوم/200 عملية + الأقدم عند الطلب ---------- */
+var AUDEND=false;
+async function audOlder(){if(!AUD.length){toast('مفيش عمليات');return}
+ var last=AUD[AUD.length-1],F=fb.F;
+ try{var s=await F.getDocs(F.query(F.collection(fb.db,'audit'),F.orderBy('at','desc'),F.where('at','<',last.at),F.limit(200)));
+  var add=[];s.docs.forEach(function(d){var x=d.data();x.id=d.id;add.push(x)});
+  if(!add.length){AUDEND=true;toast('مفيش عمليات أقدم')}else{AUD=AUD.concat(add);toast('تم تحميل '+add.length+' عملية أقدم')}
+  render()}catch(e){toast('تعذّر التحميل')}}
+V.au=(function(f){return function(){return f()+'<div class="card">'+(AUDEND?'<div class="mut">دي كل العمليات.</div>':'<button class="sm" onclick="audOlder()">تحميل عمليات أقدم من 30 يوم</button>')+'<div class="mut">بيتحمّل آخر 30 يوم (بحد أقصى 200 عملية) عشان التطبيق يفضل سريع.</div></div>'}})(V.au);
+
+/* ---------- 11) الإعدادات: صلاحيات العرض + إنشاء الحسابات بالجملة ---------- */
+var VLAB={sal:'كشف المرتب',hist:'سجلي (الحضور)',leave:'الإجازات',loans:'السلف',docs:'المستندات',tasks:'المهام',reg:'لائحة الشركة',team:'الفريق اليوم',sched:'الجدول والشيفتات',req:'الطلبات',eval:'التقييم',punch:'تعديل بصمة'};
+function setVis(r,k,v){S.vis=S.vis||{};if(r=='all'){S.vis[k]=v}else{S.vis[r]=S.vis[r]||{};S.vis[r][k]=v}save();toast('تم الحفظ');render()}
+function visCard(){var h='';
+ [['emp','الموظف'],['sup','المشرف']].forEach(function(x){var v=visOf(x[0]);
+  h+='<div class="card"><h3>اللي يشوفه '+x[1]+'</h3>'+Object.keys(VDEF[x[0]]).map(function(k){return'<label class="row" style="justify-content:space-between"><span>'+esc(VLAB[k]||k)+'</span><input type="checkbox" '+(v[k]?'checked':'')+' onchange="setVis(\''+x[0]+'\',\''+k+'\',this.checked)"></label>'}).join('')+'<div class="mut">القواعد في السيرفر بتمنع أي موظف من قراءة بيانات زمايله، والاختيارات دي بتشيل الشاشات من قدام الدور.</div></div>'});
+ h+='<div class="card"><h3>صور البصمة</h3><label class="row" style="justify-content:space-between"><span>صورة سيلفي وقت البصمة</span><input type="checkbox" '+(camOn()?'checked':'')+' onchange="setVis(\'all\',\'photo\',this.checked)"></label><div class="mut">الصورة بتتصغر لـ220 بكسل وبتتخزن في مستند منفصل عن سجل البصمة، والمدير يشوفها من «الفريق اليوم ← صور البصمة». لو الموظف رفض الكاميرا، البصمة بتتسجل من غير صورة وبتظهر «بدون صورة».</div></div>';
+ return h}
+var BK={busy:false,out:[],n:0};
+function bkRows(){var el=document.getElementById('bk_t'),t=el?el.value:'';
+ return t.split('\n').map(function(l){return l.trim()}).filter(function(l){return l&&l.indexOf('@')>0}).map(function(l){
+  var p=l.split(/[,;\t]+/).map(function(s){return s.trim()});
+  var em=(p.length>1?p[1]:p[0]).toLowerCase(),nm2=p.length>1?p[0]:em.split('@')[0];
+  return{name:nm2||em,email:em}})}
+function bkCard(){var o=BK.out;
+ return'<div class="card"><h3>إنشاء حسابات الموظفين بالجملة</h3><div class="mut">سطر لكل موظف: <b dir="ltr">الاسم, البريد</b> — الحساب بيتعمل بكلمة سر مؤقتة، والموظف بيغيّرها أول ما يدخل. استخدم بريد حقيقي لكل موظف عشان استرداد كلمة السر يشتغل.</div>'+
+ '<textarea id="bk_t" rows="6" placeholder="أحمد محمد, ahmed@bakery.com" style="width:100%;direction:ltr"></textarea>'+
+ '<div class="row"><button class="pri" '+(BK.busy?'disabled':'')+' onclick="bkCreate()">'+(BK.busy?'جاري الإنشاء '+BK.n+'…':'إنشاء الحسابات')+'</button>'+(o.length?'<button class="sm" onclick="bkCsv()">تنزيل CSV</button>':'')+'</div>'+
+ (o.length?'<div class="sc"><table><tr><th>الاسم</th><th>البريد</th><th>كلمة السر المؤقتة</th></tr>'+o.map(function(x){return'<tr><td>'+esc(x.name)+'</td><td dir="ltr">'+esc(x.email)+'</td><td dir="ltr">'+esc(x.pw||x.err||'')+'</td></tr>'}).join('')+'</table></div><div class="mut">كلمات السر بتظهر هنا مرة واحدة — نزّلها دلوقتي وابعت لكل موظف واحدة.</div>':'')+'</div>'}
+async function bkCreate(){
+ if(!adm||me!=real){toast('للمدير فقط');return}
+ var rows=bkRows();if(!rows.length){toast('الصق الاسم والبريد');return}
+ if(!confirm('هيتم إنشاء '+rows.length+' حساب بكلمات سر مؤقتة. نكمل؟'))return;
+ BK.busy=true;BK.out=[];BK.n=0;render();
+ var sec;try{sec=fb.app0.initializeApp(CFG,'bulk'+Date.now())}catch(e){BK.busy=false;toast('تعذّر بدء الإنشاء');render();return}
+ var sa=fb.A.getAuth(sec);
+ for(var i=0;i<rows.length;i++){var r=rows[i],pw='BH'+Math.random().toString(36).slice(2,8).toUpperCase();
+  try{var cr=await fb.A.createUserWithEmailAndPassword(sa,r.email,pw);
+   await W('users/'+cr.user.uid,{name:r.name,role:'emp',site:(S.sites[0]||{}).id,shift:(S.shifts[0]||{}).id,ok:true,email:r.email,pwv:0});
+   BK.out.push({name:r.name,email:r.email,pw:pw});
+  }catch(e){BK.out.push({name:r.name,email:r.email,err:aerr(e)})}
+  BK.n=i+1;if(i%3==2)render();
+  await new Promise(function(z){setTimeout(z,350)});
+ }
+ try{await fb.A.signOut(sa)}catch(e){}
+ BK.busy=false;render();
+ toast('تم: '+BK.out.filter(function(x){return x.pw}).length+' حساب جديد');
+}
+function bkCsv(){dlBlob('accounts.csv',new Blob([toCSV([['الاسم','البريد','كلمة السر']].concat(BK.out.map(function(x){return[x.name,x.email,x.pw||'']})))],{type:'text/csv;charset=utf-8'}))}
+V.ad=(function(f){return function(){return f()+visCard()+bkCard()}})(V.ad);
+
+window.addEventListener('error',function(e){if(BOOTST=='start')bootFail('حصل خطأ أثناء تشغيل التطبيق',esc(String((e&&e.message)||'')))});
+window.addEventListener('unhandledrejection',function(e){if(BOOTST=='start'){var r=e&&e.reason;bootFail('حصل خطأ أثناء تشغيل التطبيق',esc(String((r&&(r.message||r.code))||r||'')))}});
+boot();
+if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(reg){try{reg.addEventListener('updatefound',function(){var w=reg.installing;if(!w)return;w.addEventListener('statechange',function(){if(w.state=='installed'&&navigator.serviceWorker.controller)toast('فيه نسخة جديدة من التطبيق — اقفل التطبيق وافتحه عشان تتحمل')})})}catch(e){}setTimeout(function(){try{reg.update()}catch(e){}},8000)}).catch(function(){})});
+</script>
+</body>
+</html>
