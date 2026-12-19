@@ -982,13 +982,13 @@ V.ev=function(){var m=EVM,D=evData(m),us=team().filter(function(x){return x.id!=
  var rows=us.map(function(u){var s={};EVC.forEach(function(c){s[c[0]]=evVal(u.id,c[0])});var av=evAvg(s),hint='';
   if(D){var r=calcPay(u.id,m,{att:D.att,sched:D.sched,leaves:S.leaves,adj:{}},[]),sg=Math.max(0,Math.min(10,r2(10-0.5*r.late-2*r.abs)));hint='<div class="mut">تأخير '+r.late+' مرة · غياب '+r.abs+' يوم · مقترح '+sg+' <button class="sm lnk" onclick="DR[evKey(\''+u.id+'\',\'punct\')]='+sg+';render()">استخدم</button></div>'}
   var e=S.evals[u.id+'_'+m];
-  return'<tr><td><b>'+esc(u.name)+'</b>'+hint+'</td>'+EVC.map(function(c){return'<td><input class="num" style="width:64px" type="number" min="0" max="10" step="0.5" value="'+esc(s[c[0]])+'" oninput="DR[evKey(\''+u.id+'\',\''+c[0]+'\')]=this.value;evUp(\''+u.id+'\')"></td>'}).join('')+'<td id="av_'+u.id+'">'+evAvH(av)+'</td><td><input style="width:150px" value="'+esc(dv(evKey(u.id,'note'),e&&e.note||''))+'" oninput="DR[evKey(\''+u.id+'\',\'note\')]=this.value"></td><td><button class="sm pri" onclick="evSave(\''+u.id+'\')">حفظ</button>'+(e?'<div class="mut">محفوظ</div>':'')+'</td></tr>'}).join('');
+  return'<tr><td><b>'+esc(u.name)+'</b>'+hint+'</td>'+EVC.map(function(c){return'<td><input class="num" style="width:64px" type="number" min="0" max="10" step="0.5" value="'+esc(s[c[0]])+'" oninput="DR[evKey(\''+u.id+'\',\''+c[0]+'\')]=this.value;evUp(\''+u.id+'\')"></td>'}).join('')+'<td id="av_'+u.id+'">'+evAvH(av)+'</td><td><input style="width:150px" value="'+esc(dv(evKey(u.id,'note'),e&&e.note||''))+'" oninput="DR[evKey(\''+u.id+'\',\'note\')]=this.value"></td><td><button class="sm pri" onclick="evSave(\''+u.id+'\')">حفظ</button>'+((e&&e.s)?'<div class="mut">محفوظ</div>':'')+'</td></tr>'}).join('');
  return'<div class="card"><h3>تقييم الموظفين</h3><div class="row"><select onchange="EVM=this.value;render()">'+mopts().map(function(x){return'<option'+(x[0]==m?' selected':'')+'>'+x[0]+'</option>'}).join('')+'</select><span class="mut">درجة من 10 لكل معيار</span></div><div class="sc"><table><tr><th>الموظف</th>'+EVC.map(function(c){return'<th>'+c[1]+'</th>'}).join('')+'<th>المتوسط</th><th>ملاحظة</th><th></th></tr>'+rows+'</table></div><div class="mut">التقييم شهري، وبيظهر للمدير والمشرفين فقط. «مقترح» بيتحسب من البصمة (خصم نصف درجة لكل تأخير ودرجتين لكل غياب) وإنت حر تغيّره. تقارير التقييم في «التقارير».</div></div>'};
 function evAvH(av){return'<b>'+(av==null?'—':av)+'</b><div class="mut">'+(av==null?'':evLabel(av))+'</div>'}
 function evUp(uid){var s={};EVC.forEach(function(c){s[c[0]]=evVal(uid,c[0])});var e=document.getElementById('av_'+uid);if(e)e.innerHTML=evAvH(evAvg(s))}
 function evSave(uid){var s={},m=EVM;for(var i=0;i<EVC.length;i++){var k=EVC[i][0],x=evVal(uid,k);if(x!==''){x=+x;if(!(x>=0&&x<=10)){toast('الدرجة من 0 إلى 10');return}s[k]=x}}
  var av=evAvg(s);if(av==null){toast('اكتب درجة واحدة على الأقل');return}
- W('evals/'+uid+'_'+m,{uid:uid,month:m,s:s,avg:av,note:String(dv(evKey(uid,'note'),(S.evals[uid+'_'+m]||{}).note||'')).slice(0,300),by:real,at:Date.now()}).then(function(){toast('تم حفظ التقييم')}).catch(function(){toast('تعذّر الحفظ')})}
+ W('evals/'+uid+'_'+m,{uid:uid,month:m,s:s,avg:av,note:String(dv(evKey(uid,'note'),(S.evals[uid+'_'+m]||{}).note||'')).slice(0,300),by:real,at:Date.now()},true).then(function(){toast('تم حفظ التقييم')}).catch(function(){toast('تعذّر الحفظ')})}
 
 /* ---------- التقارير ---------- */
 V.rp=function(){var t=[['att','ملخص الحضور'],['ln','السلف'],['ad','الجزاءات والمكافآت'],['ev','التقييمات'],['dc','المستندات']];
@@ -1909,9 +1909,13 @@ render=(function(f){return function(){f();mpSync()}})(render);
 window.addEventListener('error',function(e){if(BOOTST=='start')bootFail('حصل خطأ أثناء تشغيل التطبيق',esc(String((e&&e.message)||'')))});
 window.addEventListener('unhandledrejection',function(e){if(BOOTST=='start'){var r=e&&e.reason;bootFail('حصل خطأ أثناء تشغيل التطبيق',esc(String((r&&(r.message||r.code))||r||'')))}});
 
-/* ================= v6: اعتماد الإضافي + تأخير بعد 40 دقيقة + تنبيه التأخير المتكرر ================= */
-var OTA={},OTA_M=null,OTM={},OTL=false,OTBLOCK=0;
-function otOf(uid,m){return OTA[uid+'_'+m]}
+/* ================= v6: اعتماد الإضافي (على مستند التقييم الشهري) + تأخير بعد 40 دقيقة + تنبيه التأخير المتكرر ================= */
+var OTM={},OTA_M=null,OTL=false;
+function otOf(uid,m){
+ var e=S.evals[uid+'_'+m];
+ if(!e||!e.otSt)return null;
+ return{status:e.otSt,mins:+e.otMins||0,by:e.otBy,byName:e.otByName,at:ms(e.otAt)};
+}
 function otApply(r,uid,m){
  if(!r||!r.otM)return r;
  var ap=otOf(uid,m),rate=r.otM?r.otAmt/r.otM:0,mins=0;
@@ -1920,15 +1924,6 @@ function otApply(r,uid,m){
  r.net=r2(r.net-r.otAmt+amt);
  r.otM=mins;r.otAmt=amt;r.otAp=(ap&&ap.status)||'pending';r.otApM=(ap&&+ap.mins)||0;
  return r;
-}
-function otListen(){
- if(role=='emp'||!fb.db)return;
- try{
-  fb.F.onSnapshot(fb.F.collection(fb.db,'otap'),function(s){
-   OTA={};s.docs.forEach(function(d){var x=d.data();OTA[d.id]={uid:x.uid,month:x.month,mins:+x.mins||0,status:x.status||'pending',by:x.by,byName:x.byName,at:ms(x.at)}});
-   OTBLOCK=0;refresh();
-  },function(e){OTBLOCK=1;refresh()});
- }catch(e){}
 }
 async function otLoad(m){
  if(OTM[m])return OTM[m];
@@ -1956,16 +1951,15 @@ function otDec(uid,st){
  var r=calcPay(uid,m,D,[]),mins=st=='approved'?r.otM:0;
  if(st=='approved'&&!mins){toast('مفيش ساعات إضافي محسوبة للموظف ده');return}
  if(!confirm(st=='approved'?('أعتمد '+fmtH(mins)+' ساعة إضافي للموظف «'+nm(uid)+'» عن شهر '+m+'؟'):('أرفض ساعات الإضافي للموظف «'+nm(uid)+'» عن شهر '+m+'؟')))return;
- W('otap/'+uid+'_'+m,{uid:uid,month:m,mins:mins,status:st,by:real,byName:nm(real),at:Date.now()}).then(function(){
+ W('evals/'+uid+'_'+m,{uid:uid,month:m,otSt:st,otMins:mins,otBy:real,otByName:nm(real),otAt:Date.now()},true).then(function(){
   toast(st=='approved'?'تم اعتماد الإضافي':'تم رفض الإضافي');render();
- }).catch(function(e){var c=(e&&e.code)||'';toast(/permission/i.test(c)?'محتاج تحديث قواعد Firestore الأول (otap)':'تعذّر الحفظ ('+c+')')});
+ }).catch(function(e){toast('تعذّر الحفظ ('+((e&&e.code)||'')+')')});
 }
 V.otap=function(){
  var m=OTA_M||today.slice(0,7);
  var mo=monthsList().slice(0,3).map(function(x){return'<option value="'+x+'"'+(x==m?' selected':'')+'>'+x+'</option>'}).join('');
  var head='<div class="card"><h3>اعتماد الساعات الإضافي</h3><div class="row"><select onchange="OTA_M=this.value;render()">'+mo+'</select><button class="pri" onclick="otGo()"'+(OTL?' disabled':'')+'>'+(OTL?'جاري التحميل…':'عرض الشهر')+'</button></div>'+
-  '<div class="mut">الإضافي مابيتحسبش في المرتب غير بعد الاعتماد. الاعتماد للمدير ومدير المنطقة.</div>'+
-  (OTBLOCK?'<div class="mut" style="color:var(--warn)">قواعد Firestore لسه محتاجة تحديث (مجموعة otap) — الاعتماد مش هيشتغل قبل كده.</div>':'')+'</div>';
+  '<div class="mut">الإضافي مابيتحسبش في المرتب غير بعد الاعتماد. الاعتماد للمدير ومدير المنطقة.</div></div>';
  if(!OTM[m])return head;
  var rows=otRows(m);
  var body=rows.map(function(x){
@@ -1995,7 +1989,6 @@ function lateCard(){
   '</div><div class="mut">أكتر من 3 مرات تأخير في الشهر. التنبيه جوه التطبيق — مفيش إشعارات خارجية.</div></div>';
 }
 V.today=(function(f){return function(){return lateCard()+f()}})(V.today);
-var _setup0=setupData;setupData=function(){_setup0.apply(null,arguments);otListen()};
 
 boot();
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(reg){try{reg.addEventListener('updatefound',function(){var w=reg.installing;if(!w)return;w.addEventListener('statechange',function(){if(w.state=='installed'&&navigator.serviceWorker.controller)toast('فيه نسخة جديدة من التطبيق — اقفل التطبيق وافتحه عشان تتحمل')})})}catch(e){}setTimeout(function(){try{reg.update()}catch(e){}},8000)}).catch(function(){})});
