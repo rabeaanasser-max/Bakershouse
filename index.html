@@ -1692,7 +1692,7 @@ function setEmpShift(uid,sid){var r=U(real)||{},o=U(uid);
 }
 /* ================= v9b: إيقاف/تفعيل حساب موظف ================= */
 function acctCard(){
- if(adm||!isStaffU())return'';
+ if((adm&&me==real)||!isStaffU())return'';
  var list=S.users.filter(function(u){return u.role=='emp'&&u.ok&&inScope(u)}).sort(function(a,b){return String(a.name).localeCompare(String(b.name),'ar')});
  var rows=list.map(function(u){
   var sc=canSetSite(u.id)?'<select style="max-width:42%;flex:0 1 auto;font-size:14px;padding:6px 8px" onchange="setEmpSite(\''+u.id+'\',this.value)">'+siteOptsFor(u.site)+'</select>':'<span class="mut">'+esc(brN(u.site)||'—')+'</span>';
@@ -1755,7 +1755,7 @@ async function aeAdd(){
  try{await fb.A.signOut(sa)}catch(e){}
  AE.busy=false;render();
 }
-V.ad=(function(f){return function(){return f()+visCard()+bkCard()}})(V.ad);
+V.ad=(function(f){return function(){if((U(me)||{}).role!='mgr')return adSup();return f()+visCard()+bkCard()}})(V.ad);
 /* ================= v10: المشرف ومدير المنطقة — «مواقع العمل والموظفين» و«إعداد المرتبات» بس ================= */
 function adSup(){
  var r=U(me)||{},ar=(r.role=='area'),ids=(ar?mySites():(r.site?[r.site]:[])),sites=S.sites.filter(function(s){return ids.indexOf(s.id)>-1}),head;
