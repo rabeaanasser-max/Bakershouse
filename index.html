@@ -1202,7 +1202,7 @@ function tkEmp(uid){var all=S.tasks.filter(function(t){return t.uid==uid}),td=al
  (late.length?'<div class="card warnc"><h3>مهام متأخرة لسه مفتوحة</h3>'+late.map(function(t){return tkRow(t,mine,false)}).join('')+'</div>':'')+
  (rec.length?'<div class="card"><h3>آخر 7 أيام (المنجزة)</h3>'+rec.map(function(t){return tkRow(t,false,false)}).join('')+'</div>':'')}
 function tkAdd(){var t=dv('tk_t','').trim();if(!t){toast('اكتب عنوان المهمة');return}var id=newId('t');
- W('tasks/'+id,{id:id,uid:me,date:today,mon:today.slice(0,7),title:t.slice(0,120),desc:dv('tk_d','').slice(0,500),kind:'self',by:real,status:'open',created:Date.now()}).then(function(){DR.tk_t='';DR.tk_d='';toast('تمت الإضافة');render()}).catch(function(){toast('تعذّر الحفظ')})}
+ W('tasks/'+id,{id:id,uid:me,date:today,mon:today.slice(0,7),title:t.slice(0,120),desc:dv('tk_d','').slice(0,500),kind:'self',by:me,status:'open',created:Date.now()}).then(function(){DR.tk_t='';DR.tk_d='';toast('تمت الإضافة');render()}).catch(function(){toast('تعذّر الحفظ')})}
 function tkDone(id){var e=document.getElementById('tn_'+id);W('tasks/'+id,{status:'done',note:e?e.value.trim().slice(0,300):'',doneAt:Date.now()},true).then(function(){toast('تم تسجيل إنجاز المهمة')}).catch(function(){toast('تعذّر الحفظ')})}
 function tkDel(id){if(!confirm('حذف المهمة؟'))return;fb.F.deleteDoc(D_('tasks/'+id)).then(function(){toast('تم الحذف')}).catch(function(){toast('لا تملك صلاحية الحذف')})}
 function tkAssign(){var us=dv('ta_u','all'),t=dv('ta_t','').trim(),d=dv('ta_d',today);if(!t){toast('اكتب عنوان المهمة');return}
@@ -1215,7 +1215,7 @@ function tkStaff(){var d=TKS.d,L=S.tasks.filter(function(t){return t.date==d&&t.
  var byU={};L.forEach(function(t){(byU[t.uid]=byU[t.uid]||[]).push(t)});
  var tm='<div class="card"><h3>مهام الفريق</h3><div class="row"><input type="date" value="'+d+'" onchange="TKS.d=this.value||today;render()"><span class="mut">آخر 7 أيام فقط هنا، والأقدم من «التقارير ← المهام اليومية»</span></div>'+
   (Object.keys(byU).length?Object.keys(byU).map(function(u){var l=byU[u];return'<div class="card" style="background:var(--bg)"><div class="row" style="justify-content:space-between;margin:0"><b>'+esc(nm(u))+'</b><span class="mut">'+l.filter(function(t){return t.status=='done'}).length+'/'+l.length+' تمت'+(tkAvg(l)?' · تقييم '+tkAvg(l)+'/5':'')+'</span></div>'+l.map(function(t){return'<div style="border-top:1px solid var(--bd);padding:8px 0"><div class="row" style="margin:0;justify-content:space-between"><b>'+esc(t.title)+'</b>'+(t.status=='done'?'<span class="tag t-ok">تمت</span>':'<span class="tag t-warn">مفتوحة</span>')+'</div>'+(t.desc?'<div class="mut">'+esc(t.desc)+'</div>':'')+(t.note?'<div class="mut">ملاحظة الموظف: '+esc(t.note)+'</div>':'')+'<div class="mut">'+(t.kind=='assigned'?'مكلّف من '+esc(nm(t.by)):'سجّلها الموظف')+'</div><div>'+stars(t.rate||0,'tkRate(\''+t.id+'\',')+'</div><div class="row" style="margin:0"><input id="tr_'+t.id+'" placeholder="تعليق على التقييم" value="'+esc(t.rnote||'')+'" style="flex:1"><button class="sm no" onclick="tkDel(\''+t.id+'\')">حذف</button></div></div>'}).join('')+'</div>'}).join(''):'<div class="mut">لا توجد مهام في اليوم ده</div>')+'</div>';
- return asg+tm+'<div class="card"><h3>مهامي أنا</h3></div>'+tkEmp(real)}
+ return asg+tm+tkEmp(me)}
 V.tk=function(){var rr=U(me)||{};return(rr.role&&rr.role!='emp')?tkStaff():tkEmp(me)};
 /* تقييم المهام: نجمة = دالة مستقلة لأن الزر يمرر الرقم */
 function dayTasks(d){if(d>=addD(today,-7))return S.tasks.filter(function(t){return t.date==d});
@@ -1550,7 +1550,7 @@ function tkEmp(uid){var all=S.tasks.filter(function(t){return t.uid==uid}),td=al
  '<div class="card"><h3>سجل اليوم</h3><div>'+dn.length+' مهمة خلصتها'+(mins?' — إجمالي '+mins+' دقيقة':'')+'</div>'+(log||'<div class="mut">لسه مفيش مهام خلصتها النهاردة.</div>')+'</div>'+
  (late.length?'<div class="card warnc"><h3>مهام متأخرة لسه مفتوحة</h3>'+late.map(function(t){return tkRow(t,mine&&t.status=='open',mine,false)}).join('')+'</div>':'')+
  (rec.length?'<div class="card"><h3>آخر 7 أيام (المنجزة)</h3>'+rec.map(function(t){return tkRow(t,false,false,false)}).join('')+'</div>':'')}
-function tkAdd(){var t=dv('tk_t','').trim();if(!t){toast('اكتب عنوان المهمة');return}var id=newId('t'),o={id:id,uid:me,date:today,mon:today.slice(0,7),title:t.slice(0,120),desc:dv('tk_d','').slice(0,500),kind:'self',by:real,status:'open',created:Date.now()};
+function tkAdd(){var t=dv('tk_t','').trim();if(!t){toast('اكتب عنوان المهمة');return}var id=newId('t'),o={id:id,uid:me,date:today,mon:today.slice(0,7),title:t.slice(0,120),desc:dv('tk_d','').slice(0,500),kind:'self',by:me,status:'open',created:Date.now()};
  if(+dv('tk_m','')>0)o.mins=Math.round(+dv('tk_m',''));
  W('tasks/'+id,o).then(function(){DR.tk_t='';DR.tk_d='';DR.tk_m='';toast('تمت الإضافة');render()}).catch(function(){toast('تعذّر الحفظ')})}
 function tkAssign(){var us=dv('ta_u','all'),t=dv('ta_t','').trim(),d=dv('ta_d',today),due=dv('ta_due',''),pr=dv('ta_p','');
@@ -1572,7 +1572,7 @@ function tkStaff(){var d=TKS.d,L=S.tasks.filter(function(t){return t.date==d&&t.
   (Object.keys(byU).length?Object.keys(byU).map(function(u){var l=byU[u],dd=l.filter(function(t){return t.status=='done'}).length,ak=l.filter(function(t){return t.status=='ack'}).length;
    return'<div class="card" style="background:var(--bg)"><div class="row" style="justify-content:space-between;margin:0"><b>'+esc(nm(u))+'</b><span class="mut">'+dd+'/'+l.length+' تمت'+(ak?' · '+ak+' قيد التنفيذ':'')+(tkAvg(l)?' · تقييم '+tkAvg(l)+'/5':'')+'</span></div>'+
    l.map(function(t){return'<div style="border-top:1px solid var(--bd);padding:8px 0"><div class="row" style="margin:0;justify-content:space-between"><b>'+esc(t.title)+'</b>'+tkSt(t)+'</div>'+(t.desc?'<div class="mut">'+esc(t.desc)+'</div>':'')+tkDue(t)+(t.note?'<div class="mut">ملاحظة الموظف: '+esc(t.note)+'</div>':'')+(t.mins?'<div class="mut">'+t.mins+' دقيقة</div>':'')+'<div class="mut">'+(t.kind=='assigned'?'مكلّف من '+esc(nm(t.by)):'سجّلها الموظف')+(t.ackAt?' · استلم '+dtTxt(t.ackAt):'')+'</div><div>'+stars(t.rate||0,'tkRate(\''+t.id+'\',')+'</div><div class="row" style="margin:0"><input id="tr_'+t.id+'" placeholder="تعليق على التقييم" value="'+esc(t.rnote||'')+'" style="flex:1"><button class="sm no" onclick="tkDel(\''+t.id+'\')">حذف</button></div></div>'}).join('')+'</div>'}).join(''):'<div class="mut">لا توجد مهام في اليوم ده</div>')+'</div>';
- return asg+tm+'<div class="card"><h3>مهامي أنا</h3></div>'+tkEmp(real)}
+ return asg+tm+tkEmp(me)}
 
 /* ---------- 8) بطاقات على شاشة اليوم: طابور + كلمة سر مؤقتة + أخطاء ---------- */
 V.today=(function(f){return function(){
