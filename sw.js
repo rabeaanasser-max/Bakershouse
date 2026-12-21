@@ -1,4 +1,4 @@
-var C='att-bakery-v8';
+var C='att-bakery-v9';
 var CORE=['./','./index.html','./manifest.json','./firebase-config.js','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 var CDN=['https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'];
 self.addEventListener('install',function(e){
