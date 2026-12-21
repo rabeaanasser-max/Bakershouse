@@ -1196,27 +1196,27 @@ function tkRow(t,canDone,canDel){var by=t.kind=='assigned'?'<span class="tag t-w
  (canDone&&t.status!='done'?'<div class="row"><input id="tn_'+t.id+'" placeholder="ملاحظة عند الإنهاء (اختياري)" style="flex:1"><button class="sm pri" onclick="tkDone(\''+t.id+'\')">تمت</button></div>':'')+
  (canDel?'<button class="sm no" onclick="tkDel(\''+t.id+'\')">حذف</button>':'')+'</div>'}
 function tkEmp(uid){var all=S.tasks.filter(function(t){return t.uid==uid}),td=all.filter(function(t){return t.date==today}),late=all.filter(function(t){return t.date<today&&t.status!='done'}),rec=all.filter(function(t){return t.date<today&&t.status=='done'&&t.date>=addD(today,-7)});
- var mine=uid==real;
+ var mine=uid==me;
  return(mine?'<div class="card"><h3>سجّل مهمة اشتغلت عليها</h3><input id="tk_t" placeholder="عنوان المهمة" style="width:100%;margin:4px 0" value="'+esc(dv('tk_t',''))+'" oninput="DR.tk_t=this.value"><textarea id="tk_d" rows="2" placeholder="تفاصيل (اختياري)" oninput="DR.tk_d=this.value">'+esc(dv('tk_d',''))+'</textarea><div class="row"><button class="pri" onclick="tkAdd()">إضافة للمهام</button></div></div>':'')+
  '<div class="card"><h3>مهام اليوم</h3>'+(td.length?td.map(function(t){return tkRow(t,mine,mine&&t.kind=='self'&&!t.rate&&t.status!='done')}).join(''):'<div class="mut">لا توجد مهام لليوم</div>')+'</div>'+
  (late.length?'<div class="card warnc"><h3>مهام متأخرة لسه مفتوحة</h3>'+late.map(function(t){return tkRow(t,mine,false)}).join('')+'</div>':'')+
  (rec.length?'<div class="card"><h3>آخر 7 أيام (المنجزة)</h3>'+rec.map(function(t){return tkRow(t,false,false)}).join('')+'</div>':'')}
 function tkAdd(){var t=dv('tk_t','').trim();if(!t){toast('اكتب عنوان المهمة');return}var id=newId('t');
- W('tasks/'+id,{id:id,uid:real,date:today,mon:today.slice(0,7),title:t.slice(0,120),desc:dv('tk_d','').slice(0,500),kind:'self',by:real,status:'open',created:Date.now()}).then(function(){DR.tk_t='';DR.tk_d='';toast('تمت الإضافة');render()}).catch(function(){toast('تعذّر الحفظ')})}
+ W('tasks/'+id,{id:id,uid:me,date:today,mon:today.slice(0,7),title:t.slice(0,120),desc:dv('tk_d','').slice(0,500),kind:'self',by:real,status:'open',created:Date.now()}).then(function(){DR.tk_t='';DR.tk_d='';toast('تمت الإضافة');render()}).catch(function(){toast('تعذّر الحفظ')})}
 function tkDone(id){var e=document.getElementById('tn_'+id);W('tasks/'+id,{status:'done',note:e?e.value.trim().slice(0,300):'',doneAt:Date.now()},true).then(function(){toast('تم تسجيل إنجاز المهمة')}).catch(function(){toast('تعذّر الحفظ')})}
 function tkDel(id){if(!confirm('حذف المهمة؟'))return;fb.F.deleteDoc(D_('tasks/'+id)).then(function(){toast('تم الحذف')}).catch(function(){toast('لا تملك صلاحية الحذف')})}
 function tkAssign(){var us=dv('ta_u','all'),t=dv('ta_t','').trim(),d=dv('ta_d',today);if(!t){toast('اكتب عنوان المهمة');return}
- var ids=us=='all'?team().filter(function(x){return x.id!=real}).map(function(x){return x.id}):[us];if(!ids.length){toast('اختر الموظف');return}
- Promise.all(ids.map(function(u){var id=newId('t');return W('tasks/'+id,{id:id,uid:u,date:d,mon:d.slice(0,7),title:t.slice(0,120),desc:dv('ta_x','').slice(0,500),kind:'assigned',by:real,status:'open',created:Date.now()})})).then(function(){DR.ta_t='';DR.ta_x='';toast('تم تكليف '+ids.length+' موظف');render()}).catch(function(){toast('تعذّر الحفظ')})}
+ var ids=us=='all'?team().filter(function(x){return x.id!=me}).map(function(x){return x.id}):[us];if(!ids.length){toast('اختر الموظف');return}
+ Promise.all(ids.map(function(u){var id=newId('t');return W('tasks/'+id,{id:id,uid:u,date:d,mon:d.slice(0,7),title:t.slice(0,120),desc:dv('ta_x','').slice(0,500),kind:'assigned',by:me,status:'open',created:Date.now()})})).then(function(){DR.ta_t='';DR.ta_x='';toast('تم تكليف '+ids.length+' موظف');render()}).catch(function(){toast('تعذّر الحفظ')})}
 function tkRate(id,n){var rn=document.getElementById('tr_'+id);W('tasks/'+id,{rate:n,rnote:rn?rn.value.trim().slice(0,200):'',rby:real},true).then(function(){toast('تم التقييم')}).catch(function(){toast('تعذّر الحفظ')})}
-function tkStaff(){var d=TKS.d,L=S.tasks.filter(function(t){return t.date==d&&t.uid!=real}),us=team().filter(function(x){return x.id!=real});
+function tkStaff(){var d=TKS.d,L=S.tasks.filter(function(t){return t.date==d&&t.uid!=me}),us=team().filter(function(x){return x.id!=me});
  var opts=[['all','كل الفريق']].concat(us.map(function(u){return[u.id,u.name]}));
  var asg='<div class="card"><h3>تكليف بمهمة إضافية</h3><div class="row">'+sel('ta_u',opts,'all')+'<input type="date" value="'+dv('ta_d',today)+'" oninput="DR.ta_d=this.value"></div><input placeholder="عنوان المهمة" style="width:100%;margin:4px 0" value="'+esc(dv('ta_t',''))+'" oninput="DR.ta_t=this.value"><textarea rows="2" placeholder="تفاصيل (اختياري)" oninput="DR.ta_x=this.value">'+esc(dv('ta_x',''))+'</textarea><div class="row"><button class="pri" onclick="tkAssign()">تكليف</button></div></div>';
  var byU={};L.forEach(function(t){(byU[t.uid]=byU[t.uid]||[]).push(t)});
  var tm='<div class="card"><h3>مهام الفريق</h3><div class="row"><input type="date" value="'+d+'" onchange="TKS.d=this.value||today;render()"><span class="mut">آخر 7 أيام فقط هنا، والأقدم من «التقارير ← المهام اليومية»</span></div>'+
   (Object.keys(byU).length?Object.keys(byU).map(function(u){var l=byU[u];return'<div class="card" style="background:var(--bg)"><div class="row" style="justify-content:space-between;margin:0"><b>'+esc(nm(u))+'</b><span class="mut">'+l.filter(function(t){return t.status=='done'}).length+'/'+l.length+' تمت'+(tkAvg(l)?' · تقييم '+tkAvg(l)+'/5':'')+'</span></div>'+l.map(function(t){return'<div style="border-top:1px solid var(--bd);padding:8px 0"><div class="row" style="margin:0;justify-content:space-between"><b>'+esc(t.title)+'</b>'+(t.status=='done'?'<span class="tag t-ok">تمت</span>':'<span class="tag t-warn">مفتوحة</span>')+'</div>'+(t.desc?'<div class="mut">'+esc(t.desc)+'</div>':'')+(t.note?'<div class="mut">ملاحظة الموظف: '+esc(t.note)+'</div>':'')+'<div class="mut">'+(t.kind=='assigned'?'مكلّف من '+esc(nm(t.by)):'سجّلها الموظف')+'</div><div>'+stars(t.rate||0,'tkRate(\''+t.id+'\',')+'</div><div class="row" style="margin:0"><input id="tr_'+t.id+'" placeholder="تعليق على التقييم" value="'+esc(t.rnote||'')+'" style="flex:1"><button class="sm no" onclick="tkDel(\''+t.id+'\')">حذف</button></div></div>'}).join('')+'</div>'}).join(''):'<div class="mut">لا توجد مهام في اليوم ده</div>')+'</div>';
  return asg+tm+'<div class="card"><h3>مهامي أنا</h3></div>'+tkEmp(real)}
-V.tk=function(){return(isStaffU()&&me==real)?tkStaff():tkEmp(me)};
+V.tk=function(){var rr=U(me)||{};return(rr.role&&rr.role!='emp')?tkStaff():tkEmp(me)};
 /* تقييم المهام: نجمة = دالة مستقلة لأن الزر يمرر الرقم */
 function dayTasks(d){if(d>=addD(today,-7))return S.tasks.filter(function(t){return t.date==d});
  var v=lazy('tkd:'+d,async function(){var F=fb.F,s=await F.getDocs(F.query(F.collection(fb.db,'tasks'),F.where('date','==',d)));return s.docs.map(function(x){var o=x.data();o.id=x.id;return o})},60000,[]);return v}
@@ -1543,23 +1543,23 @@ function tkDone(id){var e=document.getElementById('tn_'+id),m=document.getElemen
 function tkEmp(uid){var all=S.tasks.filter(function(t){return t.uid==uid}),td=all.filter(function(t){return t.date==today}),
  late=all.filter(function(t){return t.date<today&&t.status!='done'}),
  rec=all.filter(function(t){return t.date<today&&t.status=='done'&&t.date>=addD(today,-7)});
- var mine=uid==real,dn=td.filter(function(t){return t.status=='done'}),mins=dn.reduce(function(s,t){return s+(+t.mins||0)},0);
+ var mine=uid==me,dn=td.filter(function(t){return t.status=='done'}),mins=dn.reduce(function(s,t){return s+(+t.mins||0)},0);
  var log=dn.map(function(t){return'<div class="row" style="margin:0;justify-content:space-between"><span>'+esc(t.title)+(t.mins?' <span class="mut">('+t.mins+' د)</span>':'')+'</span><span class="mut">'+esc(t.note||'')+'</span></div>'}).join('');
  return(mine?'<div class="card"><h3>سجّل مهمة خلّصتها</h3><input id="tk_t" placeholder="عنوان المهمة" style="width:100%;margin:4px 0" value="'+esc(dv('tk_t',''))+'" oninput="DR.tk_t=this.value"><textarea id="tk_d" rows="2" placeholder="تفاصيل (اختياري)" oninput="DR.tk_d=this.value">'+esc(dv('tk_d',''))+'</textarea><div class="row"><input id="tk_m" type="number" min="0" placeholder="دقايق (اختياري)" value="'+esc(dv('tk_m',''))+'" oninput="DR.tk_m=this.value" style="width:110px"><button class="pri" onclick="tkAdd()">إضافة للمهام</button></div></div>':'')+
  '<div class="card"><h3>مهام اليوم</h3>'+(td.length?td.map(function(t){return tkRow(t,mine&&t.status=='open',mine,mine&&t.kind=='self'&&!t.rate&&t.status!='done')}).join(''):'<div class="mut">لا توجد مهام لليوم</div>')+'</div>'+
  '<div class="card"><h3>سجل اليوم</h3><div>'+dn.length+' مهمة خلصتها'+(mins?' — إجمالي '+mins+' دقيقة':'')+'</div>'+(log||'<div class="mut">لسه مفيش مهام خلصتها النهاردة.</div>')+'</div>'+
  (late.length?'<div class="card warnc"><h3>مهام متأخرة لسه مفتوحة</h3>'+late.map(function(t){return tkRow(t,mine&&t.status=='open',mine,false)}).join('')+'</div>':'')+
  (rec.length?'<div class="card"><h3>آخر 7 أيام (المنجزة)</h3>'+rec.map(function(t){return tkRow(t,false,false,false)}).join('')+'</div>':'')}
-function tkAdd(){var t=dv('tk_t','').trim();if(!t){toast('اكتب عنوان المهمة');return}var id=newId('t'),o={id:id,uid:real,date:today,mon:today.slice(0,7),title:t.slice(0,120),desc:dv('tk_d','').slice(0,500),kind:'self',by:real,status:'open',created:Date.now()};
+function tkAdd(){var t=dv('tk_t','').trim();if(!t){toast('اكتب عنوان المهمة');return}var id=newId('t'),o={id:id,uid:me,date:today,mon:today.slice(0,7),title:t.slice(0,120),desc:dv('tk_d','').slice(0,500),kind:'self',by:real,status:'open',created:Date.now()};
  if(+dv('tk_m','')>0)o.mins=Math.round(+dv('tk_m',''));
  W('tasks/'+id,o).then(function(){DR.tk_t='';DR.tk_d='';DR.tk_m='';toast('تمت الإضافة');render()}).catch(function(){toast('تعذّر الحفظ')})}
 function tkAssign(){var us=dv('ta_u','all'),t=dv('ta_t','').trim(),d=dv('ta_d',today),due=dv('ta_due',''),pr=dv('ta_p','');
  if(!t){toast('اكتب عنوان المهمة');return}
- var ids=us=='all'?team().filter(function(x){return x.id!=real}).map(function(x){return x.id}):[us];
+ var ids=us=='all'?team().filter(function(x){return x.id!=me}).map(function(x){return x.id}):[us];
  if(!ids.length){toast('اختر الموظف');return}
- Promise.all(ids.map(function(u){var id=newId('t'),o={id:id,uid:u,date:d,mon:d.slice(0,7),title:t.slice(0,120),desc:dv('ta_x','').slice(0,500),kind:'assigned',by:real,status:'open',created:Date.now()};
+ Promise.all(ids.map(function(u){var id=newId('t'),o={id:id,uid:u,date:d,mon:d.slice(0,7),title:t.slice(0,120),desc:dv('ta_x','').slice(0,500),kind:'assigned',by:me,status:'open',created:Date.now()};
   if(due)o.due=due;if(pr)o.prio=pr;return W('tasks/'+id,o)})).then(function(){DR.ta_t='';DR.ta_x='';toast('تم تكليف '+ids.length+' موظف');render()}).catch(function(){toast('تعذّر الحفظ')})}
-function tkStaff(){var d=TKS.d,L=S.tasks.filter(function(t){return t.date==d&&t.uid!=real}),us=team().filter(function(x){return x.id!=real});
+function tkStaff(){var d=TKS.d,L=S.tasks.filter(function(t){return t.date==d&&t.uid!=me}),us=team().filter(function(x){return x.id!=me});
  var opts=[['all','كل الفريق']].concat(us.map(function(u){return[u.id,u.name]}));
  var prO=[['','عادية'],['mid','مهمة'],['high','عاجلة']];
  var asg='<div class="card"><h3>تكليف بمهمة إضافية</h3><div class="row">'+sel('ta_u',opts,'all')+'<input type="date" value="'+dv('ta_d',today)+'" oninput="DR.ta_d=this.value"></div>'+
