@@ -526,7 +526,8 @@ function shl(id){if(id=='off')return'راحة';var s=SH(id);return s?esc(s.name)
 function mySites(){var u=U(real)||{},m=u.msites;if(m&&m.length)return m;return S.sites.map(function(x){return x.id})}
 function areaAll(){var u=U(real)||{};return !(u.msites&&u.msites.length)}
 function inMySites(sid){return mySites().indexOf(sid)>-1}
-function team(){var u=U(me);return S.users.filter(function(x){return x.ok&&(u.role=='mgr'?true:(u.role=='area'?(x.role=='emp'&&inMySites(x.site)):(x.site==u.site&&x.role=='emp')))})}
+function inScope(x){var u=U(me)||{};if(u.role=='mgr')return true;if(u.role=='area')return x.role=='emp'&&inMySites(x.site);return x.role=='emp'&&x.site==u.site}
+function team(){return S.users.filter(function(x){return x.ok&&inScope(x)})}
 function pend(){return S.users.filter(function(u){return!u.ok}).length}
 function pendLeaves(){var rr=U(real);if(!rr||rr.role=='emp')return[];var ids=team().map(function(u){return u.id});
  return S.leaves.filter(function(l){return l.status=='pending'&&l.uid!=real&&ids.indexOf(l.uid)>-1&&U(l.uid)&&(rr.role=='mgr'||U(l.uid).role=='emp')})}
@@ -708,13 +709,13 @@ cl:function(){
 fx:function(){var us=payUsers();
  return'<div class="card"><h3>تعديل بصمة يدوياً</h3><div class="row"><select id="fx_u">'+us.map(function(u){return'<option value="'+u.id+'"'+(FXS.u==u.id?' selected':'')+'>'+esc(u.name)+'</option>'}).join('')+'</select><input type="date" id="fx_d" value="'+(FXS.d||today)+'"></div><div class="row"><label>حضور <input type="time" id="fx_i"></label><label>انصراف <input type="time" id="fx_o"></label></div><div class="row"><button class="pri" onclick="fxSave()">حفظ</button><button onclick="fxLoad()">تحميل بصمة اليوم</button></div><div class="mut">اترك الوقت فاضياً لمسح البصمة. التعديل ممنوع في الأشهر المقفولة. التعديل اليدوي بيتسجل بدون موقع.</div></div>'},
 ad:function(){if(isArea)return adArea();var rl=R();
- var pd=S.users.filter(function(u){return!u.ok}).map(function(u){return'<div class="row"><b>'+esc(u.name)+'</b><button class="sm pri" onclick="ed(\'users\',\''+u.id+'\',\'ok\',true)">موافقة</button></div>'}).join('');
+ var pd=S.users.filter(function(u){return!u.ok}).map(function(u){return'<div class="row" style="justify-content:space-between;margin:0 0 6px"><span style="flex:1;min-width:96px">'+esc(u.name)+(u.site?' <span class="mut">· '+esc(brN(u.site))+'</span>':'')+'</span><button class="sm pri" onclick="ed(\'users\',\''+u.id+'\',\'ok\',true)">تفعيل</button></div>'}).join('');
  var sites=S.sites.map(function(s){return'<div class="row"><input value="'+esc(s.name)+'" onchange="ed(\'sites\',\''+s.id+'\',\'name\',this.value)"><input type="number" step="any" value="'+s.lat+'" onchange="ed(\'sites\',\''+s.id+'\',\'lat\',+this.value)"><input type="number" step="any" value="'+s.lng+'" onchange="ed(\'sites\',\''+s.id+'\',\'lng\',+this.value)"><input type="number" value="'+s.r+'" style="width:80px" onchange="ed(\'sites\',\''+s.id+'\',\'r\',+this.value)"><button class="sm pri" onclick="mpPick(\''+s.id+'\')">الخريطة</button><button class="sm" onclick="here(\''+s.id+'\')">موقعي الحالي</button></div>'}).join('');
  var shs=S.shifts.map(function(s){return'<div class="row"><input value="'+esc(s.name)+'" onchange="ed(\'shifts\',\''+s.id+'\',\'name\',this.value)" style="flex:1"><label class="mut">من</label><select onchange="shSet(\''+s.id+'\',\'s\',this.value)">'+tOpts(s.s)+'</select><label class="mut">إلى</label><select onchange="shSet(\''+s.id+'\',\'e\',this.value)">'+tOpts(s.e,1)+'</select></div>'}).join('');
- var us=S.users.map(function(u){var ro=function(v){return['emp','sup','area','mgr'].map(function(k){return'<option value="'+k+'"'+(v==k?' selected':'')+'>'+{emp:'موظف',sup:'مشرف',area:'مدير منطقة',mgr:'مدير'}[k]+'</option>'}).join('')},so=function(v){return S.shifts.map(function(s){return'<option value="'+esc(s.id)+'"'+(v==s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')},io=function(v){return S.sites.map(function(s){return'<option value="'+esc(s.id)+'"'+(v==s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')};return'<tr><td>'+esc(u.name)+'</td><td><select onchange="ed(\'users\',\''+u.id+'\',\'role\',this.value)">'+ro(u.role)+'</select>'+(u.role=='area'?'<div class="mut" style="margin-top:4px;line-height:1.9">'+'الفروع: '+(S.sites.length?S.sites.map(function(s){return'<label style="display:inline-block;margin-inline-end:8px;white-space:nowrap"><input type="checkbox" '+((u.msites||[]).indexOf(s.id)>-1?'checked':'')+' onchange="setMsites(\''+u.id+'\',\''+s.id+'\',this.checked)"> '+esc(s.name)+'</label>'}).join(''):'<span>لا توجد فروع</span>')+(u.msites&&u.msites.length?'':' <span class="tag t-warn">كل الفروع</span>')+'</div>':'')+'</td><td><select onchange="ed(\'users\',\''+u.id+'\',\'shift\',this.value)">'+so(u.shift)+'</select></td><td><select onchange="ed(\'users\',\''+u.id+'\',\'site\',this.value)">'+io(u.site)+'</select></td><td>'+(u.id==real?'':(u.ok?'<button class="sm no" onclick="suspendUser(\''+u.id+'\',false)">إيقاف</button>':'<span class="tag t-bad">موقوف</span> <button class="sm pri" onclick="suspendUser(\''+u.id+'\',true)">تفعيل</button>'))+'</td><td>'+(u.id==real?'':'<button class="sm" onclick="pwSend(\''+u.id+'\')">إرسال رابط استرداد</button>')+'</td></tr>'}).join('');
+ var us=S.users.filter(function(u){return u.ok}).map(function(u){var ro=function(v){return['emp','sup','area','mgr'].map(function(k){return'<option value="'+k+'"'+(v==k?' selected':'')+'>'+{emp:'موظف',sup:'مشرف',area:'مدير منطقة',mgr:'مدير'}[k]+'</option>'}).join('')},so=function(v){return S.shifts.map(function(s){return'<option value="'+esc(s.id)+'"'+(v==s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')},io=function(v){return S.sites.map(function(s){return'<option value="'+esc(s.id)+'"'+(v==s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')};return'<tr><td>'+esc(u.name)+'</td><td><select onchange="ed(\'users\',\''+u.id+'\',\'role\',this.value)">'+ro(u.role)+'</select>'+(u.role=='area'?'<div class="mut" style="margin-top:4px;line-height:1.9">'+'الفروع: '+(S.sites.length?S.sites.map(function(s){return'<label style="display:inline-block;margin-inline-end:8px;white-space:nowrap"><input type="checkbox" '+((u.msites||[]).indexOf(s.id)>-1?'checked':'')+' onchange="setMsites(\''+u.id+'\',\''+s.id+'\',this.checked)"> '+esc(s.name)+'</label>'}).join(''):'<span>لا توجد فروع</span>')+(u.msites&&u.msites.length?'':' <span class="tag t-warn">كل الفروع</span>')+'</div>':'')+'</td><td><select onchange="ed(\'users\',\''+u.id+'\',\'shift\',this.value)">'+so(u.shift)+'</select></td><td><select onchange="ed(\'users\',\''+u.id+'\',\'site\',this.value)">'+io(u.site)+'</select></td><td>'+(u.id==real?'':(u.ok?'<button class="sm no" onclick="suspendUser(\''+u.id+'\',false)">إيقاف</button>':'<span class="tag t-bad">موقوف</span> <button class="sm pri" onclick="suspendUser(\''+u.id+'\',true)">تفعيل</button>'))+'</td><td>'+(u.id==real?'':'<button class="sm" onclick="pwSend(\''+u.id+'\')">إرسال رابط استرداد</button>')+'</td></tr>'}).join('');
  var ri=function(k,l,v){return'<div class="row"><label style="min-width:210px">'+l+'</label><input class="num" type="number" step="any" value="'+v+'" onchange="setRule(\''+k+'\',+this.value)"></div>'};
  var rf=function(k,l,h,v){return'<div class="row" style="justify-content:space-between;align-items:center;gap:8px"><div style="flex:1"><div>'+l+'</div><div class="mut" style="font-size:12px">'+h+'</div></div><input class="num" type="number" step="0.05" min="0" value="'+v+'" onchange="setRule(\''+k+'\',+this.value)"><button class="sm" onclick="setRule(\''+k+'\',1)">١:١</button></div>'};
- return(pd?'<div class="card warnc"><h3>حسابات بانتظار الموافقة</h3>'+pd+'</div>':'')+
+ return(pd?'<div class="card warnc"><h3>حسابات غير مفعّلة</h3>'+pd+'<div class="mut">الحساب الجديد اللي بيسجّل لوحده بيستنى تفعيلك من هنا. وحساب الموظف اللي استقال واتلغى بيظهر هنا كمان — بصماته وكشوفه وإجازاته وسلفه محفوظة، و«تفعيل» بيرجّعه زي الأول.</div></div>':'')+
  '<div class="card"><h3>مواقع العمل</h3><div class="mut">الاسم / خط العرض / خط الطول / النطاق بالمتر</div>'+sites+'<div class="row"><button class="sm pri" onclick="addSite()">+ موقع جديد</button></div><div class="mut">وإنت واقف في مكان العمل اضغط «موقعي الحالي» عشان تضبط الإحداثيات، أو اضغط «الخريطة» وحدد مكان الفرع بالدس عليه. ممكن تضيف أكتر من فرع وتحدد لكل موظف فرعه.</div></div>'+
  '<div class="card"><h3>أنواع الشيفتات</h3>'+shs+'<div class="row"><button class="sm pri" onclick="addShift()">+ شيفت جديد</button></div><div class="mut">الشيفت اللي بينتهي منتصف الليل اختار له <b>24:00 (نهاية اليوم)</b> من قائمة «إلى». متختارش 23:59 — الفرق دقيقة، بس بيلخبط حساب الانصراف بعد منتصف الليل والوردية الليلية.</div></div>'+
  '<div class="card"><h3>قواعد المرتبات</h3><div class="row"><label style="min-width:210px">اسم الشركة (يظهر في الكشف)</label><input value="'+esc(S.company)+'" onchange="S.company=this.value;save();toast(\'تم الحفظ\')"></div>'+
@@ -738,8 +739,8 @@ function dec(id,st){var l=S.leaves.find(function(x){return x.id==id});if(!l)retu
 function setS(u,d,v){if(S.closed[d.slice(0,7)]){toast('هذا الشهر مقفل');render();return}S.sched[u]=S.sched[u]||{};S.sched[u][d]=v;save();toast('تم تحديث الشيفت')}
 function ed(k,id,f,v){if(k=='users'&&id==real&&((f=='role'&&v!='mgr')||(f=='ok'&&v!==true))){toast('لا يمكنك تغيير صلاحيتك أنت');render();return}
  if(isArea&&k=='users'&&f!='site'){toast('مدير المنطقة بيغيّر الفرع بس');render();return}
+ if(k=='users'&&f=='site'&&!adm){setEmpSite(id,v);return}
  var o=S[k].find(function(x){return x.id==id});if(!o)return;var was=o[f];o[f]=v;
- if(isArea&&k=='users'){W('users/'+id,{site:v},true).then(function(){toast('تم تغيير الفرع');var sn=(S.sites.find(function(z){return z.id==v})||{}).name||v;aud('فرع الموظف',id,o.name,'الفرع: '+sn)}).catch(function(){o.site=was;toast('تعذّر حفظ الفرع — راجع الصلاحيات');render()});return}
  save();toast('تم الحفظ');
  if(k=='sites'&&isArea)aud('موقع فرع',id,o.name||'',({name:'الاسم',lat:'خط العرض',lng:'خط الطول',r:'النطاق (م)'}[f]||f)+': '+v);
  if(k=='users'&&(f=='lvbal'||f=='lvq'))aud('رصيد إجازات',id,o.name,(f=='lvbal'?'الرصيد':'الإجازة السنوية')+': '+f2(v||0)+' (كان '+f2(was||0)+')');
@@ -1547,7 +1548,7 @@ V.today=(function(f){return function(){
 /* ---------- 9) صور البصمة للمدير/المشرف ---------- */
 V.tm=(function(f){return function(){var d=today,L=team().filter(function(u){var a=A(u.id,d);return a.in||a.out});
  var h=L.length?'<div class="card"><h3>صور البصمة اليوم</h3>'+L.map(function(u){var a=A(u.id,d);return'<div class="row" style="justify-content:space-between;margin:0"><span>'+esc(u.name)+'</span><span class="mut">'+(a.in||'—')+' / '+(a.out||'—')+(a.pend?' · قيد الإرسال':'')+'</span><button class="sm" onclick="phOpen(\''+u.id+'\',\''+d+'\')">📷 عرض</button></div>'}).join('')+'</div>':'';
- return f()+h+acctCard()}})(V.tm);
+ return f()+h+acctCard()+archCard()}})(V.tm);
 
 /* ---------- 10) سجل التدقيق: آخر 30 يوم/200 عملية + الأقدم عند الطلب ---------- */
 var AUDEND=false;
@@ -1608,22 +1609,57 @@ function setMsites(id,sid,on){
   aud('فروع مدير المنطقة',id,o.name,a.length?a.map(function(x){var s=S.sites.filter(function(z){return z.id==x})[0];return(s&&s.name)||x}).join('، '):'كل الفروع');
  }).catch(function(){o.msites=on?(o.msites||[]).filter(function(x){return x!=sid}):(o.msites||[]).concat([sid]);toast('تعذّر الحفظ');render()});
 }
+/* ================= v9c: المشرف ومدير المنطقة يحددوا فرع الموظف ================= */
+function siteOptsFor(v){var r=U(real)||{},L=(r.role=='area')?S.sites.filter(function(s){return inMySites(s.id)}):S.sites.slice();
+ if(v&&!L.some(function(s){return s.id==v})){var c=S.sites.filter(function(s){return s.id==v})[0];if(c)L=[c].concat(L)}
+ return L.map(function(s){return'<option value="'+esc(s.id)+'"'+(v==s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')}
+function canSetSite(uid){var r=U(real)||{},o=U(uid);
+ if(!r||!o||me!=real)return false;
+ if(r.role!='sup'&&r.role!='area')return false;
+ if(o.role!='emp'||uid==real)return false;
+ return inScope(o)}
+function canRestoreAcct(u){return !!u&&canSetSite(u.id)&&u.pwv!=null}
+function setEmpSite(uid,sid){var r=U(real)||{},o=U(uid);
+ if(!canSetSite(uid)){toast('مش مسموح تغيّر فرع الموظف ده');render();return}
+ if(!o.ok){toast('حساب الموظف ده ملغي — رجّعه الأول من «حسابات ملغية»');render();return}
+ var tgt=S.sites.filter(function(s){return s.id==sid})[0];
+ if(!tgt){toast('اختر فرع من القائمة');render();return}
+ if(r.role=='area'&&!inMySites(sid)){toast('الفرع ده مش من فروعك');render();return}
+ if(o.site==sid){render();return}
+ var was=o.site;o.site=sid;render();
+ W('users/'+uid,{site:sid},true).then(function(){
+  var wn=(S.sites.filter(function(z){return z.id==was})[0]||{}).name||'—';
+  toast('تم تغيير فرع '+o.name+' إلى '+tgt.name);
+  aud('فرع الموظف',uid,o.name,'الفرع: '+tgt.name+' (كان '+wn+')');
+ }).catch(function(){o.site=was;toast('تعذّر حفظ الفرع — راجع الصلاحيات');render()});
+}
 /* ================= v9b: إيقاف/تفعيل حساب موظف ================= */
 function acctCard(){
  if(adm||!isStaffU())return'';
- var rows=S.users.filter(function(u){return u.role=='emp'}).map(function(u){
-  return'<div class="row" style="justify-content:space-between;margin:0 0 6px"><span>'+esc(u.name)+(u.site?' <span class="mut">· '+esc((S.sites.filter(function(z){return z.id==u.site})[0]||{}).name||'')+'</span>':'')+'</span>'+(u.ok?'<button class="sm no" onclick="suspendUser(\''+u.id+'\',false)">إيقاف الحساب</button>':'<span class="tag t-bad">موقوف</span> <button class="sm pri" onclick="suspendUser(\''+u.id+'\',true)">تفعيل الحساب</button>')+'</div>'}).join('');
- return'<div class="card"><h3>حسابات الفريق</h3>'+(rows||'<div class="mut">لا يوجد موظفون</div>')+'<div class="mut">إيقاف الحساب بيمنع الموظف من الدخول والبصمة على طول، وسجله وبصماته بتفضل محفوظة. وتقدر ترجّعه شغّال في أي وقت.</div></div>';
+ var list=S.users.filter(function(u){return u.role=='emp'&&u.ok&&inScope(u)}).sort(function(a,b){return String(a.name).localeCompare(String(b.name),'ar')});
+ var rows=list.map(function(u){
+  var sc=canSetSite(u.id)?'<select style="max-width:42%;flex:0 1 auto;font-size:14px;padding:6px 8px" onchange="setEmpSite(\''+u.id+'\',this.value)">'+siteOptsFor(u.site)+'</select>':'<span class="mut">'+esc(brN(u.site)||'—')+'</span>';
+  return'<div class="row" style="justify-content:space-between;margin:0 0 6px;gap:6px;flex-wrap:nowrap"><span style="flex:1 1 auto;min-width:0;overflow-wrap:anywhere;line-height:1.35">'+esc(u.name)+'</span>'+sc+(canSetSite(u.id)?'<button class="sm no" style="flex:0 0 auto" onclick="suspendUser(\''+u.id+'\',false)">إلغاء</button>':'')+'</div>'}).join('');
+ return'<div class="card"><h3>حسابات الفريق وفرع كل واحد</h3>'+(rows||'<div class="mut">لا يوجد موظفون</div>')+'<div class="mut">اختيار الفرع بيتحفظ فورًا وبيتسجل في سجل التدقيق. «إلغاء» بيشيل حساب الموظف من كل القوايم ويمنعه من الدخول والبصمة، وتاريخه (بصمات وكشوف وإجازات وسلف) بيفضل محفوظ زي ما هو.</div></div>';
+}
+function archCard(){
+ if(adm||!isStaffU()||me!=real)return'';
+ var L=S.users.filter(function(u){return u.role=='emp'&&!u.ok&&inScope(u)});
+ if(!L.length)return'';
+ var rows=L.map(function(u){return'<div class="row" style="justify-content:space-between;margin:0 0 6px"><span style="flex:1;min-width:96px">'+esc(u.name)+' <span class="mut">· '+esc(brN(u.site)||'—')+'</span></span>'+(canRestoreAcct(u)?'<button class="sm pri" onclick="suspendUser(\''+u.id+'\',true)">رجّع الحساب</button>':'<span class="mut">مستني موافقة المدير</span>')+'</div>'}).join('');
+ return'<div class="card"><h3>حسابات ملغية</h3>'+rows+'<div class="mut">دي حسابات موظفين استقالوا واتلغت. مش بتظهر في أي قايمة ومش بتقدر تدخل التطبيق، لكن بصماتهم وكشوف مرتباتهم وإجازاتهم وسلفهم محفوظة زي ما هي. «رجّع الحساب» بيرجّعهم زي الأول. والحسابات الجديدة اللي لسه مستنية موافقة المدير بتظهر هنا من غير زرار — دي عند المدير.</div></div>';
 }
 function suspendUser(id,v){
  var o=U(id);if(!o)return;
- if(v===false&&id==real){toast('مش هتقدر توقف حسابك');return}
+ if(v===false&&id==real){toast('مش هتقدر تلغي حسابك');return}
  if(o.role!='emp'){toast('ده لحسابات الموظفين بس');return}
- if(!confirm(v===false?('إيقاف حساب '+o.name+'؟ مش هيقدر يدخل التطبيق ولا يبصم، وسجله وبصماته هتفضل محفوظة.'):('إرجاع حساب '+o.name+' شغّال تاني؟')))return;
+ if(!adm&&!canSetSite(id)){toast('الموظف ده مش في نطاقك');render();return}
+ if(!adm&&v===true&&!canRestoreAcct(o)){toast('الحساب ده لسه مستني موافقة المدير — المدير بس اللي يفعّله');render();return}
+ if(!confirm(v===false?('إلغاء حساب '+o.name+'؟\nهيختفي من كل القوايم ومن شاشة الفريق، ومش هيقدر يدخل التطبيق ولا يبصم.\nبصماته وكشوف مرتباته وإجازاته وسلفه هتفضل محفوظة زي ما هي، وتقدر ترجّعه في أي وقت.'):('إرجاع حساب '+o.name+' شغّال تاني؟\nهيرجع يظهر في القوايم ويقدر يدخل ويبصم زي الأول.')))return;
  var was=o.ok;o.ok=v;render();
  if(adm){save()}
  else{W('users/'+id,{ok:v},true).catch(function(){o.ok=was;toast('تعذّر الحفظ — راجع الصلاحيات');render()})}
- aud(v===false?'إيقاف حساب':'تفعيل حساب',id,o.name,v===false?'الحساب اتوقف':'الحساب رجع مفعّل');
+ aud(v===false?'إلغاء حساب':'تفعيل حساب',id,o.name,v===false?'الحساب اتلغى والتاريخ محفوظ':'الحساب رجع مفعّل');
 }
 /* ================= v9: مدير المنطقة ================= */
 var AE={busy:false,pw:'',em:'',nm:''};
@@ -1631,10 +1667,10 @@ function adArea(){
  var sites=S.sites.filter(function(s){return inMySites(s.id)}).map(function(s){return'<div class="row"><input value="'+esc(s.name)+'" onchange="ed(\'sites\',\''+s.id+'\',\'name\',this.value)"><input type="number" step="any" value="'+s.lat+'" onchange="ed(\'sites\',\''+s.id+'\',\'lat\',+this.value)"><input type="number" step="any" value="'+s.lng+'" onchange="ed(\'sites\',\''+s.id+'\',\'lng\',+this.value)"><input type="number" value="'+s.r+'" style="width:80px" onchange="ed(\'sites\',\''+s.id+'\',\'r\',+this.value)"><button class="sm pri" onclick="mpPick(\''+s.id+'\')">الخريطة</button><button class="sm" onclick="here(\''+s.id+'\')">موقعي الحالي</button></div>'}).join('');
  var so=S.sites.filter(function(s){return inMySites(s.id)}).map(function(s){return'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>'}).join('');
  var sho=S.shifts.map(function(s){return'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>'}).join('');
- var rows=S.users.filter(function(u){return u.role=='emp'&&inMySites(u.site)}).map(function(u){
-  var io=S.sites.map(function(s){return'<option value="'+esc(s.id)+'"'+(u.site==s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('');
+ var rows=S.users.filter(function(u){return u.role=='emp'&&u.ok&&inMySites(u.site)}).map(function(u){
+  var io=siteOptsFor(u.site);
   var sn=(S.shifts.filter(function(z){return z.id==u.shift})[0]||{}).name||'—';
-  return'<tr><td>'+esc(u.name)+'</td><td><select onchange="ed(\'users\',\''+u.id+'\',\'site\',this.value)">'+io+'</select></td><td>'+esc(sn)+'</td><td>'+(u.base0!=null?f2(u.base0):'—')+'</td><td>'+(u.ok?'<button class="sm no" onclick="suspendUser(\''+u.id+'\',false)">إيقاف</button>':'<button class="sm pri" onclick="suspendUser(\''+u.id+'\',true)">تفعيل</button>')+'</td></tr>'}).join('');
+  return'<tr><td>'+esc(u.name)+'</td><td><select onchange="setEmpSite(\''+u.id+'\',this.value)">'+io+'</select></td><td>'+esc(sn)+'</td><td>'+(u.base0!=null?f2(u.base0):'—')+'</td><td>'+(u.ok?'<button class="sm no" onclick="suspendUser(\''+u.id+'\',false)">إلغاء</button>':'<button class="sm pri" onclick="suspendUser(\''+u.id+'\',true)">تفعيل</button>')+'</td></tr>'}).join('');
  var ae=AE.pw?'<div class="card warnc"><h3>تم إنشاء الحساب</h3><div class="mut">'+esc(AE.nm)+' — <span dir="ltr">'+esc(AE.em)+'</span></div><div class="row"><b dir="ltr" style="font-size:18px">'+esc(AE.pw)+'</b></div><div class="mut">دي كلمة السر المؤقتة — بتظهر مرة واحدة. ابعتها للموظف، وهو بيغيّرها أول ما يدخل من «حسابي».</div></div>':'';
  var noM=areaAll()?'<div class="card warnc"><h3>فروعك لسه مش محددة</h3><div class="mut">المدير لسه ما حددش الفروع اللي بتديرها، فإنت شايف كل الفروع دلوقتي. كلّمه يحددها من «الإعدادات ← الموظفون».</div></div>':'';
  return noM+'<div class="card"><h3>مواقع العمل</h3><div class="mut">الاسم / خط العرض / خط الطول / النطاق بالمتر</div>'+sites+'<div class="mut">اضغط «الخريطة» وحدد مكان الفرع بالدس عليه أو اسحب العلامة الزرقاء، واضبط النطاق. أو وإنت واقف في الفرع اضغط «موقعي الحالي».</div></div>'+
