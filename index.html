@@ -5,6 +5,7 @@
 <title>حضور بيت المخبوزات</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#245506">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="المخبوزات">
@@ -337,7 +338,26 @@ async function boot(){
 }
 
 function D_(p){return fb.F.doc(fb.db,p)}
-function W(p,data,merge){return fb.F.setDoc(D_(p),data,merge?{merge:true}:undefined)}
+function W0(p,data,merge){return fb.F.setDoc(D_(p),data,merge?{merge:true}:undefined)}
+function W(p,data,merge){return W0(p,data,merge).catch(function(e){var c=(e&&e.code)||'';
+ if(navigator.onLine===false||/unavailable|deadline-exceeded|network-request-failed|internal|cancelled/.test(c)){
+  var i=-1;WQ.forEach(function(x,j){if(x.p==p)i=j});var it={p:p,d:data,m:!!merge};
+  if(i>-1)WQ[i]=it;else WQ.push(it);sysRefresh();return true}
+ throw e})}
+function wqFlush(){if(!WQ.length||QBUSY||!fb.db||!real||navigator.onLine===false)return;var list=WQ.slice();WQ=[];
+ list.forEach(function(it){W0(it.p,it.d,it.m).catch(function(e){var c=(e&&e.code)||'';
+  if(/unavailable|deadline-exceeded|network-request-failed|internal|cancelled/.test(c)){WQ.push(it)}
+  else{toast('تعديل ما اترفعش: '+c)}})});sysRefresh()}
+setInterval(wqFlush,20000);window.addEventListener('online',function(){wqFlush();if(Q.length)flushQ()});
+var _sysT=null;
+function sysRefresh(){if(_sysT)return;_sysT=setTimeout(function(){_sysT=null;try{render()}catch(e){}},600)}
+function devShared(){try{var d=today,m={};Object.keys(S.att||{}).forEach(function(u){var a=(S.att[u]||{})[d];if(!a||!a.dev)return;(m[a.dev]=m[a.dev]||[]).push(u)});var o=[];Object.keys(m).forEach(function(k){if(m[k].length>1)o.push(m[k])});return o}catch(e){return[]}}
+function sysBanner(){var b='',C='<div class="card warnc">';
+ if(Q.length)b+=C+'<b>'+Q.length+'</b> بصمة محفوظة على الموبايل، هتترفع لوحدها أول ما النت يرجع.</div>';
+ if(WQ.length)b+=C+'<b>'+WQ.length+'</b> تعديل مستني النت، هيتحفظ لوحده.</div>';
+ if(role=='mgr'||role=='area'){var s=devShared();if(s.length)b+=C+'⚠ نفس الجهاز مستخدم لحساب أكتر من موظف النهاردة: '+s.map(function(a){return a.map(function(u){return nm(u)}).join(' و ')}).join(' · ')+'</div>'}
+ return b}
+
 function listen(ref,ok){unsubs.push(fb.F.onSnapshot(ref,ok,function(e){toast('خطأ في قراءة البيانات: '+(e.code||''))}))}
 function listenD(ref,ok){dunsubs.push(fb.F.onSnapshot(ref,ok,function(e){toast('خطأ في قراءة البيانات: '+(e.code||''))}))}
 function teardown(){unsubs.concat(dunsubs).forEach(function(f){try{f()}catch(e){}});unsubs=[];dunsubs=[];
@@ -400,7 +420,7 @@ function rebuild(){
  var ru=raw.users[real];if(!usersLoaded||!ru)return;
  adm=ru.role=='mgr';isArea=ru.role=='area';
  if(role!==ru.role){role=ru.role;setupData()}
- S.users=Object.keys(raw.users).map(function(id){var r=raw.users[id];return{id:id,name:r.name||'موظف',role:r.role||'emp',site:r.site,shift:r.shift,ok:r.ok!==false,lvq:r.lvq,lvbal:r.lvbal,email:r.email||'',pwv:r.pwv,base0:r.base0,msites:r.msites||[],psites:r.psites||[]}});
+ S.users=Object.keys(raw.users).map(function(id){var r=raw.users[id];return{dev:r.dev||'',id:id,name:r.name||'موظف',role:r.role||'emp',site:r.site,shift:r.shift,ok:r.ok!==false,lvq:r.lvq,lvbal:r.lvbal,email:r.email||'',pwv:r.pwv,base0:r.base0,msites:r.msites||[],psites:r.psites||[]}});
  if(!U(me))me=real;
  sync();if(adm)save();refresh();
 }
@@ -831,12 +851,12 @@ function fxSave(){var u=document.getElementById('fx_u').value,d=document.getElem
  W('att/'+u+'_'+d,{uid:u,date:d,mon:d.slice(0,7),tin:i||null,tout:o||null,sin:null,sout:null,lock:false},true).then(function(){
   aud('تعديل بصمة',u,nm(u),d+' — الحضور: '+(i||'مسح')+' (كان '+(b.in||'—')+') · الانصراف: '+(o||'مسح')+' (كان '+(b.out||'—')+')'+(b.lock?' (اليوم كان مقفول من جهاز البصمة)':''));
   toast('تم الحفظ')}).catch(function(){toast('تعذّر الحفظ')})}
-function render(){if(!real||!raw.me)return;if(raw.me.ok===false){showWait();return}if(!U(me))return;var u=U(me),t=tabs();if(!t.some(function(x){return x[0]==tab})&&tab!='more'&&tab!='acct')tab='today';
+function render(){if(!real||!raw.me)return;if(devGuard())return;if(raw.me.ok===false){showWait();return}if(!U(me))return;var u=U(me),t=tabs();if(!t.some(function(x){return x[0]==tab})&&tab!='more'&&tab!='acct')tab='today';
  var lab={more:'المزيد',acct:'حسابي'};t.forEach(function(x){lab[x[0]]=x[1]});
  var rn=(U(real)||{}).name||'';
  var badge=function(id){var n=0;if(id=='rq'||id=='more')n=pendLeaves().length+restPend().length;if(id=='more'&&adm)n+=pend();return n?'<i class="bdg">'+n+'</i>':''};
  var nav=mainNav().map(function(id){var on=id==tab||(id=='more'&&['more','acct'].indexOf(tab)>-1||(id=='more'&&mainNav().indexOf(tab)<0));return'<button class="'+(on?'on':'')+'" onclick="tab=\''+id+'\';window.scrollTo(0,0);render()">'+ico(id)+'<span>'+(id=='more'?'المزيد':lab[id])+'</span>'+badge(id)+'</button>'}).join('');
- document.getElementById('app').innerHTML='<header class="top"><div class="hl"><img class="hlogo" alt="" src="'+LOGO+'"><div><div class="co">'+esc(S.company||'نظام الحضور والانصراف')+'</div><div class="pg">'+esc(lab[tab]||'')+(me!=real?' — معاينة '+esc(nm(me)):'')+'</div></div></div><button class="av" onclick="tab=\'acct\';render()">'+esc((rn||'؟').trim().charAt(0))+'</button></header><main>'+V[tab]()+'</main><nav class="bn">'+nav+'</nav><button class="fab" onclick="asOpen()" aria-label="المساعد">💬</button>'}
+ document.getElementById('app').innerHTML='<header class="top"><div class="hl"><img class="hlogo" alt="" src="'+LOGO+'"><div><div class="co">'+esc(S.company||'نظام الحضور والانصراف')+'</div><div class="pg">'+esc(lab[tab]||'')+(me!=real?' — معاينة '+esc(nm(me)):'')+'</div></div></div><button class="av" onclick="tab=\'acct\';render()">'+esc((rn||'؟').trim().charAt(0))+'</button></header><main>'+sysBanner()+V[tab]()+'</main><nav class="bn">'+nav+'</nav><button class="fab" onclick="asOpen()" aria-label="المساعد">💬</button>'}
 
 /* ================= v3: سلف + مستندات + عقد + تقييم + تقارير ================= */
 var DR={},LZ={},HRS={u:null},RPV='att',EVM=today.slice(0,7),ATL={u:null,m:null,busy:false},ATLD={};
@@ -1411,6 +1431,8 @@ var _as3=asAnswer;asAnswer=async function(raw){var q=nrm(raw),mgr=adm&&me==real,
 
 /* ---------- 1) طابور البصمة أوفلاين (localStorage) ---------- */
 var QK='attq_v7',QERRK='attqerr_v7',QBUSY=false;
+var DEVID=(function(){try{var v=localStorage.getItem('bk_dev');if(!v){v='d'+Math.random().toString(36).slice(2,9);localStorage.setItem('bk_dev',v)}return v}catch(e){return 'na'}})();
+var WQ=[];
 function qRead(k){try{var a=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 var Q=qRead(QK),QERR=qRead(QERRK);
 function qSave(){try{localStorage.setItem(QK,JSON.stringify(Q))}catch(e){}}
@@ -1422,6 +1444,7 @@ function qErr(m){QERR=[{m:m,ts:Date.now()}].concat(QERR).slice(0,10);try{localSt
 function sendPunch(coll,uid,d,pl,type,t,site,restDay,img){
  var data={},srv={};
  Object.keys(pl).forEach(function(k){if(k=='sin'||k=='sout')srv[k]=1;else data[k]=pl[k]});
+ data.dev=DEVID;
  qPut({path:coll+'/'+uid+'_'+d,coll:coll,uid:uid,date:d,type:type,t:t,ts:Date.now(),site:site?site.name:'',data:data,srv:srv,img:img||'',rest:restDay?1:0});
  flushQ();
 }
@@ -1756,6 +1779,26 @@ async function aeAdd(){
  AE.busy=false;render();
 }
 V.ad=(function(f){return function(){if((U(me)||{}).role!='mgr')return adSup();return f()+visCard()+bkCard()}})(V.ad);
+var _devTried=false;
+function devGuard(){
+ var d=raw.me&&raw.me.dev, r=(U(real)||{}).role;
+ if(!d){ if(!_devTried){_devTried=true; try{ W('users/'+real,{dev:DEVID,devAt:(fb.F&&fb.F.serverTimestamp)?fb.F.serverTimestamp():Date.now()},true).catch(function(e){var c=(e&&e.code)||'';if(/permission|unauth/.test(c))toast('مش قادر أربط الجهاز، راجع صلاحيات Firestore')}) }catch(_e){} } return false }
+ if(d!=DEVID && r!='mgr'){ devBlock(); return true }
+ return false
+}
+function devBlock(){var a=document.getElementById("app");if(!a)return;
+ a.innerHTML='<div class="card auth"><img class="alogo" alt="" src="'+LOGO+'"><h1>الحساب مربوط بموبايل تاني</h1><div class="mut">الحساب ده متسجل على موبايل تاني. لو غيّرت موبايلك، كلّم المدير يفكّ الربط ويفتحهولك من الجهاز الجديد.</div><button class="pri" onclick="logout()">تسجيل الخروج</button></div>'}
+function devCard(){
+ if((U(me)||{}).role!='mgr')return '';
+ var L=S.users.filter(function(u){return u.dev});
+ return '<div class="card"><h3>ربط الأجهزة</h3>'+(L.length?L.map(function(u){return '<div class="row" style="justify-content:space-between;margin:6px 0"><span>'+esc(u.name)+'</span><button class="sm no" onclick="devReset(&quot;'+u.id+'&quot;)">فكّ الجهاز</button></div>'}).join(''):'<div class="mut">مفيش أجهزة مربوطة لسه. كل موظف بيتربط أول مرة يدخل.</div>')+'</div>'
+}
+function devReset(uid){
+ if((U(me)||{}).role!='mgr')return;
+ W('users/'+uid,{dev:''},true).then(function(){toast('اتفكّ، وهيرتبط بجهاز جديد أول مرة يدخل');var u=S.users.find(function(x){return x.id==uid});if(u)u.dev='';render()}).catch(function(){toast('تعذّر')})
+}
+
+V.ad=(function(f){return function(){if((U(me)||{}).role!='mgr')return adSup();return devCard()+f()}})(V.ad);
 /* ================= v10: المشرف ومدير المنطقة — «مواقع العمل والموظفين» و«إعداد المرتبات» بس ================= */
 function adSup(){
  var r=U(me)||{},ar=(r.role=='area'),ids=(ar?mySites():(r.site?[r.site]:[])),sites=S.sites.filter(function(s){return ids.indexOf(s.id)>-1}),head;
