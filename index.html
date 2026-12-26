@@ -369,7 +369,7 @@ function devShared(){try{var d=today,m={};Object.keys(S.att||{}).forEach(functio
 function sysBanner(){var b='',C='<div class="card warnc">';
  if(Q.length)b+=C+'<b>'+Q.length+'</b> بصمة محفوظة على الموبايل، هتترفع لوحدها أول ما النت يرجع.</div>';
  if(WQ.length)b+=C+'<b>'+WQ.length+'</b> تعديل مستني النت، هيتحفظ لوحده.</div>';
- if(role=='mgr'||role=='area'){var s=devShared();if(s.length)b+=C+'⚠ نفس الجهاز مستخدم لحساب أكتر من موظف النهاردة: '+s.map(function(a){return a.map(function(u){return nm(u)}).join(' و ')}).join(' · ')+'</div>'}
+ if(role=='mgr'||role=='area'){var s=devShared();if(s.length)b+=C+'⚠ الجهاز ده مستخدم النهاردة لحساب أكتر من موظف: '+s.map(function(a){return a.map(function(u){return nm(u)}).join(' و ')}).join(' · ')+' — البصمة من الجهاز ده مرفوضة للحساب التاني</div>'}
  return b}
 
 function listen(ref,ok){unsubs.push(fb.F.onSnapshot(ref,ok,function(e){toast('خطأ في قراءة البيانات: '+(e.code||''))}))}
@@ -418,6 +418,7 @@ function setupData(){
  listenD(staff?F.query(F.collection(fb.db,'tasks'),F.where('date','>=',addD(today,-7))):F.query(F.collection(fb.db,'tasks'),F.where('uid','==',real),F.where('mon','in',mons)),function(s){S.tasks=[];s.docs.forEach(function(d){var x=d.data();if(!OKID.test(d.id))return;x.id=d.id;S.tasks.push(x)});refresh()});
  if(role=='mgr')listenD(F.collection(fb.db,'imps'),function(s){S.imps=[];s.docs.forEach(function(d){var x=d.data();x.id=d.id;S.imps.push(x)});refresh()});
  if(role=='mgr')listenD(F.query(F.collection(fb.db,'nlog'),F.where('at','>=',new Date(Date.now()-30*864e5)),F.orderBy('at','desc'),F.limit(300)),function(s){NL=NL||[];NL=[];s.docs.forEach(function(d){var x=d.data();x.id=d.id;NL.push(x)});NL.sort(function(a,b){var dd=(ms(b.at)||0)-(ms(a.at)||0);return dd||(a.id<b.id?1:a.id>b.id?-1:0)});if(tab=='nl')refresh()});
+ if(role=='mgr')listenD(F.query(F.collection(fb.db,'prej'),F.orderBy('at','desc'),F.limit(200)),function(s){PREJ=[];s.docs.forEach(function(d){var x=d.data();x.id=d.id;PREJ.push(x)});PREJ.sort(function(a,b){var dd=(ms(b.at)||0)-(ms(a.at)||0);return dd||(a.id<b.id?1:a.id>b.id?-1:0)});if(tab=='ad')refresh()});
  if(role=='mgr')listenD(F.query(F.collection(fb.db,'audit'),F.where('at','>=',new Date(Date.now()-30*864e5)),F.orderBy('at','desc'),F.limit(200)),function(s){AUD=[];s.docs.forEach(function(d){var x=d.data();x.id=d.id;AUD.push(x)});AUD.sort(function(a,b){var d=(ms(b.at)||0)-(ms(a.at)||0);return d||(a.id<b.id?1:a.id>b.id?-1:0)});refresh()});
  if(role!='emp')listenD(F.collection(fb.db,'evals'),function(s){S.evals={};s.docs.forEach(function(d){S.evals[d.id]=d.data()});refresh()});
 }
@@ -1439,7 +1440,7 @@ V.acct=function(){var u=U(real)||{};
  return'<div class="card"><h3>بياناتي</h3><div class="row"><label style="min-width:70px">الاسم</label><input id="ac_n" value="'+esc(u.name)+'" style="flex:1"><button class="sm pri" onclick="nameSave()">حفظ</button></div><div class="mut" dir="ltr" style="text-align:right">'+esc((authUser&&authUser.email)||u.email||'')+'</div></div>'+
  '<div class="card"><h3>تغيير كلمة السر</h3><input id="pw0" type="password" dir="ltr" placeholder="كلمة السر الحالية" style="width:100%;margin:4px 0"><input id="pw1" type="password" dir="ltr" placeholder="كلمة السر الجديدة (6 أحرف على الأقل)" style="width:100%;margin:4px 0"><button class="pri" onclick="pwChange()">تغيير كلمة السر</button>'+
  '<div class="mut" style="margin-top:8px">نسيت كلمة السر الحالية؟ <button class="lnk" onclick="pwMail()">ابعتلي رابط استرداد على بريدي</button></div></div>'+
- pushCard()+'<div class="card"><button class="no" onclick="logout()">تسجيل الخروج</button></div><div class="card"><div class="mut">الإصدار: v22 — صلاحيات المشرفين + تسجيل المسحوبات</div></div>'};
+ pushCard()+'<div class="card"><button class="no" onclick="logout()">تسجيل الخروج</button></div><div class="card"><div class="mut">الإصدار: v24 — كل حساب مربوط بجهاز واحد (منع من السيرفر)</div></div>'};
 async function nameSave(){var n=document.getElementById('ac_n').value.trim();if(!n){toast('اكتب الاسم');return}try{await W('users/'+real,{name:n,email:((authUser&&authUser.email)||'').toLowerCase()},true);toast('تم الحفظ')}catch(e){toast('تعذّر الحفظ')}}
 async function pwChange(){var c=document.getElementById('pw0').value,n=document.getElementById('pw1').value;if(!c||!n){toast('اكتب كلمة السر الحالية والجديدة');return}if(n.length<6){toast('كلمة السر الجديدة قصيرة (6 أحرف على الأقل)');return}
  try{var cr=fb.A.EmailAuthProvider.credential(authUser.email,c);await fb.A.reauthenticateWithCredential(authUser,cr);await fb.A.updatePassword(authUser,n);toast('تم تغيير كلمة السر');W('users/'+real,{pwv:1},true).catch(function(){});document.getElementById('pw0').value='';document.getElementById('pw1').value=''}catch(e){toast(aerr(e))}}
@@ -1762,7 +1763,7 @@ function phOpen(uid,d){
 function attOf(x){var si=ms(x.sin),so=ms(x.sout),lk=!!x.lock,off=!!x.off;
  return{in:(lk||!si||off)?(x.tin||undefined):hhms(si),out:(lk||!so||off)?(x.tout||undefined):hhms(so),
   clin:x.tin||undefined,clout:x.tout||undefined,off:off,dly:+x.dly||0,
-  gin:x.gin,gout:x.gout,sin:si,sout:so,sid:x.sid,sido:x.sido,lock:lk,
+  gin:x.gin,gout:x.gout,sin:si,sout:so,sid:x.sid,sido:x.sido,lock:lk,dev:x.dev||'',
   rest:!!x.rest,rap:x.restApprove||'pending',rby:x.restBy||'',rat:ms(x.restAt)||0}}
 function A(uid,d){var a=(S.att[uid]||{})[d];if(!a){var p=qPend(uid,d);if(p)return p;return{}}var p=qPend(uid,d);if(p)a=Object.assign({},a,p);return a}
 
@@ -2032,7 +2033,7 @@ V.ad=(function(f){return function(){if((U(me)||{}).role!='mgr')return adSup();re
 var _devTried=false;
 function devGuard(){
  var d=raw.me&&raw.me.dev, r=(U(real)||{}).role;
- if(!d){ if(!_devTried){_devTried=true; try{ W('users/'+real,{dev:DEVID,devAt:(fb.F&&fb.F.serverTimestamp)?fb.F.serverTimestamp():Date.now()},true).catch(function(e){var c=(e&&e.code)||'';if(/permission|unauth/.test(c))toast('مش قادر أربط الجهاز، راجع صلاحيات Firestore')}) }catch(_e){} } return false }
+ if(!d){ if(!_devTried){_devTried=true; try{ ensureDevice() }catch(_e){} } return false }
  if(d!=DEVID && r!='mgr'){ devBlock(); return true }
  return false
 }
@@ -2041,11 +2042,17 @@ function devBlock(){var a=document.getElementById("app");if(!a)return;
 function devCard(){
  if((U(me)||{}).role!='mgr')return '';
  var L=S.users.filter(function(u){return u.dev});
- return '<div class="card"><h3>ربط الأجهزة</h3>'+(L.length?L.map(function(u){return '<div class="row" style="justify-content:space-between;margin:6px 0"><span>'+esc(u.name)+'</span><button class="sm no" onclick="devReset(&quot;'+u.id+'&quot;)">فكّ الجهاز</button></div>'}).join(''):'<div class="mut">مفيش أجهزة مربوطة لسه. كل موظف بيتربط أول مرة يدخل.</div>')+'</div>'
+ return '<div class="card"><h3>ربط الأجهزة</h3>'+(L.length?L.map(function(u){return '<div class="row" style="justify-content:space-between;margin:6px 0"><span>'+esc(u.name)+'</span><button class="sm no" onclick="devReset(&quot;'+u.id+'&quot;)">إعادة ربط الجهاز</button></div>'}).join(''):'<div class="mut">مفيش أجهزة مربوطة لسه. كل موظف بيتربط أول مرة يدخل.</div>')+'</div>'
 }
 function devReset(uid){
  if((U(me)||{}).role!='mgr')return;
- W('users/'+uid,{dev:''},true).then(function(){toast('اتفكّ، وهيرتبط بجهاز جديد أول مرة يدخل');var u=S.users.find(function(x){return x.id==uid});if(u)u.dev='';render()}).catch(function(){toast('تعذّر')})
+ var old=(U(uid)||{}).dev||'';
+ W('users/'+uid,{dev:''},true).then(function(){
+  if(old){try{D_('devices/'+old).delete().catch(function(){})}catch(e){}}
+  try{aud('إعادة ربط الجهاز',uid,nm(uid),old?('الجهاز '+old+' اتفكّ'):'مفيش جهاز مربوط')}catch(e){}
+  toast('اتفكّ، وهيرتبط بجهاز جديد أول مرة يدخل');
+  var u=S.users.find(function(x){return x.id==uid});if(u)u.dev='';render()
+ }).catch(function(){toast('تعذّر')})
 }
 
 V.ad=(function(f){return function(){if((U(me)||{}).role!='mgr')return adSup();return devCard()+f()}})(V.ad);
@@ -2689,6 +2696,100 @@ V.nl=function(){
 V.ad=(function(f){return function(){var h=f();try{if(adm&&(U(me)||{}).role=='mgr')h=h+permCard()}catch(e){}return h}})(V.ad);
 V.dr=(function(f){return function(){var h=f();try{if(adm)h=h+prodsBulkCard()}catch(e){}return h}})(V.dr);
 /* ==== v22 end ==== */
+/* ==== v24 start ==== */
+var PREJ=[];
+var DEVOTHER=false,DEVBUSY=false;
+function ensureDevice(){
+ return new Promise(function(ok){
+  try{
+   if(!fb.db||!real||!fb.F||!fb.F.getDoc){ok('err');return}
+   var F=fb.F,md=(raw&&raw.me)?raw.me:((U(real))||{});
+   var curDev=md.dev||'';
+   if(curDev&&curDev!=DEVID){ok('bound');return}
+   var ref=F.doc(fb.db,'devices/'+DEVID);
+   var bind=function(){
+    var u=(raw&&raw.me)?raw.me:((U(real))||{});
+    if(u.dev==DEVID){ok('ok');return}
+    W('users/'+real,{dev:DEVID,devAt:(F.serverTimestamp?F.serverTimestamp():Date.now())},true).then(function(){ok('ok')},function(){
+     var u2=(raw&&raw.me)?raw.me:((U(real))||{});
+     if(u2.dev==DEVID){ok('ok');return}
+     ok(u2.dev?'bound':'err')});
+   };
+   F.getDoc(ref).then(function(s){
+    var owner=s.exists()?String((s.data()||{}).uid||''):'';
+    if(owner&&owner!=String(real)){DEVOTHER=true;ok('other');return}
+    DEVOTHER=false;
+    if(owner==String(real)){bind();return}
+    F.setDoc(ref,{uid:String(real),at:F.serverTimestamp()}).then(bind,function(){
+     F.getDoc(ref).then(function(s2){
+      var o2=s2.exists()?String((s2.data()||{}).uid||''):'';
+      if(o2&&o2!=String(real)){DEVOTHER=true;ok('other');return}
+      DEVOTHER=false;
+      if(o2==String(real)){bind();return}
+      ok('err');
+     },function(){ok('err')});
+    });
+   },function(){ok('err')});
+  }catch(e){ok('err')}
+ })}
+function devReject(why,it){
+ try{
+  var id=newId('prj');
+  W('prej/'+id,{id:id,uid:String(real),date:(it&&it.date)||today,t:(it&&it.t)||'',type:(it&&it.type)||'',dev:DEVID,why:String(why||''),by:real,at:fb.F.serverTimestamp()}).catch(function(){});
+ }catch(e){}
+ try{aud('بصمة مرفوضة',real,nm(real),String(why||'')+' — الجهاز '+DEVID)}catch(e){}
+}
+function devWhy(st){return st=='bound'?'حسابك مربوط بموبايل تاني':'الجهاز ده مربوط بحساب تاني'}
+function devRefuse(st){
+ var w=devWhy(st);
+ toast(w+' — كلّم المدير');
+ devReject(w,null);
+}
+function rejectMyQueue(why){
+ try{
+  var mine=(Q||[]).filter(function(x){return x.uid==real});
+  if(!mine.length)return;
+  mine.forEach(function(it){devReject(why,it);try{qDrop(it.path,it.type)}catch(e){}});
+  try{qErr(why+' — '+(mine.length)+' بصمة اترفضت')}catch(e){}
+  toast('البصمة اترفضت ('+why+') — كلّم المدير');
+ }catch(e){}}
+var PUNCH_V24=punch;
+punch=function(type,extra){
+ var self=this;
+ if((U(real)||{}).role=='mgr')return PUNCH_V24.call(self,type,extra);
+ ensureDevice().then(function(st){
+  if(st=='other'||st=='bound'){devRefuse(st);return}
+  PUNCH_V24.call(self,type,extra);
+ },function(){PUNCH_V24.call(self,type,extra)});
+};
+var FLUSH_V24=flushQ;
+flushQ=function(){
+ try{
+  if(!fb.db||!real)return FLUSH_V24.apply(this,arguments);
+  if((U(real)||{}).role=='mgr')return FLUSH_V24.apply(this,arguments);
+  if(!Q.length||QBUSY)return;
+  ensureDevice().then(function(st){
+   if(st=='other'||st=='bound'){rejectMyQueue(devWhy(st));return}
+   FLUSH_V24.apply(null,[]);
+  },function(){FLUSH_V24.apply(null,[])});
+ }catch(e){try{FLUSH_V24.apply(this,arguments)}catch(x){}}
+};
+var START_V24=start;
+start=function(){START_V24.apply(null,arguments);setTimeout(function(){if(real&&fb.db)ensureDevice()},1500)};
+function prejDel(id){
+ if(!adm)return;
+ fb.F.deleteDoc(D_('prej/'+id)).then(function(){PREJ=(PREJ||[]).filter(function(x){return x.id!=id});toast('اتشال من القائمة');render()}).catch(function(){toast('تعذّر')})}
+function prejCard(){
+ if(!adm)return'';
+ var L=(PREJ||[]).slice(0,30);
+ if(!L.length)return'';
+ return'<div class="card"><h3>بصمات مرفوضة</h3>'+
+  '<div class="mut">بصمات اترفضت لأن الجهاز مربوط بحساب تاني — غالبًا بصمة اتحفظت أوفلاين واتزامنت بعد كده. راجع مع الموظف، ولو موبايله اتغيّر دوس «إعادة ربط الجهاز».</div>'+
+  L.map(function(x){return'<div class="row" style="justify-content:space-between;gap:8px;margin:8px 0;padding-bottom:6px;border-bottom:1px solid var(--bd);flex-wrap:wrap;align-items:flex-start">'+
+   '<span><b>'+esc(nm(x.uid))+'</b><div class="mut">'+esc((x.date?x.date.split('-').reverse().slice(0,2).join('/'):'')+(x.t?(' — '+x.t):'')+(x.why?(' — '+x.why):''))+'</div><div class="mut" dir="ltr" style="font-size:12px;text-align:right">'+esc(x.dev||'')+'</div></span>'+
+   '<span style="white-space:nowrap"><button class="sm" onclick="devReset(\''+x.uid+'\')">إعادة ربط الجهاز</button> <button class="sm no" onclick="prejDel(\''+x.id+'\')">حذف</button></span></div>'}).join('')+'</div>'}
+V.ad=(function(f){return function(){var h=f();try{if(adm&&(U(me)||{}).role=='mgr')h=h+prejCard()}catch(e){}return h}})(V.ad);
+/* ==== v24 end ==== */
 </script>
 </body>
 </html>
