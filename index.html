@@ -419,6 +419,7 @@ function setupData(){
  if(role=='mgr')listenD(F.collection(fb.db,'imps'),function(s){S.imps=[];s.docs.forEach(function(d){var x=d.data();x.id=d.id;S.imps.push(x)});refresh()});
  if(role=='mgr')listenD(F.query(F.collection(fb.db,'nlog'),F.where('at','>=',new Date(Date.now()-30*864e5)),F.orderBy('at','desc'),F.limit(300)),function(s){NL=NL||[];NL=[];s.docs.forEach(function(d){var x=d.data();x.id=d.id;NL.push(x)});NL.sort(function(a,b){var dd=(ms(b.at)||0)-(ms(a.at)||0);return dd||(a.id<b.id?1:a.id>b.id?-1:0)});if(tab=='nl')refresh()});
  if(role=='mgr')listenD(F.query(F.collection(fb.db,'prej'),F.orderBy('at','desc'),F.limit(200)),function(s){PREJ=[];s.docs.forEach(function(d){var x=d.data();x.id=d.id;PREJ.push(x)});PREJ.sort(function(a,b){var dd=(ms(b.at)||0)-(ms(a.at)||0);return dd||(a.id<b.id?1:a.id>b.id?-1:0)});if(tab=='ad')refresh()});
+ if(role=='mgr')listenD(F.query(F.collection(fb.db,'dnew'),F.orderBy('at','desc'),F.limit(100)),function(s){DN=[];s.docs.forEach(function(d){var x=d.data();x.id=d.id;DN.push(x)});DN.sort(function(a,b){var dd=(ms(b.at)||0)-(ms(a.at)||0);return dd||(a.id<b.id?1:a.id>b.id?-1:0)});if(tab=='ad')refresh()});
  if(role=='mgr')listenD(F.query(F.collection(fb.db,'audit'),F.where('at','>=',new Date(Date.now()-30*864e5)),F.orderBy('at','desc'),F.limit(200)),function(s){AUD=[];s.docs.forEach(function(d){var x=d.data();x.id=d.id;AUD.push(x)});AUD.sort(function(a,b){var d=(ms(b.at)||0)-(ms(a.at)||0);return d||(a.id<b.id?1:a.id>b.id?-1:0)});refresh()});
  if(role!='emp')listenD(F.collection(fb.db,'evals'),function(s){S.evals={};s.docs.forEach(function(d){S.evals[d.id]=d.data()});refresh()});
 }
@@ -1440,7 +1441,7 @@ V.acct=function(){var u=U(real)||{};
  return'<div class="card"><h3>بياناتي</h3><div class="row"><label style="min-width:70px">الاسم</label><input id="ac_n" value="'+esc(u.name)+'" style="flex:1"><button class="sm pri" onclick="nameSave()">حفظ</button></div><div class="mut" dir="ltr" style="text-align:right">'+esc((authUser&&authUser.email)||u.email||'')+'</div></div>'+
  '<div class="card"><h3>تغيير كلمة السر</h3><input id="pw0" type="password" dir="ltr" placeholder="كلمة السر الحالية" style="width:100%;margin:4px 0"><input id="pw1" type="password" dir="ltr" placeholder="كلمة السر الجديدة (6 أحرف على الأقل)" style="width:100%;margin:4px 0"><button class="pri" onclick="pwChange()">تغيير كلمة السر</button>'+
  '<div class="mut" style="margin-top:8px">نسيت كلمة السر الحالية؟ <button class="lnk" onclick="pwMail()">ابعتلي رابط استرداد على بريدي</button></div></div>'+
- pushCard()+'<div class="card"><button class="no" onclick="logout()">تسجيل الخروج</button></div><div class="card"><div class="mut">الإصدار: v26 — ربط الجهاز من السيرفر + سبب واضح لو البصمة ما اتسجلتش</div></div>'};
+ pushCard()+'<div class="card"><button class="no" onclick="logout()">تسجيل الخروج</button></div><div class="card"><div class="mut">الإصدار: v27 — الحساب بيشتغل على جهازين (الأيقونة وSafari) والمدير بيوصله إشعار</div></div>'};
 async function nameSave(){var n=document.getElementById('ac_n').value.trim();if(!n){toast('اكتب الاسم');return}try{await W('users/'+real,{name:n,email:((authUser&&authUser.email)||'').toLowerCase()},true);toast('تم الحفظ')}catch(e){toast('تعذّر الحفظ')}}
 async function pwChange(){var c=document.getElementById('pw0').value,n=document.getElementById('pw1').value;if(!c||!n){toast('اكتب كلمة السر الحالية والجديدة');return}if(n.length<6){toast('كلمة السر الجديدة قصيرة (6 أحرف على الأقل)');return}
  try{var cr=fb.A.EmailAuthProvider.credential(authUser.email,c);await fb.A.reauthenticateWithCredential(authUser,cr);await fb.A.updatePassword(authUser,n);toast('تم تغيير كلمة السر');W('users/'+real,{pwv:1},true).catch(function(){});document.getElementById('pw0').value='';document.getElementById('pw1').value=''}catch(e){toast(aerr(e))}}
@@ -2032,26 +2033,29 @@ async function aeAdd(){
 V.ad=(function(f){return function(){if((U(me)||{}).role!='mgr')return adSup();return f()+visCard()+bkCard()}})(V.ad);
 var _devTried=false;
 function devGuard(){
- var d=raw.me&&raw.me.dev, r=(U(real)||{}).role;
- if(!d){ if(!_devTried){_devTried=true; try{ ensureDevice() }catch(_e){} } return false }
- if(d!=DEVID && r!='mgr'){ devBlock(); return true }
- return false
+ var m=raw.me||{}, r=(U(real)||{}).role, L=[m.dev||'',m.dev2||''].filter(function(x){return !!x});
+ if(L.indexOf(DEVID)>-1)return false
+ if(r=='mgr')return false
+ if(L.length<2){ if(!_devTried){_devTried=true; try{ ensureDevice() }catch(_e){} } return false }
+ devBlock(); return true
 }
 function devBlock(){var a=document.getElementById("app");if(!a)return;
- a.innerHTML='<div class="card auth"><img class="alogo" alt="" src="'+LOGO+'"><h1>الحساب مربوط بموبايل تاني</h1><div class="mut">الحساب ده متسجل على موبايل تاني. لو غيّرت موبايلك، كلّم المدير يفكّ الربط ويفتحهولك من الجهاز الجديد.</div><button class="pri" onclick="logout()">تسجيل الخروج</button></div>'}
+ a.innerHTML='<div class="card auth"><img class="alogo" alt="" src="'+LOGO+'"><h1>الحساب مربوط بموبايل تاني</h1><div class="mut">الحساب ده متسجل على جهازين تانيين (الأيقونة وSafari بيتحسبوا جهازين). لو غيّرت موبايلك، كلّم المدير يفكّ الربط ويفتحهولك من الجهاز الجديد.</div><button class="pri" onclick="logout()">تسجيل الخروج</button></div>'}
 function devCard(){
  if((U(me)||{}).role!='mgr')return '';
- var L=S.users.filter(function(u){return u.dev});
- return '<div class="card"><h3>ربط الأجهزة</h3>'+(L.length?L.map(function(u){return '<div class="row" style="justify-content:space-between;margin:6px 0"><span>'+esc(u.name)+'</span><button class="sm no" onclick="devReset(&quot;'+u.id+'&quot;)">إعادة ربط الجهاز</button></div>'}).join(''):'<div class="mut">مفيش أجهزة مربوطة لسه. كل موظف بيتربط أول مرة يدخل.</div>')+'</div>'
+ var L=S.users.filter(function(u){return u.dev||u.dev2});
+ return '<div class="card"><h3>ربط الأجهزة</h3>'+(L.length?L.map(function(u){
+  var k=(u.dev?1:0)+(u.dev2?1:0);
+  return '<div class="row" style="justify-content:space-between;margin:6px 0;gap:8px;align-items:center"><span>'+esc(u.name)+'<div class="mut" style="font-size:12px">'+(k>1?'جهازين':'جهاز واحد')+'</div></span><button class="sm no" onclick="devReset(&quot;'+u.id+'&quot;)">إعادة ربط الأجهزة</button></div>'}).join(''):'<div class="mut">مفيش أجهزة مربوطة لسه. كل موظف بيتربط أول مرة يدخل.</div>')+'</div>'
 }
 function devReset(uid){
  if((U(me)||{}).role!='mgr')return;
- var old=(U(uid)||{}).dev||'';
- W('users/'+uid,{dev:''},true).then(function(){
-  if(old){try{D_('devices/'+old).delete().catch(function(){})}catch(e){}}
-  try{aud('إعادة ربط الجهاز',uid,nm(uid),old?('الجهاز '+old+' اتفكّ'):'مفيش جهاز مربوط')}catch(e){}
-  toast('اتفكّ، وهيرتبط بجهاز جديد أول مرة يدخل');
-  var u=S.users.find(function(x){return x.id==uid});if(u)u.dev='';render()
+ var u0=U(uid)||{}, old=[u0.dev||'',u0.dev2||''].filter(function(x){return !!x});
+ W('users/'+uid,{dev:'',dev2:''},true).then(function(){
+  old.forEach(function(d){try{D_('devices/'+d).delete().catch(function(){})}catch(e){}});
+  try{aud('إعادة ربط الأجهزة',uid,nm(uid),old.length?('الأجهزة: '+old.join('، ')):'مفيش أجهزة مربوطة')}catch(e){}
+  toast('اتفكّوا، وهيرتبطوا من جديد أول مرة يدخل');
+  var u=S.users.find(function(x){return x.id==uid});if(u){u.dev='';u.dev2=''}render()
  }).catch(function(){toast('تعذّر')})
 }
 
@@ -2704,16 +2708,26 @@ function ensureDevice(){
   try{
    if(!fb.db||!real||!fb.F||!fb.F.getDoc){ok('err:device');return}
    var F=fb.F,md=(raw&&raw.me)?raw.me:((U(real))||{});
-   var curDev=md.dev||'';
-   if(curDev&&curDev!=DEVID){ok('bound');return}
+   if(md.dev==DEVID||md.dev2==DEVID){ok('ok');return}
+   if(md.dev&&md.dev2){ok('bound');return}
    var ref=F.doc(fb.db,'devices/'+DEVID);
    var bind=function(){
     var u=(raw&&raw.me)?raw.me:((U(real))||{});
-    if(u.dev==DEVID){ok('ok');return}
-    W('users/'+real,{dev:DEVID,devAt:(F.serverTimestamp?F.serverTimestamp():Date.now())},true).then(function(){ok('ok')},function(){
+    if(u.dev==DEVID||u.dev2==DEVID){ok('ok');return}
+    var slot=!u.dev?'dev':(!u.dev2?'dev2':'');
+    if(!slot){ok('bound');return}
+    var d={};d[slot]=DEVID;d[slot+'At']=(F.serverTimestamp?F.serverTimestamp():Date.now());
+    W('users/'+real,d,true).then(function(){
+     if(slot=='dev2'){
+      try{toast('اتربط الجهاز ده بحسابك — المدير اتبلغ')}catch(_e){}
+      try{aud('جهاز جديد للحساب',real,nm(real),'الجهاز التاني '+DEVID)}catch(_e){}
+      try{var id=newId('dnw');W('dnew/'+id,{id:id,uid:String(real),dev:DEVID,at:F.serverTimestamp()}).catch(function(){})}catch(_e){}
+     }
+     ok('ok')
+    },function(){
      var u2=(raw&&raw.me)?raw.me:((U(real))||{});
-     if(u2.dev==DEVID){ok('ok');return}
-     if(u2.dev){ok('bound');return}
+     if(u2.dev==DEVID||u2.dev2==DEVID){ok('ok');return}
+     if(u2.dev&&u2.dev2){ok('bound');return}
      ok('err:bind');
     });
    };
@@ -2736,7 +2750,7 @@ function devErrWhy(st){
 }
 function devGate(fn){
  var done=false;
- var go=function(st){if(done)return;done=true;try{fn(st||'err')}catch(e){}};
+ var go=function(st){if(done)return;done=true;try{fn(st||'err')}catch(e){try{if(window.__E)window.__E.push('devgate:'+(e&&e.message||e))}catch(_x){}}};
  try{ensureDevice().then(go,function(){go('err')})}catch(e){go('err')}
  setTimeout(function(){go('err')},5000);
 }
@@ -2747,7 +2761,7 @@ function devReject(why,it){
  }catch(e){}
  try{aud('بصمة مرفوضة',real,nm(real),String(why||'')+' — الجهاز '+DEVID)}catch(e){}
 }
-function devWhy(st){return st=='bound'?'حسابك مربوط بموبايل تاني':'الجهاز ده مربوط بحساب تاني'}
+function devWhy(st){return st=='bound'?'حسابك مربوط بجهازين خلاص':'الجهاز ده مربوط بحساب تاني'}
 function devRefuse(st){
  var w=devWhy(st);
  toast(w+' — كلّم المدير');
@@ -2862,6 +2876,22 @@ function patCard(){
 }
 V.today=(function(f){return function(){try{return patCard()+f()}catch(e){return f()}}})(V.today);
 /* ==== v25 end ==== */
+/* ==== v27 start ==== */
+var DN=[];
+function dnewDel(id){
+ if(!adm)return;
+ fb.F.deleteDoc(D_('dnew/'+id)).then(function(){DN=(DN||[]).filter(function(x){return x.id!=id});toast('اتشال من القائمة');render()}).catch(function(){toast('تعذّر')})}
+function dnewCard(){
+ if(!adm)return'';
+ var L=(DN||[]).slice(0,20);
+ if(!L.length)return'';
+ return'<div class="card"><h3>أجهزة مربوطة حديثًا</h3>'+
+  '<div class="mut">حساب اتفتح على جهاز تاني (الأيقونة وSafari بيبقوا جهازين مختلفين). كل حساب مسموح بجهازين. لو الجهاز مش بتاع صاحبه، دوس «إعادة ربط الأجهزة».</div>'+
+  L.map(function(x){return'<div class="row" style="justify-content:space-between;gap:8px;margin:8px 0;padding-bottom:6px;border-bottom:1px solid var(--bd);flex-wrap:wrap;align-items:flex-start">'+
+   '<span><b>'+esc(nm(x.uid))+'</b><div class="mut">'+esc(dtTxt(x.at))+'</div><div class="mut" dir="ltr" style="font-size:12px;text-align:right">'+esc(x.dev||'')+'</div></span>'+
+   '<span style="white-space:nowrap"><button class="sm no" onclick="devReset(\''+x.uid+'\')">إعادة ربط الأجهزة</button> <button class="sm" onclick="dnewDel(\''+x.id+'\')">حذف</button></span></div>'}).join('')+'</div>'}
+V.ad=(function(f){return function(){var h=f();try{if(adm&&(U(me)||{}).role=='mgr')h=dnewCard()+h}catch(e){}return h}})(V.ad);
+/* ==== v27 end ==== */
 </script>
 </body>
 </html>
