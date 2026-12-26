@@ -1440,7 +1440,7 @@ V.acct=function(){var u=U(real)||{};
  return'<div class="card"><h3>بياناتي</h3><div class="row"><label style="min-width:70px">الاسم</label><input id="ac_n" value="'+esc(u.name)+'" style="flex:1"><button class="sm pri" onclick="nameSave()">حفظ</button></div><div class="mut" dir="ltr" style="text-align:right">'+esc((authUser&&authUser.email)||u.email||'')+'</div></div>'+
  '<div class="card"><h3>تغيير كلمة السر</h3><input id="pw0" type="password" dir="ltr" placeholder="كلمة السر الحالية" style="width:100%;margin:4px 0"><input id="pw1" type="password" dir="ltr" placeholder="كلمة السر الجديدة (6 أحرف على الأقل)" style="width:100%;margin:4px 0"><button class="pri" onclick="pwChange()">تغيير كلمة السر</button>'+
  '<div class="mut" style="margin-top:8px">نسيت كلمة السر الحالية؟ <button class="lnk" onclick="pwMail()">ابعتلي رابط استرداد على بريدي</button></div></div>'+
- pushCard()+'<div class="card"><button class="no" onclick="logout()">تسجيل الخروج</button></div><div class="card"><div class="mut">الإصدار: v24 — كل حساب مربوط بجهاز واحد (منع من السيرفر)</div></div>'};
+ pushCard()+'<div class="card"><button class="no" onclick="logout()">تسجيل الخروج</button></div><div class="card"><div class="mut">الإصدار: v25 — كل حساب مربوط بجهاز واحد + سبب واضح لو البصمة ما اتسجلتش</div></div>'};
 async function nameSave(){var n=document.getElementById('ac_n').value.trim();if(!n){toast('اكتب الاسم');return}try{await W('users/'+real,{name:n,email:((authUser&&authUser.email)||'').toLowerCase()},true);toast('تم الحفظ')}catch(e){toast('تعذّر الحفظ')}}
 async function pwChange(){var c=document.getElementById('pw0').value,n=document.getElementById('pw1').value;if(!c||!n){toast('اكتب كلمة السر الحالية والجديدة');return}if(n.length<6){toast('كلمة السر الجديدة قصيرة (6 أحرف على الأقل)');return}
  try{var cr=fb.A.EmailAuthProvider.credential(authUser.email,c);await fb.A.reauthenticateWithCredential(authUser,cr);await fb.A.updatePassword(authUser,n);toast('تم تغيير كلمة السر');W('users/'+real,{pwv:1},true).catch(function(){});document.getElementById('pw0').value='';document.getElementById('pw1').value=''}catch(e){toast(aerr(e))}}
@@ -1720,7 +1720,7 @@ function flushQ(){
    refresh();step();
   },function(e){
    var c=(e&&e.code)||'';
-   if(/permission-denied|invalid-argument|failed-precondition|not-found/.test(c)){qDrop(it.path,it.type);qErr('بصمة '+it.t+' ('+it.date+') ما اترفعتش: '+c);i++;step()}
+   if(/permission-denied|invalid-argument|failed-precondition|not-found/.test(c)){qDrop(it.path,it.type);qErr('بصمة '+it.t+' ('+it.date+') ما اترفعتش: '+c);try{pAt('fail','السيرفر رفض البصمة ('+c+')',it.type,it.t);devReject('السيرفر رفض البصمة ('+c+')',it)}catch(_e){};i++;step()}
    else{QBUSY=false;toast('النت لسه واقف — البصمة محفوظة وهتترفع لوحدها');refresh()}
   });
  })();
@@ -2732,6 +2732,12 @@ function ensureDevice(){
    },function(){ok('err')});
   }catch(e){ok('err')}
  })}
+function devGate(fn){
+ var done=false;
+ var go=function(st){if(done)return;done=true;try{fn(st||'err')}catch(e){}};
+ try{ensureDevice().then(go,function(){go('err')})}catch(e){go('err')}
+ setTimeout(function(){go('err')},5000);
+}
 function devReject(why,it){
  try{
   var id=newId('prj');
@@ -2757,10 +2763,10 @@ var PUNCH_V24=punch;
 punch=function(type,extra){
  var self=this;
  if((U(real)||{}).role=='mgr')return PUNCH_V24.call(self,type,extra);
- ensureDevice().then(function(st){
+ devGate(function(st){
   if(st=='other'||st=='bound'){devRefuse(st);return}
   PUNCH_V24.call(self,type,extra);
- },function(){PUNCH_V24.call(self,type,extra)});
+ });
 };
 var FLUSH_V24=flushQ;
 flushQ=function(){
@@ -2768,10 +2774,10 @@ flushQ=function(){
   if(!fb.db||!real)return FLUSH_V24.apply(this,arguments);
   if((U(real)||{}).role=='mgr')return FLUSH_V24.apply(this,arguments);
   if(!Q.length||QBUSY)return;
-  ensureDevice().then(function(st){
+  devGate(function(st){
    if(st=='other'||st=='bound'){rejectMyQueue(devWhy(st));return}
    FLUSH_V24.apply(null,[]);
-  },function(){FLUSH_V24.apply(null,[])});
+  });
  }catch(e){try{FLUSH_V24.apply(this,arguments)}catch(x){}}
 };
 var START_V24=start;
@@ -2790,6 +2796,69 @@ function prejCard(){
    '<span style="white-space:nowrap"><button class="sm" onclick="devReset(\''+x.uid+'\')">إعادة ربط الجهاز</button> <button class="sm no" onclick="prejDel(\''+x.id+'\')">حذف</button></span></div>'}).join('')+'</div>'}
 V.ad=(function(f){return function(){var h=f();try{if(adm&&(U(me)||{}).role=='mgr')h=h+prejCard()}catch(e){}return h}})(V.ad);
 /* ==== v24 end ==== */
+/* ==== v25 start ==== */
+var PAT=null;
+try{PAT=JSON.parse(localStorage.getItem('bk_pat')||'null')}catch(e){PAT=null}
+function pAt(st,why,type,t){
+ var old=PAT||{};
+ PAT={ts:Date.now(),t:t||'',type:type||old.type||'',st:st,why:String(why||'')};
+ try{localStorage.setItem('bk_pat',JSON.stringify(PAT))}catch(e){}
+ if(old.st!=PAT.st||old.why!=PAT.why){try{refresh()}catch(e){}}
+}
+var FAILRE=/خارج نطاق|دقة الموقع|تعذّر تحديد موقعك|مش بيدعم تحديد الموقع|لا توجد مواقع عمل|مسبقاً|سجّل الحضور أولاً|هذا الشهر مقفل|هذا اليوم مقفول|مربوط بحساب|مربوط بموبايل|رفض البصمة/;
+var OKRE=/تم تسجيل الحضور|تم تسجيل الانصراف|اتسجلت بصمتك/;
+var TOAST_V25=toast;
+toast=function(m){
+ try{
+  var s=String(m||'');
+  if(FAILRE.test(s))pAt('fail',s);
+  else if(OKRE.test(s))pAt('ok','',/انصراف/.test(s)?'out':'in',(s.match(/\d{1,2}:\d{2}/)||[''])[0]);
+ }catch(e){}
+ return TOAST_V25.apply(null,arguments);
+};
+getPos=function(cb,site){
+ if(sim&&adm){cb({lat:site.lat,lng:site.lng,acc:0});return}
+ if(!navigator.geolocation){pAt('fail','المتصفح مش بيدعم تحديد الموقع');toast('المتصفح مش بيدعم تحديد الموقع');return}
+ navigator.geolocation.getCurrentPosition(
+  function(p){cb({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||0})},
+  function(e){
+   var c=(e&&e.code)||0;
+   var why=c==1?'الموقع مرفوض من إعدادات الموبايل':'تعذّر تحديد الموقع';
+   pAt('fail',why);
+   toast(why+' — اسمح للموقع وجرّب تاني');
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+};
+var PUNCH_V25=punch;
+punch=function(type,extra){
+ if((U(real)||{}).role=='mgr')return PUNCH_V25.apply(this,arguments);
+ pAt('try','',type,'');
+ return PUNCH_V25.apply(this,arguments);
+};
+function patCard(){
+ try{
+  if(!PAT||!PAT.ts||me!=real)return '';
+  var u=U(real)||{};if(u.role=='mgr')return '';
+  var ageMin=(Date.now()-PAT.ts)/60000;
+  if(ageMin>720)return '';
+  var d=new Date(PAT.ts),when=pad(d.getHours())+':'+pad(d.getMinutes());
+  if(PAT.st=='ok')return '';
+  if(PAT.st=='try'){
+   if(ageMin<0.35)return '';
+   return '<div class="card warnc"><b>البصمة ما اكتملتش</b>'+
+    '<div class="mut" style="margin-top:4px">المحاولة اللي بدأت '+when+' ما وصلتش للسيرفر. غالبًا الموقع بياخد وقت أو الإذن مرفوض.</div>'+
+    '<div class="mut" style="margin-top:6px">من الآيفون: الإعدادات، بعدين التطبيق، بعدين الموقع، واختار «أثناء استخدام التطبيق»، وبعد كده جرّب تاني.</div>'+
+    '<button class="pri" style="width:100%;margin-top:10px" onclick="punch(\''+((PAT.type=='out')?'out':'in')+'\')">جرّب تاني</button></div>';
+  }
+  var loc=/موقع|الموقع/.test(PAT.why||'');
+  return '<div class="card warnc"><b>البصمة ما اتسجلتش</b>'+
+   '<div class="mut" style="margin-top:4px">السبب: '+esc(PAT.why||'غير معروف')+'</div>'+
+   (loc?'<div class="mut" style="margin-top:6px">من الآيفون: الإعدادات، بعدين التطبيق، بعدين الموقع، واختار «أثناء استخدام التطبيق»، وبعد كده جرّب تاني.</div>':'')+
+   '<button class="pri" style="width:100%;margin-top:10px" onclick="punch(\''+((PAT.type=='out')?'out':'in')+'\')">جرّب تاني</button>'+
+   '<div class="mut" style="margin-top:6px">لو الرسالة دي اتكررت وكل حاجة تمام، ابعت الصورة دي للمدير.</div></div>';
+ }catch(e){return ''}
+}
+V.today=(function(f){return function(){try{return patCard()+f()}catch(e){return f()}}})(V.today);
+/* ==== v25 end ==== */
 </script>
 </body>
 </html>
