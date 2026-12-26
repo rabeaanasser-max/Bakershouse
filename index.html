@@ -13,6 +13,20 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="push-config.js"></script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred=window.OneSignalDeferred||[];
+(function(){var C=window.PUSH_CFG||{};if(!C.appId||!C.swPath)return;
+ window.OneSignalDeferred.push(async function(OS){
+  try{
+   var o={appId:C.appId,serviceWorkerPath:C.swPath,serviceWorkerParam:{scope:C.swScope},notifyButton:{enable:false},promptOptions:{slidedown:{prompts:[{type:'push',autoPrompt:false}]}}};
+   if(C.safariWebId)o.safari_web_id=C.safariWebId;
+   await OS.init(o);
+   window.OSIG=OS;
+  }catch(e){window.OSIGERR=String((e&&e.message)||e)}
+ });})();
+</script>
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--tx:#1b2430;--mut:#6b7686;--pri:#0f766e;--prit:#fff;--bd:#dfe4ea;--ok:#15803d;--bad:#b91c1c;--warn:#b45309;--okb:#dcfce7;--badb:#fee2e2;--warnb:#fef3c7;--grayb:#e8ecf1}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141a;--card:#18202a;--tx:#e8edf3;--mut:#93a0b0;--pri:#2dd4bf;--prit:#06231f;--bd:#2a3542;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--okb:#12301c;--badb:#3a1717;--warnb:#3a2c0e;--grayb:#222c38;color-scheme:dark}}
@@ -314,7 +328,7 @@ async function boot(){
  function onState(u){
   got=true;bootReady();teardown();
   if(!u){authUser=null;real=me=null;showLogin();return}
-  authUser=u;real=me=u.uid;A.innerHTML='<div class="card">جاري التحميل…</div>';
+  authUser=u;real=me=u.uid;osLogin(u.uid).catch(function(){});A.innerHTML='<div class="card">جاري التحميل…</div>';
   stuckWatch(20000,'بيانات حسابك مش بتوصل من Firebase','التطبيق دخل بحسابك بس مش قادر يقرأ بياناته من Firestore. اتأكد إن قواعد firestore.rules اتنشرت، وإن الشبكة مش بتمنع firestore.googleapis.com.',true);
   start();
  }
@@ -1341,11 +1355,87 @@ V.au=function(){var L=AUD.slice(0,300);
  var h=L.map(function(x){return'<div class="card" style="margin-bottom:8px;padding:12px"><div class="row" style="margin:0;justify-content:space-between;gap:8px"><b>'+esc(x.act||'')+'</b><span class="mut" style="direction:ltr">'+esc(dtTxt(x.at))+'</span></div><div class="mut">'+esc(x.byName||x.by||'')+(x.targetName?' · '+esc(x.targetName):'')+'</div>'+(x.det?'<div style="margin-top:6px;font-size:14px;line-height:1.7">'+esc(x.det)+'</div>':'')+'</div>'}).join('');
  return'<div class="card"><h3>سجل التدقيق</h3><div class="mut">كل تعديل يدوي على البصمة أو المرتب أو قرار إجازة بيتسجل هنا بوقت السيرفر واسم اللي عمله. السجل للقراءة بس: مفيش تعديل ولا حذف من التطبيق.</div></div>'+
  (h||'<div class="card mut">لا توجد عمليات مسجّلة بعد.</div>')+(AUD.length>300?'<div class="mut">بيظهر آخر 300 عملية من '+AUD.length+'.</div>':'')};
+/* ==== v21 push start ==== */
+var PS={busy:false,sub:'',tested:'',ext:''};
+function pushCfg(){return window.PUSH_CFG||{}}
+function pushEnv(){
+ var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ var standalone=(window.navigator.standalone===true)||!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
+ var support=!!(pushCfg().appId&&pushCfg().worker&&pushCfg().swPath)&&('Notification' in window)&&('serviceWorker' in navigator)&&('PushManager' in window);
+ return{ios:ios,standalone:standalone,support:support}}
+function pushSt(){var e=pushEnv();if(!e.support)return'unsupported';
+ var p=(typeof Notification!=='undefined')?Notification.permission:'default';
+ return p==='granted'?'on':(p==='denied'?'blocked':'off')}
+function osSubId(OS){try{return(OS.User&&OS.User.PushSubscription&&OS.User.PushSubscription.id)||''}catch(e){return''}}
+function osLogin(uid){
+ if(!uid)return Promise.resolve(false);
+ window.OneSignalDeferred=window.OneSignalDeferred||[];
+ return new Promise(function(res){
+  window.OneSignalDeferred.push(async function(OS){
+   try{await OS.login(String(uid))}catch(e){try{await OS.logout();await OS.login(String(uid))}catch(e2){}}
+   PS.sub=osSubId(OS);PS.ext=String(uid);res(true)})})}
+function osSync(){try{if(window.OSIG)PS.sub=osSubId(window.OSIG)}catch(e){}}
+async function pushEnable(btn){
+ var e=pushEnv();
+ if(!e.support){toast('الإشعارات مش مدعومة على المتصفح ده');return}
+ if(e.ios&&!e.standalone){toast('على الآيفون: ضيف التطبيق للشاشة الرئيسية وافتحه من الأيقونة الأول');return}
+ if(PS.busy)return;PS.busy=true;
+ var old=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='جاري التفعيل…'}
+ try{
+  if(!window.OSIG){toast(window.OSIGERR?'إعداد الإشعارات مش مكتمل على السيرفر — كلّم المدير':'مكتبة الإشعارات لسه بتحمّل — استنى ثانية وجرّب تاني')}
+  else{
+   var ok=await window.OSIG.Notifications.requestPermission();
+   if(ok){await osLogin(real);PS.tested='';toast('تم تفعيل الإشعارات')}
+   else{toast('الإذن مرفوض — اتبع الخطوات اللي تحت')}
+  }
+ }catch(x){toast('تعذّر التفعيل — جرّب تاني')}
+ PS.busy=false;if(btn){btn.disabled=false;btn.textContent=old}
+ osSync();render()}
+function pushRefresh(){osLogin(real).then(function(){osSync();if(tab=='acct')render()});
+ setTimeout(function(){osSync();if(tab=='acct')render()},2500)}
+async function pushTest(){
+ var C=pushCfg();
+ if(!real){toast('لازم تكون داخل بحساب');return}
+ if(PS.busy)return;PS.busy=true;PS.tested='جاري الإرسال…';render();
+ try{
+  var r=await fetch(C.worker,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tpl:'test',to:[String(real)],d:{name:nm(real)}})});
+  var j={};try{j=await r.json()}catch(x){}
+  if(r.ok&&j&&j.ok!==false){
+   PS.tested='تم إرسال الإشعار التجريبي ✓'+(j.recipients!=null?' — الأجهزة اللي استلمت: '+j.recipients:'');
+   toast('تم إرسال الإشعار التجريبي');
+  }else{
+   var er=(j&&j.error)?(Array.isArray(j.error)?j.error.join(' / '):String(j.error)):('HTTP '+r.status);
+   PS.tested='فشل الإرسال: '+er+(/no recipients/i.test(er)?' — مفيش جهاز مسجّل للحساب ده. دوس «تفعيل الإشعارات» الأول، وعلى الآيفون افتح التطبيق من الأيقونة.':'');
+   toast('تعذّر إرسال الإشعار');
+  }
+ }catch(x){PS.tested='تعذّر الاتصال بسيرفر الإشعارات — اتأكد من الإنترنت';toast('تعذّر الاتصال')}
+ PS.busy=false;render()}
+function pushCard(){
+ var e=pushEnv(),st=pushSt(),h='';
+ var tag=st=='on'?'<span class="tag t-ok">مفعّل</span>':st=='blocked'?'<span class="tag t-bad">مرفوض</span>':st=='unsupported'?'<span class="tag">غير مدعوم</span>':'<span class="tag t-warn">مش مفعّل</span>';
+ var iosNote=e.ios?'<div class="mut" style="margin-top:8px">على الآيفون الإشعارات بتشتغل بس لو التطبيق مضاف للشاشة الرئيسية ومفتوح من الأيقونة (iOS 16.4 أو أحدث). من Safari عادي مش هيسألك على الإذن.</div>':'';
+ if(st=='on'){
+  h='<div class="mut">الإشعارات مفعّلة على الجهاز ده. هتوصلك تنبيهات الإجازات والسلف والمهام والمسحوبات.</div>'+
+   '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="sm pri" onclick="pushTest()">إرسال إشعار تجريبي</button><button class="sm" onclick="pushRefresh()">تحديث الحالة</button></div>'+
+   (PS.tested?'<div class="mut" style="margin-top:8px">'+esc(PS.tested)+'</div>':'')+
+   (PS.sub?'<div class="mut" style="margin-top:6px;direction:ltr;text-align:left;font-size:12px">'+esc(PS.sub)+'</div>':'<div class="mut" style="margin-top:6px">لسه مفيش جهاز مسجّل — دوس «تحديث الحالة» بعد شوية.</div>');
+ }else if(st=='off'){
+  h='<div class="mut">فعّل الإشعارات عشان يوصلك تنبيه على الموبايل أول ما يحصل جديد يخصك.</div>'+
+   '<button class="pri" style="margin-top:8px" onclick="pushEnable(this)">تفعيل الإشعارات</button>'+iosNote;
+ }else if(st=='blocked'){
+  h='<div class="mut">الإذن مرفوض من المتصفح، ومش هيسألك تاني لوحده. '+(e.ios?'من الآيفون: الإعدادات ← الإشعارات ← '+esc(S.company||'التطبيق')+' ← اسمح بالإشعارات. ولو مش لاقي التطبيق في القائمة: امسح الأيقونة من الشاشة الرئيسية، ضيفها تاني من Safari، افتحها من الأيقونة، وبعدها دوس «تفعيل الإشعارات».':'من المتصفح: دوس على القفل جنب العنوان ← الإشعارات ← سماح، وبعدها ارجع هنا.')+'</div>'+
+   '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="sm" onclick="pushRefresh()">تحديث الحالة</button></div>'+iosNote;
+ }else{
+  h='<div class="mut">'+(e.ios?'الإشعارات على الآيفون محتاجة iOS 16.4 أو أحدث، والتطبيق لازم يكون مضاف للشاشة الرئيسية ومفتوح من الأيقونة.':'المتصفح ده مش بيدعم الإشعارات. جرّب Chrome على أندرويد أو Safari على iOS 16.4+.')+'</div>';
+ }
+ var errNote=window.OSIGERR?'<div class="mut" style="margin-top:8px">تعذّر تشغيل مكتبة الإشعارات على الجهاز ده. اقفل التطبيق وافتحه تاني، ولو المشكلة فضلت يبقى الإعداد محتاج مراجعة.</div>':'';
+ return'<div class="card"><h3>الإشعارات '+tag+'</h3>'+h+errNote+'</div>'}
+/* ==== v21 push end ==== */
 V.acct=function(){var u=U(real)||{};
  return'<div class="card"><h3>بياناتي</h3><div class="row"><label style="min-width:70px">الاسم</label><input id="ac_n" value="'+esc(u.name)+'" style="flex:1"><button class="sm pri" onclick="nameSave()">حفظ</button></div><div class="mut" dir="ltr" style="text-align:right">'+esc((authUser&&authUser.email)||u.email||'')+'</div></div>'+
  '<div class="card"><h3>تغيير كلمة السر</h3><input id="pw0" type="password" dir="ltr" placeholder="كلمة السر الحالية" style="width:100%;margin:4px 0"><input id="pw1" type="password" dir="ltr" placeholder="كلمة السر الجديدة (6 أحرف على الأقل)" style="width:100%;margin:4px 0"><button class="pri" onclick="pwChange()">تغيير كلمة السر</button>'+
  '<div class="mut" style="margin-top:8px">نسيت كلمة السر الحالية؟ <button class="lnk" onclick="pwMail()">ابعتلي رابط استرداد على بريدي</button></div></div>'+
- '<div class="card"><button class="no" onclick="logout()">تسجيل الخروج</button></div><div class="card"><div class="mut">الإصدار: v20 — مسحوبات الموظفين والخصم على الأصناف</div></div>'};
+ pushCard()+'<div class="card"><button class="no" onclick="logout()">تسجيل الخروج</button></div><div class="card"><div class="mut">الإصدار: v21 — إشعارات الموبايل + مسحوبات الموظفين</div></div>'};
 async function nameSave(){var n=document.getElementById('ac_n').value.trim();if(!n){toast('اكتب الاسم');return}try{await W('users/'+real,{name:n,email:((authUser&&authUser.email)||'').toLowerCase()},true);toast('تم الحفظ')}catch(e){toast('تعذّر الحفظ')}}
 async function pwChange(){var c=document.getElementById('pw0').value,n=document.getElementById('pw1').value;if(!c||!n){toast('اكتب كلمة السر الحالية والجديدة');return}if(n.length<6){toast('كلمة السر الجديدة قصيرة (6 أحرف على الأقل)');return}
  try{var cr=fb.A.EmailAuthProvider.credential(authUser.email,c);await fb.A.reauthenticateWithCredential(authUser,cr);await fb.A.updatePassword(authUser,n);toast('تم تغيير كلمة السر');W('users/'+real,{pwv:1},true).catch(function(){});document.getElementById('pw0').value='';document.getElementById('pw1').value=''}catch(e){toast(aerr(e))}}
@@ -2330,12 +2420,78 @@ function lateCard(){
  return'<div class="card warnc"><h3>تأخير متكرر الشهر ده</h3><div class="mut">'+
   L.map(function(x){return'<div class="row" style="margin:4px 0"><b>'+esc(x.name)+'</b> <span class="tag t-warn">'+x.n+' مرات تأخير</span>'+
    (canLog?'<button class="sm" onclick="ATL.u=\''+x.uid+'\';tab=\'atl\';render()">السجل</button>':'')+'</div>'}).join('')+
-  '</div><div class="mut">أكتر من 3 مرات تأخير في الشهر. التنبيه جوه التطبيق — مفيش إشعارات خارجية.</div></div>';
+  '</div><div class="mut">أكتر من 3 مرات تأخير في الشهر. التنبيه جوه التطبيق. تقدر تفعّل إشعارات الموبايل من «حسابي ← الإشعارات».</div></div>';
 }
 V.today=(function(f){return function(){return lateCard()+f()}})(V.today);
 
 boot();
+document.addEventListener('visibilitychange',function(){if(document.visibilityState=='visible'){osSync();if(tab=='acct'){try{render()}catch(e){}}}});
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(reg){try{reg.addEventListener('updatefound',function(){var w=reg.installing;if(!w)return;w.addEventListener('statechange',function(){if(w.state=='installed'&&navigator.serviceWorker.controller)toast('فيه نسخة جديدة من التطبيق — اقفل التطبيق وافتحه عشان تتحمل')})})}catch(e){}setTimeout(function(){try{reg.update()}catch(e){}},8000)}).catch(function(){})});
+/* ==== v21 push events start ==== */
+function pushApprovers(uid){
+ var e=U(uid)||{},out=[];
+ S.users.forEach(function(u){
+  if(!u.ok||u.id==uid||u.id==real)return;
+  var ok=false;
+  if(u.role=='mgr')ok=true;
+  else if(u.role=='area')ok=(e.role=='emp')&&(!(u.msites&&u.msites.length)||u.msites.indexOf(e.site)>-1);
+  else if(u.role=='sup')ok=(e.role=='emp')&&u.site==e.site;
+  if(ok)out.push(u.id);
+ });
+ return out}
+function pushAdmins(){return S.users.filter(function(u){return u.ok&&u.role=='mgr'&&u.id!=real}).map(function(u){return u.id})}
+function pAmt(a){try{return(+a||0).toLocaleString('en-US',{maximumFractionDigits:2})}catch(e){return String(+a||0)}}
+function pushSend(tpl,to,d){
+ try{
+  var C=pushCfg();if(!C.worker||!to||!to.length)return;
+  var ids=to.map(function(x){return String(x)}).filter(function(x){return /^[A-Za-z0-9_-]{1,64}$/.test(x)}).slice(0,100);
+  if(!ids.length)return;
+  fetch(C.worker,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tpl:tpl,to:ids,d:d||{}}),keepalive:true}).catch(function(){});
+ }catch(e){}}
+function pushLate(uid,d,t){
+ try{
+  var s=shiftOf(uid,d);if(!s||s=='off')return;
+  var sh=SH(s);if(!sh)return;
+  var lim=shRange(sh)[0]+R().lateGrace;
+  if(tmin(t)>lim)pushSend('late_in',pushApprovers(uid),{name:nm(uid),time:t});
+ }catch(e){}}
+function pushOnWrite(p,data,merge){
+ try{
+  var i=p.indexOf('/');if(i<0)return;
+  var coll=p.slice(0,i),id=p.slice(i+1);
+  if(coll=='loans'){
+   if(!merge&&data.status=='pending'&&data.uid){pushSend('loan_new',pushApprovers(data.uid),{name:nm(data.uid),amt:pAmt(data.amt)})}
+   else if(merge&&(data.status=='approved'||data.status=='rejected')){
+    var l=S.loans.filter(function(x){return x.id==id})[0];
+    if(l&&l.uid!=real)pushSend('loan_dec',[l.uid],{st:data.status,amt:pAmt(l.amt)});
+   }
+  }else if(coll=='tasks'){
+   if(data.kind=='assigned'&&data.uid&&data.uid!=real){pushSend('task_new',[data.uid],{by:nm(data.by||real),title:data.title||''})}
+   else if(merge&&data.status=='done'){
+    var t=S.tasks.filter(function(x){return x.id==id})[0];
+    if(t&&t.by&&t.by!=t.uid&&t.by!=real)pushSend('task_done',[t.by],{name:nm(t.uid),title:t.title||''});
+   }
+  }else if(coll=='evals'&&(data.otSt=='approved'||data.otSt=='rejected')){
+   var pp=id.split('_'),eu=pp[0],em=pp[1]||'';
+   if(eu&&eu!=real)pushSend('extra_dec',[eu],{st:data.otSt,month:em,mins:+data.otMins||0});
+  }else if(coll=='users'&&data.ok===false&&data.name){
+   pushSend('user_pending',pushAdmins(),{name:data.name});
+  }
+ }catch(e){}}
+var W_PUSH0=W;
+W=function(p,data,merge){return W_PUSH0(p,data,merge).then(function(v){try{pushOnWrite(p,data||{},!!merge)}catch(e){};return v})};
+var reqL0=reqL;
+reqL=function(){var n0=S.leaves.length;reqL0.apply(this,arguments);
+ if(S.leaves.length>n0){var l=S.leaves[S.leaves.length-1];
+  if(l&&l.uid==real&&l.status=='pending')pushSend('leave_new',pushApprovers(l.uid),{name:nm(l.uid),type:l.type,from:l.from,to:l.to})}};
+var dec0=dec;
+dec=function(id,st){var l=S.leaves.filter(function(x){return x.id==id})[0],was=l?l.status:null;
+ dec0.apply(this,arguments);
+ if(l&&was!=st&&l.status==st&&l.uid!=real)pushSend('leave_dec',[l.uid],{st:st,type:l.type,from:l.from,to:l.to})};
+var sp0=sendPunch;
+sendPunch=function(coll,uid,d,pl,type,t){sp0.apply(this,arguments);
+ if(coll=='att'&&type=='in'&&uid==real)pushLate(uid,d,t)};
+/* ==== v21 push events end ==== */
 </script>
 </body>
 </html>
