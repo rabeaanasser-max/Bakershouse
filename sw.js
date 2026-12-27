@@ -1,4 +1,4 @@
-var C='att-bakery-v34';
+var C='att-bakery-v35';
 var CORE=['./','./index.html','./manifest.json','./firebase-config.js','./push-config.js','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 var CDN=['https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'];
 self.addEventListener('install',function(e){
@@ -19,6 +19,12 @@ self.addEventListener('fetch',function(e){
     var cp=res.clone();caches.open(C).then(function(c){c.put(r,cp)});return res;
    }).catch(function(){return m});
    return m||net;
+  }));
+  return;
+ }
+ if(/unpkg\.com$/.test(u.hostname)&&u.pathname.indexOf('/leaflet@')>-1){
+  e.respondWith(caches.match(r).then(function(m){
+   return m||fetch(r).then(function(res){var cp=res.clone();caches.open(C).then(function(c){c.put(r,cp)});return res})
   }));
   return;
  }
