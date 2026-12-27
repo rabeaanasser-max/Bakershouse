@@ -419,7 +419,7 @@ function setupData(){
  if(role=='mgr')listenD(F.collection(fb.db,'imps'),function(s){S.imps=[];s.docs.forEach(function(d){var x=d.data();x.id=d.id;S.imps.push(x)});refresh()});
  if(role=='mgr')listenD(F.query(F.collection(fb.db,'nlog'),F.where('at','>=',new Date(Date.now()-30*864e5)),F.orderBy('at','desc'),F.limit(300)),function(s){NL=NL||[];NL=[];s.docs.forEach(function(d){var x=d.data();x.id=d.id;NL.push(x)});NL.sort(function(a,b){var dd=(ms(b.at)||0)-(ms(a.at)||0);return dd||(a.id<b.id?1:a.id>b.id?-1:0)});if(tab=='nl')refresh()});
  if(role=='mgr')listenD(F.query(F.collection(fb.db,'prej'),F.orderBy('at','desc'),F.limit(200)),function(s){PREJ=[];s.docs.forEach(function(d){var x=d.data();x.id=d.id;PREJ.push(x)});PREJ.sort(function(a,b){var dd=(ms(b.at)||0)-(ms(a.at)||0);return dd||(a.id<b.id?1:a.id>b.id?-1:0)});if(tab=='ad')refresh()});
- if(role=='mgr')listenD(F.query(F.collection(fb.db,'dnew'),F.orderBy('at','desc'),F.limit(100)),function(s){DN=[];s.docs.forEach(function(d){var x=d.data();x.id=d.id;DN.push(x)});DN.sort(function(a,b){var dd=(ms(b.at)||0)-(ms(a.at)||0);return dd||(a.id<b.id?1:a.id>b.id?-1:0)});if(tab=='ad')refresh()});
+ if(role=='mgr')listenD(F.query(F.collection(fb.db,'dnew'),F.orderBy('at','desc'),F.limit(100)),function(s){DNEW=[];s.docs.forEach(function(d){var x=d.data();x.id=d.id;DNEW.push(x)});DNEW.sort(function(a,b){var dd=(ms(b.at)||0)-(ms(a.at)||0);return dd||(a.id<b.id?1:a.id>b.id?-1:0)});if(tab=='ad')refresh()});
  if(role=='mgr')listenD(F.query(F.collection(fb.db,'audit'),F.where('at','>=',new Date(Date.now()-30*864e5)),F.orderBy('at','desc'),F.limit(200)),function(s){AUD=[];s.docs.forEach(function(d){var x=d.data();x.id=d.id;AUD.push(x)});AUD.sort(function(a,b){var d=(ms(b.at)||0)-(ms(a.at)||0);return d||(a.id<b.id?1:a.id>b.id?-1:0)});refresh()});
  if(role!='emp')listenD(F.collection(fb.db,'evals'),function(s){S.evals={};s.docs.forEach(function(d){S.evals[d.id]=d.data()});refresh()});
 }
@@ -447,7 +447,7 @@ function rebuild(){
 }
 function build(){var w={};
  if(adm){w['cfg/main']={sites:S.sites,shifts:S.shifts,start:S.start,rules:S.rules||{},co:S.company||'',reg:S.reg||{pol:[],pen:[],rew:[]},vis:S.vis||{}};
-  S.users.forEach(function(u){var o={name:u.name,role:u.role,site:u.site,shift:u.shift,ok:u.ok!==false};if(u.lvq!=null)o.lvq=u.lvq;if(u.lvbal!=null)o.lvbal=u.lvbal;w['users/'+u.id]=o})}
+  S.users.forEach(function(u){var o={name:u.name,role:(u.rw||u.role),site:u.site,shift:u.shift,ok:u.ok!==false};if(u.lvq!=null)o.lvq=u.lvq;if(u.lvbal!=null)o.lvbal=u.lvbal;w['users/'+u.id]=o})}
  else if(isArea){w['cfg/main']={sites:S.sites}}
  for(var a in S.sched)for(var d in S.sched[a])w['sched/'+a+'_'+d]={uid:a,date:d,mon:d.slice(0,7),shift:S.sched[a][d]};
  S.leaves.forEach(function(l){w['leaves/'+l.id]={id:l.id,uid:l.uid,type:l.type,from:l.from,to:l.to,status:l.status}});return w}
@@ -1475,7 +1475,7 @@ V.acct=function(){var u=U(real)||{};
  return'<div class="card"><h3>بياناتي</h3><div class="row"><label style="min-width:70px">الاسم</label><input id="ac_n" value="'+esc(u.name)+'" style="flex:1"><button class="sm pri" onclick="nameSave()">حفظ</button></div><div class="mut" dir="ltr" style="text-align:right">'+esc((authUser&&authUser.email)||u.email||'')+'</div></div>'+
  '<div class="card"><h3>تغيير كلمة السر</h3><input id="pw0" type="password" dir="ltr" placeholder="كلمة السر الحالية" style="width:100%;margin:4px 0"><input id="pw1" type="password" dir="ltr" placeholder="كلمة السر الجديدة (6 أحرف على الأقل)" style="width:100%;margin:4px 0"><button class="pri" onclick="pwChange()">تغيير كلمة السر</button>'+
  '<div class="mut" style="margin-top:8px">نسيت كلمة السر الحالية؟ <button class="lnk" onclick="pwMail()">ابعتلي رابط استرداد على بريدي</button></div></div>'+
- pushCard()+'<div class="card"><button class="no" onclick="logout()">تسجيل الخروج</button></div><div class="card"><div class="mut">الإصدار: v31 — أونر + مساعد (اطلاع فقط) + فتح الشهر للأونر + تقييم المهام من ١٠ + إيضاحات المرتب</div></div>'};
+ pushCard()+'<div class="card"><button class="no" onclick="logout()">تسجيل الخروج</button></div><div class="card"><div class="mut">الإصدار: v32 — إصلاح أمان (قيد حقول البصمة) + اسم اليوم</div></div>'};
 async function nameSave(){var n=document.getElementById('ac_n').value.trim();if(!n){toast('اكتب الاسم');return}try{await W('users/'+real,{name:n,email:((authUser&&authUser.email)||'').toLowerCase()},true);toast('تم الحفظ')}catch(e){toast('تعذّر الحفظ')}}
 async function pwChange(){var c=document.getElementById('pw0').value,n=document.getElementById('pw1').value;if(!c||!n){toast('اكتب كلمة السر الحالية والجديدة');return}if(n.length<6){toast('كلمة السر الجديدة قصيرة (6 أحرف على الأقل)');return}
  try{var cr=fb.A.EmailAuthProvider.credential(authUser.email,c);await fb.A.reauthenticateWithCredential(authUser,cr);await fb.A.updatePassword(authUser,n);toast('تم تغيير كلمة السر');W('users/'+real,{pwv:1},true).catch(function(){});document.getElementById('pw0').value='';document.getElementById('pw1').value=''}catch(e){toast(aerr(e))}}
@@ -2911,13 +2911,13 @@ function patCard(){
 V.today=(function(f){return function(){try{return patCard()+f()}catch(e){return f()}}})(V.today);
 /* ==== v25 end ==== */
 /* ==== v27 start ==== */
-var DN=[];
+var DNEW=[];
 function dnewDel(id){
  if(!adm)return;
- fb.F.deleteDoc(D_('dnew/'+id)).then(function(){DN=(DN||[]).filter(function(x){return x.id!=id});toast('اتشال من القائمة');render()}).catch(function(){toast('تعذّر')})}
+ fb.F.deleteDoc(D_('dnew/'+id)).then(function(){DNEW=(DNEW||[]).filter(function(x){return x.id!=id});toast('اتشال من القائمة');render()}).catch(function(){toast('تعذّر')})}
 function dnewCard(){
  if(!adm)return'';
- var L=(DN||[]).slice(0,20);
+ var L=(DNEW||[]).slice(0,20);
  if(!L.length)return'';
  return'<div class="card"><h3>أجهزة مربوطة حديثًا</h3>'+
   '<div class="mut">حساب اتفتح على جهاز تاني (الأيقونة وSafari بيبقوا جهازين مختلفين). كل حساب مسموح بجهازين. لو الجهاز مش بتاع صاحبه، دوس «إعادة ربط الأجهزة».</div>'+
