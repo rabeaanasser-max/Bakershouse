@@ -407,7 +407,7 @@ var I36PAT=[
  [/^(\d+) موظف$/,'$1 employees'],
  [/^(\d+) د$/,'$1 min'],
  [/^الشيفت: (.+) · الجاي: (.+)$/,'Shift: $1 · next: $2'],
- [/^الإصدار: v36.*$/,'Version: v36a — Arabic/English + offline punch approval + speed + month-close protection'],
+ [/^الإصدار: v36.*$/,'Version: v36b — Arabic/English + offline punch approval + speed + month-close protection'],
  [/^(\d{4}-\d{2}-\d{2})$/,'__DATE__$1'],
  [/^(\d{2})-(\d{2})$/,'__MD__$1|$2'],
  [/^(.+) — فرع (.+)$/,'$1 — $2 branch']
@@ -646,8 +646,12 @@ function sysBanner(){var b='',C='<div class="card warnc">';
  if(role=='mgr'||role=='area'){var s=devShared();if(s.length)b+=C+'⚠ الجهاز ده مستخدم النهاردة لحساب أكتر من موظف: '+s.map(function(a){return a.map(function(u){return nm(u)}).join(' و ')}).join(' · ')+' — البصمة من الجهاز ده مرفوضة للحساب التاني</div>'}
  return b}
 
-function listen(ref,ok){unsubs.push(fb.F.onSnapshot(ref,ok,function(e){toast('خطأ في قراءة البيانات: '+(e.code||''))}))}
-function listenD(ref,ok){dunsubs.push(fb.F.onSnapshot(ref,ok,function(e){toast('خطأ في قراءة البيانات: '+(e.code||''))}))}
+var SAFEQ=false;
+function onSnapErr(e){var c=(e&&e.code)||'';
+ if(c.indexOf('failed-precondition')>-1&&!SAFEQ){SAFEQ=true;try{setupData();refresh()}catch(x){};return}
+ toast('خطأ في قراءة البيانات: '+c)}
+function listen(ref,ok){unsubs.push(fb.F.onSnapshot(ref,ok,onSnapErr))}
+function listenD(ref,ok){dunsubs.push(fb.F.onSnapshot(ref,ok,onSnapErr))}
 function teardown(){unsubs.concat(dunsubs).forEach(function(f){try{f()}catch(e){}});unsubs=[];dunsubs=[];
  S={vis:{},start:today,sites:[],shifts:[],users:[],sched:{},att:{},leaves:[],rules:{},company:'',closed:{}};raw={cfg:null,users:{},me:null};have={};shadow={};PAY={};PAYT={};MON={};SL={};
  role=null;adm=false;isArea=false;usersLoaded=false;usersSub=false;creating=false;triedProfile=false;tab='today';sim=false;CL={m:prevMonth(),busy:false,view:null};SLV=null;resetX()}
@@ -676,12 +680,15 @@ function setupData(){
  dunsubs.forEach(function(f){f()});dunsubs=[];
  var F=fb.F,staff=role!='emp',cut=addD(today,-31),mons=[today.slice(0,7),prevMonth()];
  var mcut=today.slice(0,7)+'-01';if(+today.slice(8,10)<3)mcut=prevMonth()+'-01';
- var q=function(c,range){var r=F.collection(fb.db,c);return staff?(range?F.query(r,F.where('date','>=',cut)):r):(range?F.query(r,F.where('uid','==',real),F.where('mon','in',mons)):F.query(r,F.where('uid','==',real)))};
+ var q=function(c,range){var r=F.collection(fb.db,c);
+ if(SAFEQ)return staff?r:F.query(r,F.where('uid','==',real));
+ return staff?(range?F.query(r,F.where('date','>=',cut)):r):(range?F.query(r,F.where('uid','==',real),F.where('mon','in',mons)):F.query(r,F.where('uid','==',real)))};
  var ATT2={t:{},o:{}};
  var attMerge=function(){var o={};Object.keys(ATT2).forEach(function(k){var M=ATT2[k];Object.keys(M).forEach(function(u){o[u]=o[u]||{};Object.keys(M[u]).forEach(function(d){o[u][d]=M[u][d]})})});S.att=o;refresh()};
- var qAtt=staff?F.query(F.collection(fb.db,'att'),F.where('date','>=',mcut)):q('att',1);
+ var qAtt=SAFEQ?(staff?F.collection(fb.db,'att'):F.query(F.collection(fb.db,'att'),F.where('uid','==',real)))
+ :(staff?F.query(F.collection(fb.db,'att'),F.where('date','>=',mcut)):q('att',1));
  listenD(qAtt,function(s){ATT2.t={};s.docs.forEach(function(d){var x=d.data();(ATT2.t[x.uid]=ATT2.t[x.uid]||{})[x.date]=attOf(x)});attMerge()});
- if(staff)listenD(F.query(F.collection(fb.db,'att'),F.where('uid','==',real),F.where('date','>=',cut)),function(s){ATT2.o={};s.docs.forEach(function(d){var x=d.data();(ATT2.o[x.uid]=ATT2.o[x.uid]||{})[x.date]=attOf(x)});attMerge()});
+ if(staff)listenD(F.query(F.collection(fb.db,'att'),F.where('uid','==',real)),function(s){ATT2.o={};s.docs.forEach(function(d){var x=d.data();if(x.date<cut)return;(ATT2.o[x.uid]=ATT2.o[x.uid]||{})[x.date]=attOf(x)});attMerge()});
  listenD(q('sched',1),function(s){S.sched={};s.docs.forEach(function(d){var x=d.data();mark('sched/'+d.id);(S.sched[x.uid]=S.sched[x.uid]||{})[x.date]=x.shift});sync();refresh()});
  listenD(q('leaves'),function(s){S.leaves=[];s.docs.forEach(function(d){var x=d.data();if(!/^[A-Za-z0-9_-]+$/.test(d.id))return;mark('leaves/'+d.id);S.leaves.push({id:d.id,uid:x.uid,type:x.type,from:x.from,to:x.to,status:x.status})});sync();refresh()});
  if(role=='mgr')listenD(F.collection(fb.db,'pay'),function(s){PAY={};s.docs.forEach(function(d){PAY[d.id]=d.data()});refresh()});
@@ -1781,7 +1788,7 @@ V.acct=function(){var u=U(real)||{};
  return'<div class="card"><h3>بياناتي</h3><div class="row"><label style="min-width:70px">الاسم</label><input id="ac_n" value="'+esc(u.name)+'" style="flex:1"><button class="sm pri" onclick="nameSave()">حفظ</button></div><div class="mut" dir="ltr" style="text-align:right">'+esc((authUser&&authUser.email)||u.email||'')+'</div></div>'+
  '<div class="card"><h3>تغيير كلمة السر</h3><input id="pw0" type="password" dir="ltr" placeholder="كلمة السر الحالية" style="width:100%;margin:4px 0"><input id="pw1" type="password" dir="ltr" placeholder="كلمة السر الجديدة (6 أحرف على الأقل)" style="width:100%;margin:4px 0"><button class="pri" onclick="pwChange()">تغيير كلمة السر</button>'+
  '<div class="mut" style="margin-top:8px">نسيت كلمة السر الحالية؟ <button class="lnk" onclick="pwMail()">ابعتلي رابط استرداد على بريدي</button></div></div>'+
- pushCard()+'<div class="card"><button class="no" onclick="logout()">تسجيل الخروج</button></div><div class="card"><div class="mut">الإصدار: v36a — عربي/إنجليزي + اعتماد البصمات الأوفلاين + سرعة + حماية التقفيل</div></div>'};
+ pushCard()+'<div class="card"><button class="no" onclick="logout()">تسجيل الخروج</button></div><div class="card"><div class="mut">الإصدار: v36b — عربي/إنجليزي + اعتماد البصمات الأوفلاين + سرعة + حماية التقفيل</div></div>'};
 async function nameSave(){var n=document.getElementById('ac_n').value.trim();if(!n){toast('اكتب الاسم');return}try{await W('users/'+real,{name:n,email:((authUser&&authUser.email)||'').toLowerCase()},true);toast('تم الحفظ')}catch(e){toast('تعذّر الحفظ')}}
 async function pwChange(){var c=document.getElementById('pw0').value,n=document.getElementById('pw1').value;if(!c||!n){toast('اكتب كلمة السر الحالية والجديدة');return}if(n.length<6){toast('كلمة السر الجديدة قصيرة (6 أحرف على الأقل)');return}
  try{var cr=fb.A.EmailAuthProvider.credential(authUser.email,c);await fb.A.reauthenticateWithCredential(authUser,cr);await fb.A.updatePassword(authUser,n);toast('تم تغيير كلمة السر');W('users/'+real,{pwv:1},true).catch(function(){});document.getElementById('pw0').value='';document.getElementById('pw1').value=''}catch(e){toast(aerr(e))}}
