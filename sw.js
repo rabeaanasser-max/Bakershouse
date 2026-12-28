@@ -1,4 +1,4 @@
-var C='att-bakery-v36d';
+var C='att-bakery-v37';
 var CORE=['./','./index.html','./manifest.json','./firebase-config.js','./push-config.js','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 var CDN=['https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'];
 self.addEventListener('install',function(e){
@@ -16,7 +16,7 @@ self.addEventListener('fetch',function(e){
  if(u.origin==location.origin){
   e.respondWith(caches.match(r).then(function(m){
    var net=fetch(r).then(function(res){
-    var cp=res.clone();caches.open(C).then(function(c){c.put(r,cp)});return res;
+    if(res.ok){var cp=res.clone();caches.open(C).then(function(c){c.put(r,cp)})}return res;
    }).catch(function(){return m});
    return m||net;
   }));
